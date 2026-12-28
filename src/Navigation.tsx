@@ -1,6 +1,9 @@
+import { useState, useRef } from 'react'
 import {
   Activity,
   House,
+  Search,
+  X,
   ChartNoAxesCombined,
   Bell,
   LayoutGrid,
@@ -103,13 +106,47 @@ export function Tools({
   go: (index: number) => void
   ask: () => void
 }) {
+  const [query, type] = useState('')
+  const tools = useRef<HTMLDivElement>(null)
+  const words = query.toLowerCase().trim().split(/\s+/)
+  const matches = (label: string, desc: string) =>
+    words.every((q) => (label + ' ' + desc).toLowerCase().includes(q))
+  const count = groups.reduce(
+    (n, [, items]) => n + items.filter(([label, desc]) => matches(label, desc)).length,
+    0,
+  )
   return (
     <Modal title="All tools" close={close} wide>
-      <div className="toolDirectory">
+      <div className="findTool">
+        <Search size={18} />
+        <input
+          aria-label="Search tools"
+          value={query}
+          onChange={(e) => type(e.target.value)}
+          placeholder="Find a tool by name or task"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && count)
+              tools.current?.querySelector<HTMLElement>('a, button')?.click()
+          }}
+        />
+        <span role="status">
+          {count} {count === 1 ? 'tool' : 'tools'}
+        </span>
+        {query && (
+          <button aria-label="Clear tool search" onClick={() => type('')}>
+            <X size={16} />
+          </button>
+        )}
+      </div>
+      {!count && (
+        <p className="toolEmpty">No tools found. Try “costs”, “portfolio” or “filings”.</p>
+      )}
+      <div ref={tools} className="toolDirectory">
         {groups.map(([title, items]) => (
-          <section key={title}>
+          <section key={title} hidden={!items.some(([label, desc]) => matches(label, desc))}>
             <h3>{title}</h3>
             {items.map(([label, desc, route, Icon]) => {
+              if (!matches(label, desc)) return null
               const content = (
                 <>
                   <Icon />

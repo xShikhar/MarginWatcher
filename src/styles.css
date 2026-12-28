@@ -1,24 +1,4 @@
 :root {
-  --page: #f6f7fb;
-  --surface: #fff;
-  --raised: #fff;
-  --line: #e5e6ed;
-  --faint: #737887;
-  --muted: #62687a;
-  --soft: #f4f5f9;
-  --text: #16182a;
-  --ink: #24263b;
-  --violet: #6644ed;
-  --violetText: #5b39d9;
-  --lav: #f0edff;
-  --wash: #f7f5ff;
-  --track: #e6e7f1;
-  --green: #078364;
-  --greenbg: #e7f8f1;
-  --red: #d23b4a;
-  --redbg: #feeff0;
-  --orange: #cf682a;
-  --orangebg: #fff0e3;
   --header: 72px;
   --side: clamp(264px, 21vw, 310px);
   --g: 20px;
@@ -33,29 +13,7 @@
   letter-spacing: -0.016em;
   font-variant-numeric: tabular-nums;
 }
-:root[data-mode='dark'] {
-  color-scheme: dark;
-  --page: #0f1018;
-  --surface: #171925;
-  --raised: #222436;
-  --line: #303347;
-  --faint: #a5acc0;
-  --muted: #b5bdd2;
-  --soft: #242637;
-  --text: #f1f2fc;
-  --ink: #e1e5f4;
-  --violet: #8468ff;
-  --violetText: #b9aaff;
-  --lav: #32285b;
-  --wash: #211e38;
-  --track: #3a3c53;
-  --green: #54daba;
-  --greenbg: #153731;
-  --red: #ff8390;
-  --redbg: #432431;
-  --orange: #ffaf82;
-  --orangebg: #402b27;
-}
+
 * {
   box-sizing: border-box;
 }
@@ -125,12 +83,12 @@ svg.lucide {
   stroke-width: 1.85;
 }
 :focus-visible {
-  outline: 3px solid #9983ff;
+  outline: 3px solid var(--violet);
   outline-offset: 2px;
 }
 ::selection {
-  background: #cbbdff;
-  color: #201048;
+  background: #b7d2ff;
+  color: #0d1e3d;
 }
 .row {
   display: flex;
@@ -151,7 +109,7 @@ h1,
 h2,
 h3,
 .brand {
-  font-family: 'Manrope Variable', 'Inter Variable', sans-serif;
+  font-family: 'DM Sans Variable', 'Inter Variable', sans-serif;
   color: var(--text);
 }
 h1 {
@@ -424,7 +382,7 @@ aside {
   border-radius: 50%;
   border: 1px solid #e6e6ee;
   overflow: hidden;
-  color: #08604d;
+  color: var(--violetText);
   font-weight: 750;
 }
 .logo img {
@@ -479,15 +437,15 @@ aside {
   border-color: var(--track);
 }
 .button.primary {
-  background: #6643ed;
-  border-color: #653ff0;
+  background: #254fea;
+  border-color: #2252ff;
   color: #fff;
   box-shadow:
     0 2px 4px #522ed11c,
     inset 0 1px #a78bff77;
 }
 .button.primary:hover {
-  background: #5830df;
+  background: #1847ed;
   box-shadow: 0 4px 12px #5f40de28;
 }
 .button.small {
@@ -985,7 +943,7 @@ main {
   max-height: 100%;
 }
 .bar.total {
-  background: linear-gradient(180deg, #1c8463, #67b99a);
+  background: linear-gradient(180deg, #3158ee, #779cfc);
 }
 .bar.minus {
   background: #fa8086;

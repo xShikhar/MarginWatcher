@@ -26,14 +26,21 @@ function Stream({ r, unit, wide = false }: { r: Company; unit: number; wide?: bo
     start = 48,
     gap = 52
   const data = [
-    { name: r.line, value: r.driver, icon: Package, ink: '#167960', light: '#6bc59b', end: '#219573' },
+    {
+      name: r.line,
+      value: r.driver,
+      icon: Package,
+      ink: '#2755ed',
+      light: '#8daaff',
+      end: '#5175ff',
+    },
     {
       name: 'Other costs',
       value: r.rest,
       icon: Layers3,
-      ink: '#ff8b4c',
-      light: '#ffa862',
-      end: '#ff995d',
+      ink: '#fa813c',
+      light: '#ffbd75',
+      end: '#ff974d',
     },
     {
       name: loss ? 'Operating loss' : 'Operating profit',
@@ -75,14 +82,19 @@ function Stream({ r, unit, wide = false }: { r: Company; unit: number; wide?: bo
             <span>{money((paths[hover].value / r.sales) * 100)} per ₹100</span>
           </div>
         )}
-        <svg className="streams" viewBox="0 0 580 256" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          className="streams"
+          viewBox="0 0 580 256"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <defs>
             {paths.map(({ light, end }, i) => (
               <linearGradient id={id + i} key={i} gradientUnits="userSpaceOnUse" x1="0" x2="580">
-                <stop stopColor="#199674" stopOpacity=".64" />
+                <stop stopColor="#2357ff" stopOpacity=".64" />
                 <stop
                   offset=".33"
-                  stopColor={i === 0 ? '#7ccea4' : i === 1 ? '#e9ae7f' : '#61cab5'}
+                  stopColor={i === 0 ? '#779ffc' : i === 1 ? '#ffad69' : '#55c3b4'}
                   stopOpacity=".68"
                 />
                 <stop offset=".78" stopColor={light} stopOpacity=".83" />
@@ -159,7 +171,7 @@ function Stream({ r, unit, wide = false }: { r: Company; unit: number; wide?: bo
               </motion.g>
             )
           })}
-          <rect x="0" y={start} width="11" height={height} rx="3" fill="#087254" />
+          <rect x="0" y={start} width="11" height={height} rx="3" fill="#214de1" />
           {loss && (
             <rect
               x="0"
@@ -290,8 +302,8 @@ export function Flow({ r, seq }: { r: Company; seq: boolean }) {
               </>
             )}{' '}
             per ₹100 of sales{' '}
-            {r.custom ? 'versus the prior period' : seq ? 'quarter over quarter' : 'year over year'}.
-            Other costs{' '}
+            {r.custom ? 'versus the prior period' : seq ? 'quarter over quarter' : 'year over year'}
+            . Other costs{' '}
             {other < 0
               ? 'reduced margin by'
               : other === 0

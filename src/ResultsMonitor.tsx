@@ -88,7 +88,9 @@ type Plan = {
 }
 const clean = (v: number) => (Math.abs(v) < 0.005 ? 0 : v)
 const money = (v: number) =>
-  '₹' + clean(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' cr'
+  '₹' +
+  clean(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+  ' cr'
 const pp = (v: number) => (clean(v) > 0 ? '+' : '') + clean(v).toFixed(2) + ' pp'
 const when = (end: string) =>
   new Date(end).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -104,7 +106,8 @@ export function EvidenceCard({ budget }: { budget: number }) {
   const [sample, setSample] = useState<'transfer' | 'development'>('transfer')
   if (!req.data) return <State {...req} />
   const e = req.data.evidence
-  if (!e) return <p className="labHint">No sealed company evaluation is available on this server.</p>
+  if (!e)
+    return <p className="labHint">No sealed company evaluation is available on this server.</p>
   const t = e[sample],
     m = t.budgets[budget]
   return (
@@ -145,8 +148,8 @@ export function EvidenceCard({ budget }: { budget: number }) {
               </strong>
               <b className={b.delta < 0 ? 'labDown' : 'labUp'}>{pp(b.delta)}</b> vs last margin
               <p>
-                {b.candidate.hits} / {b.candidate.reviewed} vs {b.flat.hits} / {b.flat.reviewed} observed
-                · {b.wins} wins, {b.ties} ties, {b.losses} losses
+                {b.candidate.hits} / {b.candidate.reviewed} vs {b.flat.hits} / {b.flat.reviewed}{' '}
+                observed · {b.wins} wins, {b.ties} ties, {b.losses} losses
               </p>
               <small>
                 {b.interval
@@ -164,18 +167,21 @@ export function EvidenceCard({ budget }: { budget: number }) {
             : 'Experimental · consistent advantage unproven'}
         </b>
         <p>
-          Each budget needs more hits, higher precision, more winning than losing quarters and a positive
-          lower bound over at least eight comparable quarters. Future results are tracked separately.
+          Each budget needs more hits, higher precision, more winning than losing quarters and a
+          positive lower bound over at least eight comparable quarters. Future results are tracked
+          separately.
         </p>
       </div>
       <h2>Top {budget}% · same review capacity</h2>
-      <div className="labOverflow">
+      <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
         <table>
           <thead>
             <tr>
-              {['Ranking', 'Precision', 'Hits', 'Observed', 'Missing', 'Per allocated slot'].map((k) => (
-                <th key={k}>{k}</th>
-              ))}
+              {['Ranking', 'Precision', 'Hits', 'Observed', 'Missing', 'Per allocated slot'].map(
+                (k) => (
+                  <th key={k}>{k}</th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -206,10 +212,11 @@ export function EvidenceCard({ budget }: { budget: number }) {
       <details>
         <summary>Quarterly results and data checks</summary>
         <p>
-          The score adjusts the gap to the trigger for repeated seasonal changes, a robust regression
-          forecast and typical volatility. The ranking is separate from the 4.1 probability estimate.
+          The score adjusts the gap to the trigger for repeated seasonal changes, a robust
+          regression forecast and typical volatility. The ranking is separate from the 4.1
+          probability estimate.
         </p>
-        <div className="labOverflow">
+        <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
           <table>
             <thead>
               <tr>
@@ -236,8 +243,8 @@ export function EvidenceCard({ budget }: { budget: number }) {
         </div>
         <p>
           Transfer sample · {e.selected} selected tickers · {e.accepted} accepted of {e.requested}{' '}
-          requested statements · {e.overlapRemoved} identity overlaps removed. Coverage and correlated
-          quarters may affect these estimates.
+          requested statements · {e.overlapRemoved} identity overlaps removed. Coverage and
+          correlated quarters may affect these estimates.
         </p>
         <small>
           Locked {clock(e.sealed)} · scored {clock(e.tested)} · SHA-256 {e.seal}
@@ -270,8 +277,8 @@ export function Monitor({
           <Radio /> Waiting for a forecast cohort
         </h2>
         <p>
-          The monitor records at least 40 eligible companies before the target quarter closes. Backfilled
-          scores cannot enter this ledger after that date.
+          The monitor records at least 40 eligible companies before the target quarter closes.
+          Backfilled scores cannot enter this ledger after that date.
         </p>
       </div>
     )
@@ -453,7 +460,8 @@ export function Monitor({
                 </small>
               </div>
               <div>
-                <b className={r.rankChallenge <= n ? 'mwOn' : ''}>#{r.rankChallenge}</b> / #{r.rankFlat}
+                <b className={r.rankChallenge <= n ? 'mwOn' : ''}>#{r.rankChallenge}</b> / #
+                {r.rankFlat}
                 <small>4.2 / last margin</small>
               </div>
               <div>
@@ -462,7 +470,9 @@ export function Monitor({
               </div>
               <div>
                 <b className={delta == null ? '' : delta <= 0 ? 'labDown' : 'labUp'}>
-                  {m == null ? 'Waiting' : m.toFixed(2) + '% · ' + (delta! <= 0 ? 'Triggered' : 'Above')}
+                  {m == null
+                    ? 'Waiting'
+                    : m.toFixed(2) + '% · ' + (delta! <= 0 ? 'Triggered' : 'Above')}
                 </b>
                 <small>{delta == null ? 'No matched filing' : pp(delta) + ' vs trigger'}</small>
               </div>
@@ -487,8 +497,8 @@ export function Monitor({
       {!matches.length && <p role="status">No forecasts match this filter.</p>}
       <Pagination page={current} total={matches.length} size={12} change={go} />
       <p>
-        Positions in the list are frozen for this cohort. The expanding research queue can change when
-        more history arrives. A provisional BSE result never changes a saved NSE outcome.
+        Positions in the list are frozen for this cohort. The expanding research queue can change
+        when more history arrives. A provisional BSE result never changes a saved NSE outcome.
       </p>
     </section>
   )
@@ -586,9 +596,9 @@ export function PlanCard({ s, code }: { s: Plan; code: string }) {
         </summary>
         <p>
           Carrying forward the prior margin gives rank #{s.ranks.flat}. The seasonal adjustment adds{' '}
-          {pp(a.seasonal)} and the robust regression adds {pp(a.correction)} to that margin. The ranking
-          divides the remaining gap by a volatility scale of {a.sigma.toFixed(2)} pp. It does not change
-          the displayed probability.
+          {pp(a.seasonal)} and the robust regression adds {pp(a.correction)} to that margin. The
+          ranking divides the remaining gap by a volatility scale of {a.sigma.toFixed(2)} pp. It
+          does not change the displayed probability.
         </p>
       </details>
     </section>
@@ -605,8 +615,9 @@ export function BridgeCard({ b }: { b: Bridge }) {
         </div>
       </div>
       <p>
-        Operating margin moved {pp(b.change)}. At current sales that accounts for {money(b.profitEffect)}{' '}
-        of the profit change. Revenue growth at the earlier margin accounts for {money(b.salesEffect)}.
+        Operating margin moved {pp(b.change)}. At current sales that accounts for{' '}
+        {money(b.profitEffect)} of the profit change. Revenue growth at the earlier margin accounts
+        for {money(b.salesEffect)}.
       </p>
       {b.items.map((item) => (
         <div className="mwBar" key={item.name}>
@@ -625,8 +636,9 @@ export function BridgeCard({ b }: { b: Bridge }) {
         </div>
       ))}
       <small>
-        Expense share changes at current revenue. Remaining costs include categories without a comparable
-        amount in both filings. The latest statement for each period may include revisions.
+        Expense share changes at current revenue. Remaining costs include categories without a
+        comparable amount in both filings. The latest statement for each period may include
+        revisions.
       </small>
     </section>
   )

@@ -94,8 +94,8 @@
 }
 .coverageBox .button[aria-pressed='true'] {
   color: white;
-  background: #126047;
-  border-color: #126047;
+  background: #244bde;
+  border-color: #244bde;
 }
 .coverageCounts {
   display: grid;

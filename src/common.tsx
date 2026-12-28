@@ -256,7 +256,7 @@ export function Pagination({
 export function Comparison({ rows }: { rows: Stats[] }) {
   const best = Math.max(...rows.map((x) => x.hits))
   return (
-    <div className="scroll">
+    <div className="scroll" tabIndex={0} role="region" aria-label="Comparison table">
       <table>
         <thead>
           <tr>

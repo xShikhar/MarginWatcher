@@ -210,9 +210,13 @@ function Portfolio({
           </p>
         </>
       ) : (
-        <div className="deskEmpty">
-          Open a stock in Market and choose Add holding. Quantities and purchase costs stay in this
-          browser.
+        <div className="deskEmpty newBook">
+          <BriefcaseBusiness size={26} />
+          <strong>Track your first holding</strong>
+          <p>
+            Open a stock in Market and choose <b>Add holding</b>. Quantities and purchase costs stay
+            in this browser.
+          </p>
         </div>
       )}
       {missing.map((code) => (
@@ -822,9 +826,18 @@ export default function Desk(props: Props) {
                       </div>
                       <h2>{priority.company}</h2>
                       <p>
-                        Revenue grew {priority.growth.toFixed(1)}% while the margin proxy fell{' '}
-                        {Math.abs(priority.change_pp).toFixed(2)} pp.
+                        Revenue grew{' '}
+                        {priority.growth.toLocaleString('en-IN', {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        })}
+                        % while the margin proxy fell {Math.abs(priority.change_pp).toFixed(2)} pp.
                       </p>
+                      {priority.growth >= 1000 && (
+                        <div className="baseNote">
+                          Extreme growth ratio. Check the prior sales figure before comparing.
+                        </div>
+                      )}
                       <button onClick={() => props.analyze(priority.symbol)}>
                         Inspect costs <ArrowRight />
                       </button>

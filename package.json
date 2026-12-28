@@ -1,6 +1,6 @@
 {
   "name": "marginwatch",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "description": "Filing-based cost analysis and dated earnings research",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "history": "node server/backfill.mjs",
-    "upstox":"node server/upstox-setup.mjs",
+    "upstox": "node server/upstox-setup.mjs",
     "snapshot": "node server/snapshot.mjs",
     "dev": "npm run snapshot && node server/main.mjs --dev",
     "build": "npm run snapshot && tsc -b && vite build",
@@ -20,14 +20,16 @@
     "design:lab": "node tests/motion-lab.mjs",
     "test:design": "node tests/design-browser.mjs",
     "test:live": "node tests/live-browser.mjs",
-    "test:desk": "node tests/desk-browser.mjs"
+    "test:desk": "node tests/desk-browser.mjs",
+    "test:interface": "node tests/interface-audit.mjs"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.3",
     "@fastify/helmet": "^13.2.1",
     "@fastify/static": "^11.0.0",
+    "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.0",
-    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "@huggingface/tokenizers": "^0.3.0",
     "@xmldom/xmldom": "^0.9.12",
     "fastify": "^5.12.10",
@@ -44,6 +46,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",

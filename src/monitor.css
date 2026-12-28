@@ -247,7 +247,7 @@ nav:has(.feedDot) button {
   gap: 14px;
 }
 .aiTitle {
-  background: radial-gradient(circle at 85% -65%, #bc9aff5c, transparent 54%), var(--wash);
+  background: radial-gradient(circle at 85% -65%, #688aff35, transparent 54%), var(--wash);
   color: var(--violetText);
   padding: 16px;
   display: flex;
@@ -352,7 +352,7 @@ nav:has(.feedDot) button {
   right: 22px;
   bottom: 24px;
   border-radius: 15px;
-  background: #201941;
+  background: #10193b;
   color: #fff;
   display: flex;
   align-items: center;

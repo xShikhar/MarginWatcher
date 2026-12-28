@@ -3,7 +3,7 @@ import { ArrowUpRight, Search, Sparkles, Star, Download, ArrowRight, Radio } fro
 import { useData, Pagination, State } from './common'
 import { clock } from './live'
 import { type Bulletin, type Wire, type Stock, writeCSV } from './desk-data'
-import { motion } from 'motion/react'
+
 export type OpenStock = (code: string) => void
 export function NewsItem({
   b,
@@ -20,15 +20,13 @@ export function NewsItem({
   starred?: boolean
   known?: boolean
 }) {
-  const badge = ['Risk', 'Earnings', 'Business', 'Leadership', 'Capital', 'Deals'].includes(b.category)
+  const badge = ['Risk', 'Earnings', 'Business', 'Leadership', 'Capital', 'Deals'].includes(
+    b.category,
+  )
     ? b.category
     : 'other'
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={'wireItem ' + (compact ? 'compact' : '')}
-    >
+    <article className={'wireItem ' + (compact ? 'compact' : '')}>
       <div className="wireTop">
         <span className={'wireBadge ' + badge}>{b.category}</span>
         <small>
@@ -63,7 +61,7 @@ export function NewsItem({
         </a>
         {!known && <small>No latest price</small>}
       </div>
-    </motion.article>
+    </article>
   )
 }
 export function Latest({ version, open }: { version: number; open: OpenStock }) {
@@ -173,14 +171,25 @@ export function WirePage({
       <div className="row spread wrap">
         <div>
           <h2>Exchange wire</h2>
-          <p>All captured BSE notices, grouped by topic. Check the original wording before acting.</p>
+          <p>
+            All captured BSE notices, grouped by topic. Check the original wording before acting.
+          </p>
         </div>
         <button
           className="button small"
           disabled={!data?.items.length}
           onClick={() =>
             writeCSV('disclosures', [
-              ['issuer', 'code', 'category', 'published', 'seen', 'archive', 'description', 'source'],
+              [
+                'issuer',
+                'code',
+                'category',
+                'published',
+                'seen',
+                'archive',
+                'description',
+                'source',
+              ],
               ...(data?.items || []).map((x) => [
                 x.name,
                 x.code,
@@ -286,8 +295,8 @@ export function WirePage({
         {hits ? (
           <>
             <span>
-              MiniLM matches from {hits.scanned} recent notices · up to 32 candidates reranked. Results
-              stay fixed until you search again.
+              MiniLM matches from {hits.scanned} recent notices · up to 32 candidates reranked.
+              Results stay fixed until you search again.
             </span>
             <button
               className="text"
@@ -301,8 +310,8 @@ export function WirePage({
           </>
         ) : (
           <span>
-            Type keywords for instant filtering or use AI search for questions such as “Which companies
-            changed senior management?”
+            Type keywords for instant filtering or use AI search for questions such as “Which
+            companies changed senior management?”
           </span>
         )}
       </div>

@@ -9,8 +9,8 @@ Python · SQL · SQLite · React · TypeScript · Fastify · ONNX · Docker
 
 Pick two bullets to match the role. The scale figures refer to the [28 December 2026 capture](docs/signals.png).
 
-- Built a filing pipeline and analyst dashboard covering 17,344 validated statements from 1,714 Indian issuers, ranking 1,201 open earnings forecasts and explaining changes in profit per ₹100 of sales.
-- Automated disclosure retrieval and peer comparisons, increasing four-source coverage from 4 to 95 of 694 saved forecasts during a retrospective audit while preserving original ranks.
+- Built a filing pipeline and analyst dashboard covering 19,062 validated statements from 1,715 Indian issuers, ranking 1,201 open earnings forecasts and explaining changes in profit per ₹100 of sales.
+- Automated disclosure retrieval and peer comparisons, increasing four-source coverage from 4 to 106 of 694 saved forecasts during a retrospective audit while preserving original ranks.
 - Evaluated 643 predictions on 77 held-out tickers across 11 quarters. Compared precision at fixed review budgets with a last-margin baseline and retained the existing model after mixed results.
 - Implemented local MiniLM retrieval for annual reports and calls, with source pages, issuer checks and separate treatment of management statements and analyst questions.
 

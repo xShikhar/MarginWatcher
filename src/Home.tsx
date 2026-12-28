@@ -5,12 +5,17 @@ import {
   ArrowDownRight,
   ChartNoAxesColumn,
   ChevronRight,
-  CircleHelp,
+  CirclePlay,
+  ChevronLeft,
+  ArrowUpDown,
+  ArrowDown,
+  ArrowUp,
   Search,
   Star,
   X,
 } from 'lucide-react'
 import { Modal, State, useData } from './common'
+import { Ribbon } from './Ribbon'
 import { clock } from './live'
 import { costChange, type Driver } from './costChange'
 
@@ -78,31 +83,6 @@ function segments(values: (number | null)[], width: number, height: number) {
   }
 }
 
-function Engraving() {
-  return (
-    <svg aria-hidden="true" className="engraving" viewBox="0 0 1100 510" preserveAspectRatio="none">
-      {Array.from({ length: 52 }, (_, i) => (
-        <path
-          key={i}
-          d={
-            'M-20 ' +
-            (330 + i * 5) +
-            ' C245 ' +
-            (575 - i * 2) +
-            ' 390 ' +
-            (-80 + i * 8) +
-            ' 625 ' +
-            (105 + i * 5) +
-            ' S948 ' +
-            (430 - i * 6) +
-            ' 1130 ' +
-            (76 + i * 5)
-          }
-        />
-      ))}
-    </svg>
-  )
-}
 function Spark({ r }: { r: Company }) {
   if (!r.trend) return <span className="microTrend">—</span>
   const { runs, dots } = segments(r.trend, 86, 22)
@@ -171,21 +151,12 @@ function MarginChart({
           )
         }
       }}
-      aria-label={
-        'Open ' +
-        label(company) +
-        '. Reported operating margins. Use left and right arrows to inspect quarters.'
-      }
+      aria-description="Use the left and right arrow keys to explore reported quarters, or press Enter to open the company."
     >
-      <div className="row spread">
-        <span className="chartKicker">
-          <i /> First to review
-        </span>
-        <span className="chartTicker">
-          {company.ticker} <ArrowUpRight size={15} />
-        </span>
+      <div className="featureName">
+        <strong title={company.name}>{label(company)}</strong>
+        <ArrowUpRight size={19} />
       </div>
-      <strong title={company.name}>{label(company)}</strong>
       <div className="chartReading" aria-live="polite">
         <b key={index}>{selected.margin == null ? 'N/A' : percent(selected.margin)}</b>
         <span>
@@ -202,16 +173,16 @@ function MarginChart({
         <svg viewBox="0 -10 400 111" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="#c3ff89" stopOpacity=".37" />
-              <stop offset="1" stopColor="#5ff2b2" stopOpacity="0" />
+              <stop stopColor="#76dfff" stopOpacity=".37" />
+              <stop offset="1" stopColor="#3174ff" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="trace">
-              <stop stopColor="#68eab0" />
-              <stop offset="1" stopColor="#dcff90" />
+              <stop stopColor="#9ccaff" />
+              <stop offset="1" stopColor="#6be3ff" />
             </linearGradient>
           </defs>
           {[0, 28.67, 57.33, 86].map((y) => (
-            <path key={y} d={'M0 ' + y + 'H400'} stroke="#d0ffdb30" strokeDasharray="3 4" />
+            <path key={y} d={'M0 ' + y + 'H400'} stroke="#dae5ff35" strokeDasharray="3 4" />
           ))}
           {runs.map(({ d, start, finish }) => (
             <g key={start}>
@@ -237,7 +208,9 @@ function MarginChart({
               key={end}
               className={'reading' + (i === index ? ' readingNow' : '')}
               style={{ left: i * 25 + '%' }}
-              onPointerEnter={() => set(i)}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== 'touch') set(i)
+              }}
             >
               {p && (
                 <i style={{ top: ((p.y + 10) / 111) * 100 + '%' }}>
@@ -251,7 +224,14 @@ function MarginChart({
       </div>
       <p className="driverText">
         <ChartNoAxesColumn size={18} />
-        {driver ? costChange(driver) : 'Compare reported costs and sales in the original filings.'}
+        {driver
+          ? costChange(driver)
+          : company.shift != null
+            ? 'Operating margin ' +
+              (company.shift < 0 ? 'fell by ' : company.shift > 0 ? 'rose by ' : 'changed by ') +
+              format(Math.abs(company.shift)) +
+              ' points from a year earlier. Compare the reported costs.'
+            : 'Compare reported costs and sales in the original filings.'}
       </p>
     </a>
   )
@@ -359,6 +339,11 @@ export default function Home({
 }) {
   const [guide, explain] = useState(false)
   const [restore] = useState(() => window.history.state?.briefing)
+  const [selectedCode, selectCode] = useState<string>(restore?.selectedCode || '')
+  const [sort, sortBy] = useState<{
+    field: 'rank' | 'margin' | 'growth' | 'shift'
+    ascending: boolean
+  }>(restore?.sort || { field: 'rank', ascending: true })
   const [query, search] = useState<string>(restore?.query || '')
   const [following, filter] = useState<boolean>(restore?.following || false)
   const [wide, expand] = useState<boolean>(restore?.wide || false)
@@ -370,17 +355,67 @@ export default function Home({
   const ranked = all.filter((c) => c.rank != null)
   const focused = Boolean(data?.focus) && !wide
   const lead = focused ? data?.focus : data?.lead
-  const first = lead && ranked.find((c) => c.code === lead.code)
+  const top = lead && ranked.find((c) => c.code === lead.code)
   const group = focused
     ? ranked.filter((c) => (c.sales ?? 0) >= 500 && c.trend?.every(Number.isFinite))
     : ranked
+  const picks = top
+    ? [
+        top,
+        ...group
+          .filter((c) => c.code !== top.code && c.end === top.end && c.trend?.length === 5)
+          .sort((a, b) => a.rank! - b.rank!)
+          .slice(0, 4),
+      ]
+    : []
+  const active = Math.max(
+    0,
+    picks.findIndex((c) => c.code === selectedCode),
+  )
+  const first = picks[active]
+  const step = (delta: number) =>
+    selectCode(picks[(active + delta + picks.length) % picks.length].code)
   const rows = (term || following || !ranked.length ? all : group)
     .filter(
       (c) =>
         (!following || watched.has(c.code)) &&
         [c.name, c.code, c.ticker].join(' ').toLowerCase().includes(term),
     )
-    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.ticker.localeCompare(b.ticker))
+    .sort((a, b) => {
+      const x = a[sort.field],
+        y = b[sort.field]
+      if (x == null || y == null)
+        return Number(x == null) - Number(y == null) || a.ticker.localeCompare(b.ticker)
+      return (sort.ascending ? x - y : y - x) || a.ticker.localeCompare(b.ticker)
+    })
+  function order(field: typeof sort.field, title: string, cls = '') {
+    const chosen = field === sort.field
+    const Icon = chosen ? (sort.ascending ? ArrowUp : ArrowDown) : ArrowUpDown
+    return (
+      <span className={cls}>
+        <button
+          className="sortKey"
+          aria-pressed={chosen}
+          aria-label={
+            title +
+            (chosen ? (sort.ascending ? ', ascending' : ', descending') : '') +
+            '. Sort by ' +
+            title
+          }
+          onClick={() => {
+            sortBy({
+              field,
+              ascending: chosen ? !sort.ascending : field === 'rank' || field === 'shift',
+            })
+            show(5)
+          }}
+        >
+          {title}
+          <Icon size={13} />
+        </button>
+      </span>
+    )
+  }
   const count = ranked.length.toLocaleString('en-IN')
   const loaded = Boolean(data)
   useEffect(() => {
@@ -392,25 +427,33 @@ export default function Home({
     window.history.replaceState(
       {
         ...window.history.state,
-        briefing: { query, following, wide, limit, scroll: window.scrollY },
+        briefing: { query, following, wide, limit, selectedCode, sort, scroll: window.scrollY },
       },
       '',
     )
   return (
     <>
-      <section className="homeIntro" onClickCapture={remember}>
-        <Engraving />
+      <section
+        className="homeIntro"
+        onClickCapture={(e) => {
+          if ((e.target as Element).closest('a')) remember()
+        }}
+      >
+        <Ribbon />
         <div className="briefCopy">
           <div className="briefPeriod">
-            <ChartNoAxesColumn size={17} /> India{' '}
+            <i /> Indian equities{' '}
             {first?.target ? ' · ' + when(first.target) + ' earnings' : ' · Quarterly earnings'}
           </div>
           <h1>
-            Spot margin risk <em>before earnings.</em>
+            Spot margin risk{' '}
+            <em>
+              before earnings<span>.</span>
+            </em>
           </h1>
           <p>
-            Find Indian companies at risk of earning less operating profit per ₹100 of sales. Trace
-            the costs back to the filings.
+            See which companies could earn less operating profit per ₹100 of sales. Check the costs
+            behind each warning.
           </p>
           <div className="briefActions">
             {first ? (
@@ -423,18 +466,43 @@ export default function Home({
               </a>
             )}
             <button onClick={() => explain(true)}>
-              <CircleHelp size={17} />
+              <CirclePlay size={19} />
               How it works
             </button>
           </div>
         </div>
         {first && lead ? (
-          <MarginChart
-            key={first.code}
-            company={first}
-            quarters={lead.quarters}
-            driver={lead.driver}
-          />
+          <div className="feature" role="group" aria-label="Companies to review">
+            <div className="featureHead">
+              <span className="chartKicker">
+                <ChartNoAxesColumn size={16} />
+                Company spotlight
+              </span>
+              {picks.length > 1 && (
+                <div className="browse">
+                  <span>
+                    {active + 1} / {picks.length}
+                  </span>
+                  <button aria-label="Previous company" onClick={() => step(-1)}>
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button aria-label="Next company" onClick={() => step(1)}>
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
+            <MarginChart
+              key={first.code}
+              company={first}
+              quarters={
+                active
+                  ? lead.quarters.map((q, i) => ({ end: q.end, margin: first.trend![i] }))
+                  : lead.quarters
+              }
+              driver={active ? undefined : lead.driver}
+            />
+          </div>
         ) : (
           <div className="marginExample briefIdle">
             <strong>What counts as a drop?</strong>
@@ -471,7 +539,7 @@ export default function Home({
                     ? group.length +
                       ' of ' +
                       count +
-                      ' ranked · ₹500 cr+ in quarterly sales with five reported quarters.'
+                      ' ranked · Five complete quarters and ₹500 cr+ in quarterly sales.'
                     : count + ' companies ranked by risk. Open one to see why.'
                   : 'Browse available quarterly results.'}
             </p>
@@ -565,12 +633,14 @@ export default function Home({
         ) : (
           <>
             <div className="briefCols briefLabels">
-              <span title="Risk rank across all open forecasts">Rank</span>
+              {order('rank', 'Rank')}
               <span>Company</span>
-              <span className="microTrend">5Q margin</span>
-              <span className="briefSales">Sales growth</span>
-              <span className="briefMargin">Operating margin</span>
-              <span>Margin change</span>
+              <span className="microTrend" title="Last five reported quarterly margins">
+                Margin trend
+              </span>
+              {order('growth', 'Sales growth', 'briefSales')}
+              {order('margin', 'Operating margin', 'briefMargin')}
+              {order('shift', 'Margin change', 'sortChange')}
             </div>
             {rows.slice(0, limit).map((r) => (
               <Entry

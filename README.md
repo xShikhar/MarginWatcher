@@ -2,7 +2,7 @@
 
 **Which earnings reports should an analyst read first?** MarginWatch ranks Indian companies by the estimated risk of an operating margin decline, shows what changed per ₹100 of sales and links the numbers to the underlying filings.
 
-[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
+[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
 
 Open the downloaded HTML file in a browser to explore a dated example and try the margin threshold calculator. The full app runs locally and collects filings while the service is running. Links to 127.0.0.1 open the local app.
 
@@ -19,7 +19,7 @@ Open the downloaded HTML file in a browser to explore a dated example and try th
 
 ### Scale and evidence
 
-The [28 December 2026 capture](docs/signals.png) shows **17,344 validated statements across 1,714 issuers** with 1,201 open forecasts. The collector was still running. A separate saved cohort contained 694 forecasts. A later source audit raised four-source coverage from 4 to 95 companies, including 69 with a speaker match. Rechecks do not change a recorded prediction. [Coverage definitions](COVERAGE.md)
+The [28 December 2026 capture](docs/signals.png) shows **19,062 validated statements across 1,715 issuers** with 1,201 open forecasts. The collector was still running. A separate saved cohort contained 694 forecasts. A later source audit raised four-source coverage from 4 to 106 companies, including 74 with a speaker match. Rechecks do not change a recorded prediction. [Coverage definitions](COVERAGE.md)
 
 The cost experiment produced 643 historical predictions on 77 held-out tickers. Of these, 609 had observed outcomes. Top-20% precision was **66.9% versus 65.9%** for the baseline. At 30% the comparison was **62.2% versus 62.6%**. Both uncertainty intervals included zero. The experiment stayed separate from the main ranking. [Test protocol](research/PROTOCOL-45.md) · [All denominators and limitations](EXPOSURES.md)
 
@@ -34,7 +34,7 @@ The cost experiment produced 643 historical predictions on 77 held-out tickers. 
 
 </details>
 
-**Built with** Python, SQL, SQLite, Node.js, Fastify, TypeScript, React, ONNX MiniLM and Docker. See [release checks and design decisions](RELEASE-46.md) and the [source audit](COVERAGE.md).
+**Built with** Python, SQL, SQLite, Node.js, Fastify, TypeScript, React, ONNX MiniLM and Docker. See [the interface audit](DESIGN.md), [prior release checks](RELEASE-46.md) and the [source audit](COVERAGE.md).
 
 ## Start with one company
 
@@ -136,5 +136,5 @@ The API suite checks every combination of eight periods, three ranking methods a
 - [OpenFundex by ttchopper](https://huggingface.co/datasets/ttchopper/openfundex) supplies cleaned US statements from [SEC data](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project filters records, constructs historical comparisons and ranks, and evaluates a new label.
 - Derived coverage and exploratory diagnostics use [Fliar Research India](https://huggingface.co/datasets/HarshitKZ/india-quarterly-results-2019-2026) and [Fliar Research US](https://huggingface.co/datasets/HarshitKZ/us-quarterly-earnings-2019-2026), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This package is for noncommercial research. Check the terms before commercial use.
 - The [India source ledger](research/data/india.csv) links each selected filing. Issuers are identified by name, ticker and letter marks. No issuer endorsement is implied.
-- Inter and Manrope are served locally through Fontsource. Interface icons come from Lucide. Installed packages include the applicable licenses.
-- The motion design draws on [IBM Carbon's motion guidance](https://carbondesignsystem.com/elements/motion/overview/), [Tableau visualization transitions](https://www.tableau.com/blog/bring-your-data-life-viz-animations) and [Motion shared layouts](https://motion.dev/docs/react-layout-animations). The custom revenue ribbons and waterfall use actual figures. The chart responds to period changes and honors reduced-motion settings.
+- DM Sans, Inter and IBM Plex Mono are served locally through Fontsource. Interface icons come from Lucide. Installed packages include the applicable licenses.
+- The motion design draws on [IBM Carbon's motion guidance](https://carbondesignsystem.com/elements/motion/overview/), [Tableau visualization transitions](https://www.tableau.com/blog/bring-your-data-life-viz-animations) and [Motion shared layouts](https://motion.dev/docs/react-layout-animations). The decorative canvas on Home is independent of financial data. In the cost analysis, the revenue ribbons and waterfall use actual figures. The chart responds to period changes and honors reduced-motion settings.

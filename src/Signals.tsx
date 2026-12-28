@@ -299,7 +299,7 @@ function ExpenseStudy({ original, followup }: { original: Study; followup?: Foll
           <>Call passages were available for {textRows} predictions.</>
         )}
       </p>
-      <div className="labOverflow">
+      <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
         <table>
           <thead>
             <tr>
@@ -476,7 +476,7 @@ function Checks({ v }: { v: NonNullable<Feed['validation']> }) {
         {c.issuers} ranked companies · {c.known} observed of {c.total} forecasts · {t.events} drops
         · {t.quarters} quarters.
       </p>
-      <div className="labOverflow">
+      <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
         <table>
           <thead>
             <tr>
@@ -563,7 +563,7 @@ function Checks({ v }: { v: NonNullable<Feed['validation']> }) {
           Change in caught drops when each group is removed from the fitted ranking. A negative
           value means fewer hits without that group. This is a sensitivity check with fixed weights.
         </p>
-        <div className="labOverflow">
+        <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
           <table>
             <thead>
               <tr>
@@ -669,7 +669,7 @@ function ForwardScore({ rows, budget }: { rows: Row[]; budget: number }) {
         Saved before quarter close. Each list has {capacity} review slots. Only a matching original
         NSE filing published after capture counts. Open cases can change the result.
       </p>
-      <div className="labOverflow">
+      <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
         <table>
           <thead>
             <tr>
@@ -877,6 +877,15 @@ function Coverage({
                 a[k]
               )}
             </b>
+            <span className="coverageTrack" aria-hidden="true">
+              <i
+                style={{
+                  width:
+                    Math.min(100, (100 * (live ? b[k] : a[k])) / Math.max(review.rows.length, 1)) +
+                    '%',
+                }}
+              />
+            </span>
           </button>
         ))}
       </div>

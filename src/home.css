@@ -81,211 +81,6 @@
 .quickGuide .row {
   margin-top: 24px;
 }
-main:has(.overview) {
-  max-width: calc(1190px + 2 * var(--pad));
-}
-.layout:has(.overview) {
-  background: radial-gradient(
-    ellipse 50% 370px at 74% 7%,
-    color-mix(in srgb, var(--violet) 11%, transparent),
-    transparent
-  );
-}
-.homeIntro {
-  display: grid;
-  grid-template-columns: 1.18fr 1fr;
-  gap: clamp(28px, 6vw, 95px);
-  align-items: center;
-  padding: clamp(36px, 4.1vw, 68px) 0;
-  position: relative;
-  isolation: isolate;
-}
-.homeIntro::before {
-  content: '';
-  position: absolute;
-  inset: 0 -2% 0 42%;
-  background: radial-gradient(
-      color-mix(in srgb, var(--violet) 23%, transparent) 0.9px,
-      transparent 1.2px
-    )
-    0 0 / 16px 16px;
-  mask-image: radial-gradient(ellipse, #111 15%, transparent 77%);
-  pointer-events: none;
-  z-index: -1;
-}
-.briefCopy {
-  min-width: 0;
-}
-.briefPeriod,
-.firstLabel {
-  display: flex;
-  align-items: center;
-  color: var(--violetText);
-  gap: 8px;
-  font-size: 12px;
-  letter-spacing: 0.085em;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.briefCopy h1 {
-  font-size: clamp(37px, 3.75vw, 55px);
-  line-height: 1.095;
-  letter-spacing: -0.054em;
-  margin: 14px 0 17px;
-  text-wrap: balance;
-}
-.briefCopy h1 em {
-  font-style: normal;
-  color: var(--violetText);
-}
-.briefCopy p {
-  max-width: 490px;
-  font-size: clamp(15px, 1.16vw, 17px);
-  line-height: 1.65;
-  color: var(--muted);
-  letter-spacing: -0.018em;
-}
-.briefActions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 25px;
-  flex-wrap: wrap;
-}
-.briefActions .button {
-  font-size: 14px;
-  font-weight: 620;
-  min-height: 46px;
-  padding: 10px 19px;
-  gap: 14px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  box-shadow:
-    inset 0 1px #ffffff3d,
-    0 5px 12px #6242e522;
-}
-.briefActions a:hover svg,
-.briefEnd a:hover svg {
-  transform: translateX(3px);
-}
-.briefActions button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  color: var(--ink);
-  font-weight: 560;
-  min-height: 42px;
-}
-.briefActions button:hover {
-  color: var(--violetText);
-}
-.marginExample {
-  display: block;
-  position: relative;
-  min-width: 0;
-  padding: 22px 26px 25px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--violet) 13%, var(--line));
-  box-shadow:
-    0 4px 7px #38247a04,
-    0 18px 40px -22px #36257f33;
-  transition:
-    box-shadow 0.18s,
-    transform 0.18s;
-}
-a.marginExample:hover {
-  text-decoration: none;
-  transform: translateY(-2px);
-  box-shadow:
-    0 4px 7px #38247a0a,
-    0 22px 45px -20px #36257f45;
-}
-.marginExample strong {
-  display: block;
-  font-family: 'Manrope Variable', sans-serif;
-  font-size: 22px;
-  font-weight: 785;
-  letter-spacing: -0.036em;
-  margin: 10px 0 0;
-  color: var(--text);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.marginExample > span,
-.briefIdle p {
-  color: var(--muted);
-  font-weight: 450;
-  font-size: 13px;
-}
-.firstLabel {
-  font-size: 11px;
-  letter-spacing: 0.065em;
-  background: var(--lav);
-  padding: 4px 9px;
-  border-radius: 6px;
-}
-.marginBars {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: 138px;
-  margin: 22px -6px 26px;
-}
-.marginBars > i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--track);
-}
-.marginBars > div {
-  position: relative;
-  text-align: center;
-  font-size: 12px;
-}
-.marginBars b,
-.marginBars span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  color: var(--ink);
-  font-weight: 630;
-  line-height: 1.2;
-  padding: 4px 0;
-}
-.marginBars span {
-  top: calc(100% + 10px);
-  font-weight: 475;
-  color: var(--muted);
-}
-.marginBar {
-  position: absolute;
-  left: 23%;
-  right: 23%;
-  background: linear-gradient(#7352f3, #987cfe);
-  border-radius: 5px 5px 0 0;
-  transform-origin: center bottom;
-}
-.marginBar.loss {
-  background: linear-gradient(#ff909a, #f15062);
-  border-radius: 0 0 5px 5px;
-  transform-origin: center top;
-}
-.marginBar.loss + b {
-  color: var(--red);
-}
-.marginExample .driverText {
-  margin: 39px 0 -4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 1.5;
-  font-weight: 500;
-  color: var(--ink);
-}
 .reviewMath {
   font-size: 13px;
   border-block: 1px solid var(--line);
@@ -305,16 +100,6 @@ a.marginExample:hover {
 }
 .labGrid .labRisk {
   align-self: start;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .marginBar {
-    animation: riseBar 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-  }
-  @keyframes riseBar {
-    from {
-      transform: scaleY(0.04);
-    }
-  }
 }
 .briefList.panel {
   padding: 0;
@@ -512,9 +297,7 @@ a.marginExample:hover {
   .briefRow .icon {
     right: 13px;
   }
-  .marginExample {
-    padding: 18px 19px 21px;
-  }
+
   .briefTop {
     padding: 18px;
   }
@@ -582,41 +365,6 @@ a.marginExample:hover {
     width: 20px;
     height: 20px;
   }
-  .homeIntro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 19px;
-    padding: 25px 0 20px;
-  }
-  .homeIntro:before {
-    inset: 40% 0 0;
-  }
-  .briefCopy h1 {
-    font-size: clamp(32px, 7vw, 42px);
-    margin: 11px 0 12px;
-    text-wrap: initial;
-  }
-  .briefCopy p {
-    max-width: 590px;
-    font-size: 15px;
-    line-height: 1.55;
-  }
-  .briefActions {
-    margin-top: 18px;
-    gap: 18px;
-  }
-  .marginBars {
-    height: 99px;
-    margin-top: 17px;
-  }
-  .marginExample .driverText {
-    margin-top: 36px;
-    padding-top: 9px;
-    font-size: 12.5px;
-  }
-  .marginExample strong {
-    margin-top: 7px;
-    font-size: 19px;
-  }
   .briefFilters {
     flex: 1 1 100%;
   }
@@ -675,9 +423,7 @@ a.marginExample:hover {
   .briefFoot {
     gap: 8px;
   }
-  .marginBars > div {
-    font-size: 11px;
-  }
+
   .briefActions {
     gap: 14px;
   }
@@ -716,8 +462,5 @@ a.marginExample:hover {
   }
   .marginMove svg {
     display: none;
-  }
-  .marginExample {
-    padding-inline: 13px;
   }
 }

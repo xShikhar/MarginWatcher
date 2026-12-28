@@ -62,8 +62,9 @@ export function TransferCases({ budget }: { budget: number }) {
       <h2>Which decisions changed?</h2>
       <p>
         Both methods selected {list.filter((r) => label(r) === 'Both').length} of the same
-        company-quarters. Each chose {trial.length} different ones. Of those, 4.2 caught {hits(trial)}{' '}
-        drops in {observed(trial)} observed results. Last margin caught {hits(flat)} in {observed(flat)}.
+        company-quarters. Each chose {trial.length} different ones. Of those, 4.2 caught{' '}
+        {hits(trial)} drops in {observed(trial)} observed results. Last margin caught {hits(flat)}{' '}
+        in {observed(flat)}.
       </p>
       <div className="labToolbar">
         <label className="deskSearch">
@@ -137,7 +138,7 @@ export function TransferCases({ budget }: { budget: number }) {
           <Download /> Cases
         </button>
       </div>
-      <div className="labOverflow">
+      <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
         <table>
           <thead>
             <tr>
@@ -173,7 +174,8 @@ export function TransferCases({ budget }: { budget: number }) {
                     'Unobserved'
                   ) : (
                     <span className={r.drop >= 2 ? 'labDown' : 'labUp'}>
-                      {(r.threshold + 2 - r.drop).toFixed(2)}% · {r.drop >= 2 ? 'Triggered' : 'Above'}
+                      {(r.threshold + 2 - r.drop).toFixed(2)}% ·{' '}
+                      {r.drop >= 2 ? 'Triggered' : 'Above'}
                     </span>
                   )}
                 </td>

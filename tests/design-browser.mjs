@@ -22,6 +22,21 @@ try {
   await go('home', 'a.marginExample')
   const link = page.locator('a.marginExample')
   const focused = await link.getAttribute('href')
+  const next = page.getByRole('button', { name: 'Next company', exact: true })
+  if (await next.count()) {
+    await next.click()
+    const changed = await link.getAttribute('href')
+    assert.notEqual(changed, focused)
+    assert.equal(await page.locator('.briefActions a').first().getAttribute('href'), changed)
+    await page.getByRole('button', { name: 'Previous company', exact: true }).click()
+    assert.equal(await link.getAttribute('href'), focused)
+  }
+  const order = page.getByRole('button', { name: /^Sales growth.*Sort by Sales growth/ })
+  await order.click()
+  assert.match(await order.getAttribute('aria-label'), /descending/)
+  await order.click()
+  assert.match(await order.getAttribute('aria-label'), /ascending/)
+  await page.getByRole('button', { name: /^Rank.*Sort by Rank/ }).click()
   await link.focus()
   await page.keyboard.press('ArrowLeft')
   assert.equal(
@@ -60,6 +75,22 @@ try {
     ),
     0,
   )
+  await link.click()
+  const scrub = page.locator('.chartScrub')
+  await scrub.waitFor()
+  await scrub.press('Home')
+  assert.equal(await scrub.getAttribute('aria-valuenow'), '1')
+  await scrub.press('End')
+  assert.equal(await scrub.getAttribute('aria-valuenow'), await scrub.getAttribute('aria-valuemax'))
+  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  const box = page.getByLabel('Search tools', { exact: true })
+  await box.fill('pricing')
+  assert.equal(await page.locator('.toolDirectory :is(a,button):visible').count(), 1)
+  await page.getByRole('button', { name: 'Clear tool search' }).click()
+  assert.equal(await box.inputValue(), '')
+  await box.fill('pricing')
+  await box.press('Enter')
+  await page.locator('.matrix').waitFor()
   const routes = {
     home: 'a.marginExample',
     history: '.labMetrics',

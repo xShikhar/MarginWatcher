@@ -19,7 +19,8 @@ import {
   Download,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
+import '@fontsource-variable/dm-sans'
+import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles.css'
 import './lab.css'
 import './monitor.css'
@@ -405,8 +406,11 @@ function App() {
           <div className="row util">
             <button className="globalSearch row" onClick={search} aria-label="Find company">
               <Search />
-              <span>Search companies</span>
-              <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
+              <span>Find company</span>
+              <kbd
+                aria-hidden="true"
+                data-shortcut={navigator.platform.includes('Mac') ? '⌘ K' : 'Ctrl K'}
+              />
             </button>
             <button
               className="icon"

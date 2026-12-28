@@ -10,6 +10,11 @@ import {
   Star,
   ChartNoAxesCombined,
   Table2,
+  Building2,
+  Files,
+  Radar,
+  ListChecks,
+  RefreshCw,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { costChange } from './costChange'
@@ -294,7 +299,12 @@ function TestResults({ evaluation: e, budget }: { evaluation: Test; budget: numb
               For each risk band, compare the average estimate with the share of companies that
               reported a qualifying margin decline. Small groups are especially uncertain.
             </p>
-            <div className="labOverflow">
+            <div
+              className="labOverflow"
+              tabIndex={0}
+              role="region"
+              aria-label="Scrollable data table"
+            >
               <table>
                 <thead>
                   <tr>
@@ -325,7 +335,12 @@ function TestResults({ evaluation: e, budget }: { evaluation: Test; budget: numb
               </table>
             </div>
           </details>
-          <div className="labOverflow">
+          <div
+            className="labOverflow"
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable data table"
+          >
             <table>
               <thead>
                 <tr>
@@ -455,6 +470,21 @@ function Timeline({ rows }: { rows: Row[] }) {
     )
     .join(' ')
   const active = points[i]
+  const fills = path
+    .split('M')
+    .slice(1)
+    .map((run) => {
+      const segments = run.trim().split('L')
+      return (
+        'M' +
+        run +
+        'L' +
+        segments.at(-1)!.split(' ')[0] +
+        ' 165 L' +
+        segments[0].split(' ')[0] +
+        ' 165 Z'
+      )
+    })
   return (
     <div className="labChart">
       <div className="row spread wrap">
@@ -463,59 +493,105 @@ function Timeline({ rows }: { rows: Row[] }) {
           {when(active.end)} · {pct(active.margin)}
         </strong>
       </div>
-      <svg
-        viewBox="0 0 700 205"
-        role="img"
-        aria-label="Operating margin history. Full figures in table below."
-        onPointerLeave={() => focus(null)}
-      >
-        {[0, 1, 2, 3].map((k) => {
-          const v = min + ((max - min) * k) / 3
-          return (
-            <g key={k}>
-              <path d={'M52 ' + y(v) + ' H685'} stroke="var(--line)" strokeDasharray="4 4" />
-              <text x="43" textAnchor="end" y={y(v) + 4}>
-                {fmt(v, 1)}
-              </text>
-            </g>
+      <div
+        className="chartScrub"
+        tabIndex={0}
+        role="slider"
+        aria-label="Reported quarter"
+        aria-valuemin={1}
+        aria-valuemax={points.length}
+        aria-valuenow={i + 1}
+        aria-valuetext={when(active.end) + ', operating margin ' + pct(active.margin)}
+        onKeyDown={(e) => {
+          const k = e.key
+          if (!['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'Home', 'End'].includes(k))
+            return
+          e.preventDefault()
+          focus(
+            k === 'Home'
+              ? 0
+              : k === 'End'
+                ? points.length - 1
+                : Math.max(
+                    0,
+                    Math.min(
+                      points.length - 1,
+                      i + (k === 'ArrowRight' || k === 'ArrowUp' ? 1 : -1),
+                    ),
+                  ),
           )
-        })}
-        <motion.path
-          d={path}
-          stroke="var(--violet)"
-          strokeWidth="3"
-          fill="none"
-          initial={reduced ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.65 }}
-        />
-        {points.map((p, k) => (
-          <g key={p.end}>
-            <circle
-              cx={x(k)}
-              cy={y(p.margin)}
-              r={k === i ? 6 : 3.5}
-              stroke="var(--surface)"
-              strokeWidth="1.5"
-              fill="var(--violet)"
-            />
-            {(k === 0 || k === points.length - 1) && (
-              <text x={x(k)} y="194" textAnchor={k ? 'end' : 'start'}>
-                {when(p.end)}
-              </text>
-            )}
-            <rect
-              x={x(k) - 20}
-              width="40"
-              y="0"
-              height="174"
-              fill="transparent"
-              onPointerEnter={() => focus(k)}
-              onClick={() => focus(k)}
-            />
-          </g>
-        ))}
-      </svg>
+        }}
+      >
+        <svg
+          viewBox="0 0 700 205"
+          role="img"
+          aria-label="Operating margin history. Full figures in table below."
+          onPointerLeave={() => focus(null)}
+        >
+          {[0, 1, 2, 3].map((k) => {
+            const v = min + ((max - min) * k) / 3
+            return (
+              <g key={k}>
+                <path d={'M52 ' + y(v) + ' H685'} stroke="var(--line)" strokeDasharray="4 4" />
+                <text x="43" textAnchor="end" y={y(v) + 4}>
+                  {fmt(v, 1)}
+                </text>
+              </g>
+            )
+          })}
+          <defs>
+            <linearGradient id="marginWash" x1="0" x2="0" y1="0" y2="1">
+              <stop stopColor="var(--violet)" stopOpacity=".22" />
+              <stop offset="1" stopColor="var(--violet)" stopOpacity=".01" />
+            </linearGradient>
+          </defs>
+          {fills.map((d, k) => (
+            <path key={k} d={d} fill="url(#marginWash)" />
+          ))}
+          <path
+            stroke="var(--violet)"
+            opacity=".48"
+            strokeDasharray="4 4"
+            d={'M' + x(i) + ' 13 V165'}
+          />
+          <circle cx={x(i)} cy={y(active.margin)} r={12} fill="var(--violet)" opacity=".17" />
+          <motion.path
+            d={path}
+            stroke="var(--violet)"
+            strokeWidth="3"
+            fill="none"
+            initial={reduced ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.65 }}
+          />
+          {points.map((p, k) => (
+            <g key={p.end}>
+              <circle
+                cx={x(k)}
+                cy={y(p.margin)}
+                r={k === i ? 6 : 3.5}
+                stroke="var(--surface)"
+                strokeWidth="1.5"
+                fill="var(--violet)"
+              />
+              {(k === 0 || k === points.length - 1) && (
+                <text x={x(k)} y="194" textAnchor={k ? 'end' : 'start'}>
+                  {when(p.end)}
+                </text>
+              )}
+              <rect
+                x={x(k) - 20}
+                width="40"
+                y="0"
+                height="174"
+                fill="transparent"
+                onPointerEnter={() => focus(k)}
+                onClick={() => focus(k)}
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
       <small>Latest available statement per period · gaps mark missing quarters</small>
     </div>
   )
@@ -580,7 +656,12 @@ function Detail({ code, version, watch, watched, select, ask }: Props & { code: 
           </small>
           {s ? (
             <>
-              <h2>{pct(100 * s.risk)} estimated risk of a margin drop</h2>
+              <h2 className="riskHeadline">
+                <strong>{pct(100 * s.risk)}</strong> estimated risk of a margin drop
+              </h2>
+              <div className="riskMeter" aria-hidden="true">
+                <i style={{ width: s.risk * 100 + '%' }} />
+              </div>
               <p>
                 {s.known ? 'The warning threshold was' : 'Watch for'} an operating margin of{' '}
                 <b>{fmt(s.threshold, 2)}% or lower</b> in {when(s.target)}. That would be at least 2
@@ -670,7 +751,12 @@ function Detail({ code, version, watch, watched, select, ask }: Props & { code: 
             Reconstructed from original statements available at the cutoff. A hit means the model
             flagged the company and margin fell at least 2 pp year over year.
           </p>
-          <div className="labOverflow">
+          <div
+            className="labOverflow"
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable data table"
+          >
             <table>
               <thead>
                 <tr>
@@ -742,7 +828,7 @@ function Detail({ code, version, watch, watched, select, ask }: Props & { code: 
           </button>
         </div>
         <p>Amounts in ₹ crore · Select a period to audit the underlying line items.</p>
-        <div className="labOverflow">
+        <div className="labOverflow" tabIndex={0} role="region" aria-label="Scrollable data table">
           <table>
             <thead>
               <tr>
@@ -834,7 +920,11 @@ function Universe({ version, watched, feedVersion, section }: Props) {
     <section className="lab">
       <div className="labTitle">
         <div>
-          <h1>Company earnings</h1>
+          <h1>
+            {mode === 'all'
+              ? 'Company earnings'
+              : controls.find(([key]) => key === mode)?.[1] || 'Company earnings'}
+          </h1>
           <p>
             {c.earliest ? when(c.earliest) + ' – ' + when(c.latest) : 'Indexing filings'} · NSE
             consolidated results · ₹ crore
@@ -859,6 +949,7 @@ function Universe({ version, watched, feedVersion, section }: Props) {
             </select>
           </label>
           <button className="button" onClick={() => request.retry()}>
+            <RefreshCw size={14} />
             {request.data ? 'Refresh' : 'Updating…'}
           </button>
         </div>
@@ -892,13 +983,19 @@ function Universe({ version, watched, feedVersion, section }: Props) {
                 budget +
                 '%',
           ],
-        ].map(([name, value, caption]) => (
-          <div key={name}>
-            <span>{name}</span>
-            <strong>{value}</strong>
-            <small>{caption}</small>
-          </div>
-        ))}
+        ].map(([name, value, caption], i) => {
+          const Glyph = [Building2, Files, Radar, ListChecks][i]
+          return (
+            <div key={name}>
+              <span>
+                <Glyph size={16} />
+                {name}
+              </span>
+              <strong>{value}</strong>
+              <small>{caption}</small>
+            </div>
+          )
+        })}
       </div>
       <details className="labSources">
         <summary>
@@ -1059,8 +1156,8 @@ function Universe({ version, watched, feedVersion, section }: Props) {
                   <small>{f.quarters} quarters</small>
                 </div>
                 <div>
-                  <b>{fmt(f.sales, 1)}</b>
-                  <small>Revenue</small>
+                  <b>{f.sales > 0 && f.sales < 0.1 ? '<0.1' : fmt(f.sales, 1)}</b>
+                  <small>{f.sales > 0 && f.sales < 1 ? 'Revenue · low base' : 'Revenue'}</small>
                 </div>
                 <div>
                   <b>{pct(f.margin)}</b>
@@ -1076,6 +1173,11 @@ function Universe({ version, watched, feedVersion, section }: Props) {
                   <b className={selected(f.score, 'risk', budget) ? 'labDown' : ''}>
                     {f.score ? pct(100 * f.score.risk) : '—'}
                   </b>
+                  {f.score && (
+                    <span className="rankBar" aria-hidden="true">
+                      <i style={{ width: f.score.risk * 100 + '%' }} />
+                    </span>
+                  )}
                   <small>
                     {f.score?.known
                       ? 'Result filed'
