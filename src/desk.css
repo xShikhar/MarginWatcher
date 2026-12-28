@@ -1,0 +1,1120 @@
+.inboxCheckpoint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--soft);
+}
+.inboxCheckpoint .text {
+  font-size: 12.5px;
+}
+.volumeReview,
+.quarterSummary {
+  padding: 18px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.quarterSummary {
+  background: var(--surface);
+}
+.volumeReview > small {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--violetText);
+}
+.volumeReview h3,
+.quarterSummary h3 {
+  margin: 7px 0;
+}
+.volumeReview details {
+  font-size: 12px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.volumeReview summary {
+  cursor: pointer;
+}
+.volumeReview .button {
+  margin-top: 10px;
+  max-width: 100%;
+  white-space: normal;
+}
+.quarterSummary .text {
+  margin-top: 8px;
+}
+.quarterSummary > div + div {
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .desk .scanTabs {
+    flex-wrap: wrap;
+    gap: 0 13px;
+    padding-bottom: 6px;
+  }
+  .desk .scanTabs button {
+    padding: 7px 0 5px;
+  }
+  .volumeReview,
+  .quarterSummary {
+    padding: 12px;
+  }
+}
+.report.desk {
+  max-width: 1360px;
+  padding-top: 21px;
+  --inset: 22px;
+}
+.desk .report.pulse {
+  width: 100%;
+  max-width: none;
+  padding-top: 0;
+}
+.deskHead,
+.deskTabs,
+.deskTabs a,
+.deskStatus,
+.deskMetrics > * > span,
+.desk .wireMini h2,
+.wireMini a,
+.deskFiles a,
+.wireItem a,
+.stockGrid a,
+.issuerLink,
+.wireTop,
+.wireTools,
+.signalList button,
+.pressureBox span,
+.pressureBox button,
+.deskSearch,
+.scanOpts,
+.deskTitle,
+.scanTabs,
+.bookStats,
+.allocation {
+  display: flex;
+  align-items: center;
+}
+.deskHead {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  gap: 12px;
+}
+.deskTabs {
+  gap: 25px;
+}
+.deskTabs a {
+  gap: 7px;
+  font-weight: 560;
+  color: var(--muted);
+  padding: 5px 0 14px;
+  font-size: 13px;
+  position: relative;
+}
+.deskTabs a:hover,
+.deskTabs a[aria-current],
+.deskStatus:hover {
+  color: var(--violetText);
+  text-decoration: none;
+}
+.deskTabs a[aria-current]:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  left: 0;
+  right: 0;
+  background: var(--violet);
+}
+.deskTabs svg,
+.wireMini h2 svg,
+.wireTools svg,
+.deskSearch svg,
+.signalList svg,
+.pressureBox svg,
+.deskMetrics svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.deskStatus {
+  gap: 7px;
+  padding-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.deskStatus i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: var(--orange);
+  border-radius: 50%;
+}
+.deskStatus.ok i {
+  background: #10b684;
+  box-shadow: 0 0 0 4px #17b88e16;
+}
+.deskStatus svg {
+  width: 13px;
+}
+.deskTitle {
+  gap: 12px;
+}
+.deskTitle p,
+.wirePage p,
+.holdings p,
+.deskFine,
+.scanFoot,
+.stockGrid p,
+.eventNote,
+.positionNote {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+.desk .button[aria-pressed='true'],
+.stockDialog .button[aria-pressed='true'] {
+  background: var(--lav);
+  color: var(--violetText);
+  border-color: var(--track);
+}
+.signalCount {
+  background: var(--lav);
+  color: var(--violetText);
+  padding: 0 5px;
+  border-radius: 5px;
+  font-weight: 650;
+}
+.deskMetrics {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr 1.05fr 1fr;
+  gap: 15px;
+  min-width: 0;
+}
+.deskMetrics > * {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 18px 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--text);
+  box-shadow: 0 2px 4px #13174203;
+  transition:
+    transform 0.16s,
+    border-color 0.16s;
+}
+.deskMetrics > *:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+  border-color: var(--violet);
+}
+.deskMetrics > * > span {
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 13px;
+}
+.deskMetrics svg,
+.wireMini h2 svg {
+  color: var(--violetText);
+}
+.deskMetrics b,
+.bookStats strong {
+  font:
+    740 26px/1.25 'Manrope Variable',
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.deskMetrics b span {
+  font-weight: 400;
+  color: var(--track);
+}
+.deskMetrics em {
+  font: 500 12px 'Inter Variable';
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+.deskMetrics small,
+.scanOpts small,
+.bookStats small,
+.stockStats small,
+.stockDialog small,
+.wireItem small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.deskMetrics small {
+  margin-top: auto;
+}
+.breadth {
+  display: flex;
+  gap: 2px;
+  background: var(--track);
+  width: 100%;
+  height: 5px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: -2px 0;
+}
+.breadth i {
+  background: #18b395;
+  transform-origin: left;
+  animation: growBreadth 0.55s ease-out;
+}
+.breadth i + i {
+  background: #f17081;
+}
+@keyframes growBreadth {
+  from {
+    transform: scaleX(0.05);
+  }
+}
+.deskGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr);
+  gap: var(--g);
+  align-items: start;
+}
+.scanner.panel,
+.wireMini.panel {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 85px;
+}
+.scannerHead {
+  padding: 18px var(--inset) 8px;
+  gap: 9px;
+}
+.deskSearch {
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.deskSearch:focus-within {
+  border-color: var(--violet);
+}
+.deskSearch input {
+  width: 180px;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  padding: 0;
+  font-size: 13px;
+  background: transparent;
+}
+.scanTabs {
+  gap: 21px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 0 var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+.scanTabs button {
+  font-size: 12.5px;
+  white-space: nowrap;
+  padding: 14px 0 11px;
+  font-weight: 550;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.scanTabs button[aria-pressed='true'] {
+  color: var(--violetText);
+  border-color: var(--violet);
+}
+.scanOpts {
+  padding: 9px var(--inset);
+  gap: 6px;
+}
+.scanOpts select,
+.wireTools select,
+.signalRules select {
+  border: 1px solid var(--line);
+  font: inherit;
+  color: var(--ink);
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 13px;
+  background: var(--surface);
+  max-width: 100%;
+}
+.scanOpts select {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.scanCols {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.68fr) minmax(50px, 0.76fr) minmax(86px, 1fr) minmax(58px, 0.63fr)
+    minmax(80px, 0.86fr);
+  text-align: right;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px var(--inset) 12px 0;
+}
+.scanCols > :first-child {
+  text-align: left;
+}
+.scanLabel {
+  padding: 8px var(--inset) 8px 46px;
+  background: var(--soft);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.scanRow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.scanRow:hover,
+.wireItem:hover {
+  background: var(--wash);
+}
+.scanRow .star {
+  flex: 0 0 46px;
+  padding-left: 6px;
+}
+.star {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  min-width: 30px;
+  color: var(--faint);
+}
+.star svg {
+  width: 16px;
+  height: 16px;
+}
+.star[aria-pressed='true'],
+.star:hover {
+  color: var(--violetText);
+}
+.star[aria-pressed='true'] svg {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.stockName > div:last-child,
+.stockName {
+  min-width: 0;
+}
+.stockName b,
+.stockName small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scanStock {
+  font-size: 13px;
+  color: var(--ink);
+}
+.scanStock b {
+  font-weight: 625;
+}
+.scanStock small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 3px;
+}
+.stockName b {
+  font-size: 13.5px;
+}
+.scanStock .logo,
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: none;
+  color: var(--violetText);
+  font-size: 12px;
+  font-weight: 680;
+}
+.monogram {
+  background: var(--lav);
+}
+.spark {
+  width: 100%;
+  max-width: 94px;
+  justify-self: end;
+  max-height: 36px;
+}
+.desk .up,
+.stockDialog .up {
+  color: var(--green);
+}
+.desk .down,
+.stockDialog .down {
+  color: var(--red);
+}
+.spiking {
+  color: var(--violetText);
+  font-weight: 660;
+}
+.scanFoot {
+  padding: 15px var(--inset);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  margin: 0;
+}
+.scanFoot svg,
+.deskFiles a svg,
+.issuerLink svg,
+.stockGrid a svg,
+.wireItem a svg,
+.wireMini a svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  vertical-align: middle;
+}
+.scanner .pager {
+  padding: 16px var(--inset);
+}
+.sideDesk {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.pressureBox {
+  border-radius: 17px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 108% 6%, #398660 0%, transparent 60%),
+    linear-gradient(125deg, #092d28, #094b39 95%);
+  color: white;
+  isolation: isolate;
+}
+.pressureBox:before {
+  position: absolute;
+  content: '';
+  right: -115px;
+  bottom: -170px;
+  width: 230px;
+  height: 260px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px #ffffff0c,
+    0 0 0 20px #ffffff0c,
+    0 0 0 30px #ffffff0c,
+    0 0 0 40px #ffffff0c,
+    0 0 0 50px #ffffff0c,
+    0 0 0 60px #ffffff0c;
+  z-index: -1;
+}
+.pressureBox span,
+.pressureBox button,
+.wireItem a,
+.wireMini a,
+.stockGrid a,
+.issuerLink {
+  gap: 5px;
+}
+.pressureBox span,
+.pressureBox small {
+  font-size: 12px;
+  color: #ece8ff;
+}
+.pressureBox h2 {
+  font: 720 23px/1.28 'Manrope Variable';
+  margin: 17px 0 7px;
+  color: #fff;
+}
+.pressureBox p {
+  font-size: 13px;
+  color: #ece9ff;
+  line-height: 1.65;
+  max-width: 33ch;
+}
+.pressureBox button {
+  background: white;
+  color: #49319f;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 9px;
+  margin-top: 17px;
+  font-size: 12px;
+}
+.pressureBox button:hover {
+  background: #efebff;
+}
+.wireMini > .row:first-child {
+  padding: 18px var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+.wireMini h2 {
+  gap: 8px;
+}
+.wireItem {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wireMini .wireItem {
+  padding: 17px var(--inset);
+}
+.wireTop {
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.wireItem small {
+  font-size: 11px;
+}
+.wireBadge {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font-weight: 610;
+  font-size: 11px;
+}
+.wireBadge.Leadership,
+.wireBadge.Deals {
+  background: var(--lav);
+  color: var(--violetText);
+}
+.wireBadge.Earnings,
+.wireBadge.Business {
+  background: var(--greenbg);
+  color: var(--green);
+}
+.wireBadge.Capital {
+  background: var(--orangebg);
+  color: var(--orange);
+}
+.wireBadge.Risk {
+  background: var(--redbg);
+  color: var(--red);
+}
+.issuerLink,
+.wireItem b {
+  font-weight: 645;
+  font-size: 14px;
+  text-align: left;
+  min-width: 0;
+  color: var(--text);
+}
+.issuerLink:hover {
+  color: var(--violetText);
+}
+.wireItem a,
+.wireMini a,
+.stockGrid a,
+.deskFiles a {
+  font-size: 12px;
+}
+.wireItem p,
+.wireMini > p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.wireItem.compact p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.wireTools {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 10px;
+}
+.wireTools .deskSearch {
+  flex: 1;
+  min-width: min(270px, 100%);
+}
+.wireTools input {
+  width: 100%;
+}
+.wireTools select,
+.wireTools .deskSearch {
+  min-height: 40px;
+}
+.wireFull {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.wireFull .wireItem {
+  display: flex;
+  flex-direction: column;
+  padding: 21px 0;
+}
+.wireFull .wireItem > .row:last-child {
+  margin-top: auto;
+}
+.wireHint,
+.deskFiles p,
+.signalRules small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.wireHint {
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 9px;
+}
+.wireHint button {
+  margin-left: 10px;
+}
+.deskEmpty {
+  padding: 42px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+.stockDialog {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.stockGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.stockGrid > div {
+  min-width: 0;
+}
+.stockGrid h3 {
+  font-size: 16px;
+}
+.stockGrid .text + h3 {
+  margin-top: 23px;
+}
+.stockGrid .text {
+  margin-top: 15px;
+}
+.priceChart {
+  margin: 18px 0;
+}
+.priceChart svg {
+  width: 100%;
+  color: var(--violetText);
+  margin-top: 10px;
+  touch-action: pan-y;
+}
+.priceChart b {
+  font-size: 23px;
+}
+.priceChart b span {
+  font-size: 13px;
+}
+.priceChart .scrubber {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 7px 0 14px;
+  accent-color: var(--violet);
+}
+.stockStats,
+.bookStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 17px;
+  margin: 14px 0;
+}
+.stockStats b,
+.bookStats strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.eventNote,
+.riskBox,
+.positionNote {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--wash);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.eventNote b,
+.riskBox b {
+  color: var(--ink);
+}
+.shockInput {
+  margin: 15px 0 10px;
+  display: block;
+  font-size: 13px;
+}
+.shockInput b {
+  float: right;
+}
+.shockInput input {
+  width: 100%;
+  display: block;
+  accent-color: var(--violet);
+  margin-top: 10px;
+}
+.holdingEdit {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.holdingEdit label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 120px;
+  font-size: 13px;
+}
+.holdingEdit input {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 10px;
+}
+.holdingEdit small {
+  width: 100%;
+}
+.mcode {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.bookStats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 24px 0;
+}
+.bookStats strong {
+  font-size: clamp(16px, 1.7vw, 23px);
+}
+.bookTable {
+  overflow: auto;
+}
+.bookTable table {
+  width: 100%;
+  min-width: 810px;
+}
+.bookTable th,
+.bookTable td {
+  text-align: right;
+  padding: 13px 10px;
+}
+.bookTable th:first-child,
+.bookTable td:first-child {
+  text-align: left;
+}
+.allocation {
+  height: 10px;
+  border-radius: 5px;
+  gap: 2px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.allocation span {
+  height: 100%;
+}
+.holdings .button {
+  margin-top: 12px;
+}
+.signalList {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.signalList button {
+  gap: 4px;
+  font-size: 12px;
+  color: var(--violetText);
+  padding: 7px 10px;
+  background: var(--wash);
+  border-radius: 7px;
+}
+.deskFiles > .row {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 13px;
+}
+.deskFiles small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.deskFiles summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 1150px) {
+  .deskMetrics > * {
+    padding: 16px;
+  }
+  .deskMetrics b {
+    font-size: 22px;
+  }
+  .deskMetrics {
+    gap: 11px;
+  }
+  .deskGrid {
+    grid-template-columns: minmax(0, 1fr) 302px;
+  }
+  .report.desk {
+    --inset: 16px;
+  }
+  .scanTabs {
+    gap: 16px;
+  }
+  .scanCols {
+    gap: 8px;
+  }
+  .stockName .logo,
+  .monogram {
+    display: none;
+  }
+}
+@media (max-width: 990px) {
+  .deskGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sideDesk {
+    grid-template-columns: 1fr 1.3fr;
+    align-items: start;
+  }
+  .deskMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stockName .logo,
+  .monogram {
+    display: grid;
+  }
+  .stockGrid {
+    grid-template-columns: 1fr;
+  }
+  .deskTabs {
+    gap: 17px;
+  }
+}
+@media (max-width: 780px) {
+  .report.desk {
+    padding-top: 15px;
+  }
+  .deskStatus {
+    font-size: 0;
+    gap: 0;
+  }
+  .deskStatus svg {
+    display: none;
+  }
+  .deskTabs {
+    gap: 15px;
+  }
+  .deskTabs a {
+    font-size: 12px;
+  }
+  .wireFull,
+  .sideDesk {
+    grid-template-columns: 1fr;
+  }
+  .bookStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .scanner .pager {
+    flex-wrap: wrap;
+  }
+  .scanCols {
+    gap: 7px;
+  }
+  .scanCols > :nth-child(2) {
+    display: none;
+  }
+  .scanCols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(76px, 1fr) minmax(48px, 0.7fr) minmax(70px, 0.95fr);
+  }
+  .wireTools .deskSearch {
+    flex-basis: 100%;
+  }
+  .stockDialog {
+    gap: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .report.desk {
+    --inset: 13px;
+  }
+  .deskTabs {
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
+  }
+  .deskTabs a {
+    padding: 3px 0 12px;
+  }
+  .deskTabs svg,
+  .deskStatus,
+  .stockName .logo,
+  .monogram {
+    display: none;
+  }
+  .deskHead {
+    gap: 0;
+  }
+  .deskTitle h1 {
+    font-size: 25px;
+  }
+  .deskTitle p {
+    font-size: 12px;
+  }
+  .deskTitle .button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .deskMetrics > * {
+    padding: 13px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .deskMetrics b {
+    font-size: 19px;
+  }
+  .deskMetrics em {
+    font-size: 10px;
+  }
+  .deskMetrics > * > span {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .deskMetrics small {
+    font-size: 10.5px;
+  }
+  .deskMetrics {
+    gap: 9px;
+  }
+  .scanTabs {
+    gap: 15px;
+  }
+  .scanTabs button {
+    font-size: 12px;
+  }
+  .scanRow .star {
+    flex: 0 0 30px;
+    min-width: 30px;
+    padding: 0 0 0 3px;
+  }
+  .scanLabel {
+    padding-left: 30px;
+  }
+  .star svg {
+    width: 14px;
+  }
+  .scanStock {
+    font-size: 11.5px;
+  }
+  .scanStock small,
+  .scanLabel {
+    font-size: 10px;
+  }
+  .stockName b {
+    font-size: 12px;
+  }
+  .scanCols {
+    grid-template-columns: minmax(0, 1.35fr) minmax(66px, 1fr) minmax(39px, 0.7fr) minmax(56px, 0.96fr);
+    gap: 4px;
+    padding-right: 9px;
+  }
+  .scanStock b {
+    overflow-wrap: anywhere;
+  }
+  .scannerHead > .row {
+    width: 100%;
+  }
+  .scannerHead .deskSearch {
+    flex: 1;
+  }
+  .deskSearch input {
+    width: 100%;
+  }
+  .scanOpts select {
+    max-width: 145px;
+  }
+  .stockStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stockGrid > .row {
+    flex-wrap: wrap;
+  }
+  .priceChart .row {
+    flex-wrap: wrap;
+  }
+  .stockGrid {
+    gap: 20px;
+  }
+  .priceChart small {
+    font-size: 10px;
+  }
+  .wireTools .button,
+  .wireTools select {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .wireTools {
+    gap: 6px;
+  }
+  .wirePage .pager {
+    flex-wrap: wrap;
+  }
+  .bookStats {
+    gap: 12px;
+    padding: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .deskMetrics > * {
+    padding: 10px;
+  }
+  .deskMetrics b {
+    font-size: 17px;
+  }
+  .scanCols > :nth-child(4) {
+    display: none;
+  }
+  .scanCols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) minmax(60px, 0.95fr);
+  }
+  .deskTabs a {
+    font-size: 11.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breadth i {
+    animation: none;
+  }
+  .deskMetrics > * {
+    transition: none;
+  }
+}

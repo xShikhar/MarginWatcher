@@ -1,0 +1,26 @@
+services:
+  marginwatch:
+    build: .
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777
+    volumes:
+      - filings:/data
+    environment:
+      MW_LOCAL_ONLY: "1"
+      MW_USERS_JSON: "${MW_USERS_JSON:-}"
+      MW_QUOTE_USER: "${MW_QUOTE_USER:-}"
+      MW_NSE: "${MW_NSE:-on}"
+      MW_QUARTERS: "${MW_QUARTERS:-28}"
+      MW_POLL_SECONDS: "90"
+      MW_UPSTOX_TOKEN: "${MW_UPSTOX_TOKEN:-}"
+      MW_QUOTE_CODES: "${MW_QUOTE_CODES:-}"
+    ports:
+      - "127.0.0.1:4173:4173"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  filings:

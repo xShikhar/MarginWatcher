@@ -1,0 +1,19 @@
+# MarginWatch 4.2 | company transfer test
+
+Written before scoring the new companies. The local seal records SHA-256 digests and a timestamp. It is a reproducibility aid, not independent registration.
+
+## Decision
+Test a single ranking against carrying the last operating margin forward. The target is a fall of at least two percentage points against the same quarter a year earlier. The two primary review capacities are 20% and 30%. Select ceil(N × capacity) before joining outcomes. Break ties by ascending BSE code. Keep 5% and 10% as secondary checks. Do not change the model, sample or decision after looking at these outcomes. Keep 4.1 probabilities available throughout.
+
+For each primary budget require more hits, higher known-outcome precision, more winning than losing quarters, at least eight comparable quarters, and a positive lower endpoint for the paired quarter resampling range. Require both budgets to pass. Any failure keeps the new ranking experimental. A pass qualifies it for prospective testing, never a guarantee of future performance. Preserve frozen 4.1 forecasts and record the new ranks separately before results. Promotion to a production claim needs prospective evidence.
+
+## Data and timing
+Development uses a frozen local NSE archive as of 27 December 2026, 12:36 UTC. Rows are original consolidated INR records only. Each forecast uses the first matching issuer, ticker and ISIN at quarter end plus 70 days IST. Every fitted label must have been published by that cutoff. Outcome status is assessed 70 days after target quarter end. Train on development issuers only. Compare the models within the same transfer universe each quarter. This test is out of company, not out of calendar time. The live archive can keep growing without entering this test.
+
+Select symbols unseen in the development archive from public NSE index entries. Require original listings at all five quarter ends starting December 2022 through December 2023. Take up to 96 per stratum by the first hashes of mw-4.2-unseen|symbol. The first manifest covers complete index identifiers. Only 30 qualified, so a second manifest includes up to 96 with missing index IDs, before any scoring. Their XML must supply a matching identifier for evaluation. Both manifests are frozen before collecting their respective statements. Use the earliest original URL per symbol and quarter through September 2026. Remove development identity collisions by ticker, ISIN or BSE code, including aliases. Report the number remaining. No performance filtering. Development and transfer can share macro shocks. Selection by coverage, changing identifiers and missing reports can bias estimates.
+
+## Candidate
+The development comparison includes multiple variants. Treat those scores as exploratory. Use shrinkR, a rank only. Start from last year's target-quarter margin less two points less the current margin. Subtract half the smaller recurring seasonal move when last year's move agrees with the average of earlier moves. Subtract one quarter of a robust ridge forecast of the next margin change. Divide by one plus the median absolute quarter-to-quarter move, in percentage points. The lookback is at most 13 quarters. With sparse history the seasonal adjustment defaults to zero. The four-step Huber fit uses only closed training outcomes. The raw score is never shown as a probability.
+
+## Reporting
+Report hits divided by observed selections and hits per allocated slot, counts of missing results, quarter wins, ties and losses. Use paired resampling of entire target quarters, 1,200 draws with fixed seed 79217. Ranges are sensitivity checks. Repeated companies, correlated quarters and a short history limit inference. Include row-level predictions, publication timestamps and source links for audit. No stock return or investment claim.

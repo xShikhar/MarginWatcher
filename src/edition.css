@@ -1,0 +1,1063 @@
+/* MarginWatch / 4.6. Keep the established token names across the lazy-loaded workspaces. */
+:root {
+  --page: #f6f8f4;
+  --surface: #fff;
+  --raised: #fff;
+  --line: #dce5df;
+  --soft: #f2f6f2;
+  --text: #102f29;
+  --ink: #213d36;
+  --muted: #566c65;
+  --faint: #60756d;
+  --violet: #087254;
+  --violetText: #00694c;
+  --lav: #dff4e8;
+  --wash: #ecf8ef;
+  --track: #dce9df;
+  --green: #067354;
+  --greenbg: #e0f6eb;
+  --red: #bf4539;
+  --redbg: #fff0eb;
+  --orange: #ad5617;
+  --forest: #073e32;
+  --accent: #cafa8d;
+  --paper: #fffefa;
+  --ease: cubic-bezier(0.2, 0.72, 0.22, 1);
+  --shadow: 0 2px 4px #112f2203, 0 12px 36px -18px #19362619;
+}
+:root[data-mode='dark'] {
+  --page: #0a1916;
+  --surface: #112621;
+  --raised: #1a322c;
+  --line: #29453c;
+  --soft: #192e28;
+  --text: #f1faf4;
+  --ink: #dfebe5;
+  --muted: #abc3ba;
+  --faint: #a3b9b0;
+  --violet: #70d8ac;
+  --violetText: #85e8bb;
+  --lav: #184638;
+  --wash: #13382c;
+  --track: #2b473d;
+  --green: #80e2b7;
+  --greenbg: #143b30;
+  --red: #ff9689;
+  --redbg: #462821;
+  --forest: #cafa8d;
+  --paper: #142a24;
+}
+:focus-visible {
+  outline-color: var(--violet);
+}
+::selection {
+  background: #cafa8d;
+  color: #082f25;
+}
+body {
+  background: radial-gradient(ellipse 84% 440px at 70% 0%, var(--wash), transparent), var(--page);
+}
+body header {
+  background: color-mix(in srgb, var(--surface) 89%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.top:has(.mainNav) {
+  max-width: 1480px;
+}
+.top .brand {
+  letter-spacing: -0.065em;
+  gap: 10px;
+  font-weight: 820;
+}
+.top .brand img {
+  transition: transform 0.42s var(--ease);
+}
+.top .brand:hover img {
+  transform: rotate(-7deg) translateY(-2px);
+}
+[data-mode='dark'] .brand img {
+  outline: 1px solid #72b89a55;
+  border-radius: 30%;
+}
+.top .globalSearch {
+  border-radius: 30px;
+  padding-inline: 14px 8px;
+  background: var(--soft);
+}
+.top .globalSearch:hover {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px var(--lav);
+}
+@media (min-width: 951px) {
+  .top nav.mainNav {
+    gap: clamp(3px, 0.5vw, 9px);
+    margin-left: clamp(24px, 4.2vw, 67px);
+    align-items: center;
+  }
+  .top .mainNav :is(a, button) {
+    height: 39px;
+    padding: 0 clamp(10px, 1vw, 16px);
+    border-radius: 30px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .top .mainNav :is(a, button):hover {
+    background: var(--soft);
+  }
+  .top .mainNav :is(a, button)[aria-current] {
+    color: var(--forest);
+    isolation: isolate;
+  }
+  .top .mainNav .activePage {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lav);
+    border-radius: 30px;
+  }
+  .top .mainNav [aria-current]::after {
+    display: none;
+  }
+}
+body .button.primary {
+  border: 1px solid #ffffff18;
+  background: var(--forest);
+  color: var(--surface);
+  box-shadow:
+    inset 0 1px #ffffff1f,
+    0 5px 14px -6px #03392d57;
+}
+body .button.primary:hover {
+  background: color-mix(in srgb, var(--forest) 88%, var(--violet));
+  box-shadow: 0 10px 22px -10px #053b2d78;
+  transform: translateY(-2px);
+}
+body .button.primary:active {
+  transform: scale(0.975);
+}
+body :is(.button, .icon, .text, .briefActions, .briefEnd, .mainNav, .toolDirectory) svg {
+  transition: transform 0.3s var(--ease);
+}
+:is(.toolDirectory, .briefEnd) :is(button, a):hover svg:last-child {
+  transform: translateX(3px);
+}
+body :is(.button, .icon, .text):focus-visible {
+  outline-offset: 3px;
+}
+body :is(.panel, .kpis, dialog) {
+  box-shadow: var(--shadow);
+  border-radius: 19px;
+}
+body dialog {
+  border: 1px solid var(--line);
+  box-shadow: 0 34px 100px -20px #021c1861;
+}
+body dialog::backdrop {
+  background: #021a1661;
+  backdrop-filter: blur(6px);
+}
+body .dialog-head h2 {
+  letter-spacing: -0.04em;
+}
+body .toolDirectory :is(a, button) > svg:first-child {
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  background: var(--lav);
+  border-radius: 10px;
+}
+body .toolDirectory :is(a, button):hover > svg:first-child {
+  transform: rotate(-6deg);
+}
+body .toolDirectory h3 {
+  font-size: 11px;
+  letter-spacing: 0.11em;
+}
+body :is(input, select) {
+  accent-color: var(--violet);
+}
+/* The daily briefing */
+.layout:has(.overview) {
+  background: radial-gradient(
+    ellipse 48% 465px at 78% 9%,
+    color-mix(in srgb, var(--lav) 85%, transparent),
+    transparent
+  );
+  overflow: clip;
+}
+main:has(.overview) {
+  max-width: calc(1216px + 2 * var(--pad));
+}
+.homeIntro {
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+  gap: clamp(34px, 5.9vw, 96px);
+  padding: clamp(40px, 4.15vw, 68px) 0;
+}
+.homeIntro:before {
+  display: none;
+}
+.engraving {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 107%;
+  height: 120%;
+  right: -24%;
+  top: -8%;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 0.67;
+  opacity: 0.23;
+  mask-image: linear-gradient(110deg, transparent 18%, #000 55%, #000 85%, transparent);
+}
+.briefCopy .briefPeriod,
+.chartKicker,
+.chartTicker {
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0.125em;
+  font-weight: 710;
+  text-transform: uppercase;
+}
+.briefPeriod svg {
+  stroke-width: 2.5;
+}
+.homeIntro .briefCopy h1 {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: clamp(41px, 4.8vw, 72px);
+  font-weight: 615;
+  line-height: 1.045;
+  letter-spacing: -0.069em;
+  margin: 19px 0 20px;
+  text-wrap: initial;
+}
+.homeIntro .briefCopy h1 em {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.135em;
+  letter-spacing: -0.056em;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--violetText);
+  line-height: 1.04;
+}
+.homeIntro .briefCopy p {
+  font-size: clamp(15px, 1.22vw, 17.5px);
+  line-height: 1.62;
+  max-width: 470px;
+  letter-spacing: -0.02em;
+}
+.briefCopy .briefActions {
+  margin-top: 28px;
+}
+.briefActions a.button.primary {
+  border-radius: 99px;
+  padding: 12px 21px;
+  min-height: 48px;
+  gap: 20px;
+}
+.briefActions a.button.primary svg {
+  color: var(--accent);
+}
+[data-mode='dark'] .briefActions a.button.primary svg {
+  color: inherit;
+}
+.briefActions button:hover svg {
+  transform: rotate(-9deg);
+}
+/* Five observations on a single scale. Quarter labels sit outside the plot. */
+.homeIntro a.marginExample,
+.homeIntro a.marginExample:hover {
+  display: block;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #144e3e;
+  background:
+    radial-gradient(ellipse 92% 144% at 103% -20%, #36784f 0%, transparent 77%),
+    linear-gradient(126deg, #0b4034, #062f2a 75%);
+  color: #f9fff7;
+  padding: 25px 30px 23px;
+  border-radius: 25px;
+  box-shadow:
+    inset 0 1px #d9ffdf19,
+    0 10px 20px -12px #142d2629,
+    0 30px 52px -28px #073c2d6b;
+}
+.homeIntro a.marginExample:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, #d1ffe42b 0.75px, transparent 1px) 0 0 /11px 11px;
+  mask-image: linear-gradient(212deg, #000, transparent 63%);
+}
+.homeIntro .marginExample strong {
+  color: #fff;
+  font-size: clamp(20px, 1.87vw, 27px);
+  margin-top: 13px;
+  line-height: 1.3;
+  letter-spacing: -0.038em;
+  font-weight: 675;
+}
+.chartKicker,
+.chartTicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+}
+.chartKicker {
+  color: var(--accent);
+}
+.chartKicker i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chartTicker {
+  font-size: 11px;
+  color: #edfff5;
+  letter-spacing: 0.08em;
+}
+.chartTicker svg {
+  transition: transform 0.3s var(--ease);
+}
+.marginExample:hover .chartTicker svg {
+  transform: translate(2px, -2px);
+}
+.chartReading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #c3dccf;
+  font-size: 13px;
+  font-weight: 450;
+  margin: 4px 0 0;
+}
+.chartReading b {
+  line-height: 1.15;
+  color: var(--accent);
+  letter-spacing: -0.055em;
+  font-size: clamp(30px, 2.65vw, 42px);
+  font-weight: 560;
+}
+.horizon {
+  position: relative;
+  height: clamp(105px, 9.3vw, 145px);
+  margin: 20px 24px 41px;
+}
+.horizon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.reading {
+  width: 25%;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  color: #b5d3c8;
+}
+.reading > i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #baf88e;
+  border: 2px solid #104d39;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.readingNow > i {
+  box-shadow: 0 0 0 6px #cafa8d3b;
+  background: #e1ffb7;
+  border-color: #f5ffd4;
+}
+.reading > i b {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 680;
+  color: #093d2f;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #d2ffb1;
+}
+.horizon:hover .readingNow i b,
+a:focus-visible .readingNow i b {
+  opacity: 1;
+}
+.reading > span {
+  position: absolute;
+  top: calc(100% + 5px);
+  font-size: 11.5px;
+  font-weight: 465;
+  white-space: nowrap;
+}
+.readingNow > span {
+  color: #edffca;
+}
+.homeIntro a.marginExample .driverText {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0;
+  border-top: 1px solid #d6ffdc2b;
+  color: #e1f2e8;
+  font-size: 13px;
+  line-height: 1.52;
+  font-weight: 430;
+  padding-top: 14px;
+}
+.driverText svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+/* Queue */
+.overview .briefList.panel {
+  border-radius: 22px;
+}
+.briefTop h2 {
+  letter-spacing: -0.045em;
+  font-size: 23px;
+  font-weight: 750;
+}
+.briefTop p {
+  font-size: 13px;
+}
+.universe {
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.universe button,
+.briefFilters .universe button[aria-pressed] {
+  padding: 6px 11px;
+  font-size: 12px;
+  line-height: 18px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 580;
+  background: none;
+  white-space: nowrap;
+}
+.briefFilters .universe button[aria-pressed='true'] {
+  color: var(--forest);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #112e2326;
+}
+.briefFilters .briefSearch input {
+  width: 145px;
+}
+.briefList .briefLabels {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+  background: var(--soft);
+  border-block: 1px solid var(--line);
+}
+.briefRow > a {
+  transition: background 0.25s;
+}
+.briefRow > a:hover {
+  background: var(--wash);
+}
+.briefRow > a:hover > svg {
+  transform: translateX(3px);
+}
+.briefRow > a > svg {
+  transition: transform 0.23s var(--ease);
+}
+.briefRow .briefName {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+.briefName small {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issuerStamp {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  border-radius: 11px;
+  height: 36px;
+  font-size: 13px;
+  letter-spacing: -0.045em;
+  font-weight: 720;
+  border: 1px solid #00000006;
+}
+.tint0 {
+  background: #dfebff;
+  color: #235489;
+}
+.tint1 {
+  background: #fff0d9;
+  color: #905414;
+}
+.tint2 {
+  background: #e2f4ec;
+  color: #146047;
+}
+.tint3 {
+  background: #f3ebff;
+  color: #67438f;
+}
+.tint4 {
+  background: #ffebe4;
+  color: #9e4432;
+}
+.briefList .briefRank {
+  font-size: 12px;
+  font-weight: 550;
+}
+.microTrend {
+  text-align: center;
+}
+.microTrend svg {
+  width: 86px;
+  max-width: 100%;
+  display: block;
+  margin: auto;
+}
+.briefFoot span {
+  max-width: 80%;
+}
+@media (min-width: 1051px) {
+  .briefCols {
+    grid-template-columns: 46px minmax(0, 2fr) 0.85fr 0.87fr 1fr 1fr 22px;
+  }
+}
+@media (max-width: 1050px) {
+  .microTrend {
+    display: none;
+  }
+  .briefTop {
+    gap: 16px;
+  }
+  .briefFilters {
+    flex: 1 1 100%;
+  }
+  .briefFilters .briefSearch {
+    flex: 1;
+    min-width: 0;
+  }
+  .briefFilters .briefSearch input {
+    flex: 1;
+    width: 100%;
+  }
+  .homeIntro a.marginExample,
+  .homeIntro a.marginExample:hover {
+    padding: 21px;
+  }
+}
+@media (max-width: 790px) {
+  body header {
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+  .top .mainNav :is(a, button)[aria-current] svg {
+    color: var(--violet);
+  }
+  .homeIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding: 28px 0 24px;
+  }
+  .briefCopy .briefActions {
+    margin-top: 17px;
+  }
+  .homeIntro .briefCopy h1 {
+    font-size: clamp(36px, 9.5vw, 53px);
+    margin: 13px 0 14px;
+  }
+  .homeIntro .briefCopy p {
+    max-width: 550px;
+    font-size: 15px;
+  }
+  .engraving {
+    width: 150%;
+    right: -42%;
+    height: 80%;
+    top: 19%;
+  }
+  .homeIntro .briefActions a.button {
+    min-height: 43px;
+    padding: 9px 17px;
+    gap: 12px;
+  }
+  .top .mainNav [aria-current]::after {
+    background: var(--violet);
+  }
+  .briefFoot span {
+    max-width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .homeIntro a.marginExample,
+  .homeIntro a.marginExample:hover {
+    padding: 18px;
+    border-radius: 19px;
+  }
+  .horizon {
+    height: 92px;
+    margin: 14px 18px 33px;
+  }
+  .reading > span {
+    font-size: 10px;
+  }
+  .chartReading {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .chartReading b {
+    font-size: 28px;
+  }
+  .homeIntro a.marginExample .driverText {
+    font-size: 12.5px;
+    padding-top: 11px;
+  }
+  .homeIntro .marginExample strong {
+    margin-top: 10px;
+  }
+  .briefFilters {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .briefFilters .universe {
+    order: 3;
+    width: 100%;
+  }
+  .briefFilters .universe button[aria-pressed] {
+    flex: 1;
+    text-align: center;
+  }
+  .briefRow .briefName {
+    display: block;
+  }
+  .issuerStamp {
+    display: none;
+  }
+  .overview .briefList.panel {
+    border-radius: 17px;
+  }
+  .briefList .briefLabels {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .homeIntro .briefCopy h1 {
+    font-size: 33px;
+  }
+  .briefActions {
+    gap: 10px;
+  }
+  .homeIntro .briefActions a.button {
+    padding-inline: 11px;
+    gap: 6px;
+  }
+  .chartReading > span > span {
+    display: none;
+  }
+  .chartTicker,
+  .chartKicker {
+    font-size: 9px;
+  }
+  .homeIntro .briefCopy p {
+    font-size: 14px;
+  }
+}
+.briefList.panel {
+  position: relative;
+}
+.homeIntro .briefCopy p {
+  text-wrap: pretty;
+}
+/* Research, market, alerts and company workspaces */
+body .labTitle h1,
+body .desk h1,
+body .report > h1 {
+  letter-spacing: -0.052em;
+  font-weight: 720;
+  line-height: 1.16;
+}
+body .labTitle h1,
+body .deskTitle h1 {
+  font-size: clamp(26px, 2.55vw, 39px);
+}
+body .labTitle p,
+body .deskTitle p {
+  font-size: 14px;
+}
+body .labTitle,
+body .deskTitle {
+  row-gap: 16px;
+}
+body .labMetrics,
+body .bookStats,
+body .kpis {
+  background: linear-gradient(116deg, var(--wash), var(--surface) 40%);
+  border-color: var(--line);
+}
+body .labMetrics strong,
+body .deskMetrics strong,
+body .bookStats strong {
+  font-weight: 610;
+  letter-spacing: -0.052em;
+}
+body .labMetrics > div,
+body .deskMetrics > *,
+body .mwTiles > *,
+body .coverageCounts button,
+body .labFirm,
+body .scanRow,
+body .wireItem,
+body .sourceRow {
+  transition:
+    transform 0.27s var(--ease),
+    background 0.24s,
+    border-color 0.24s,
+    box-shadow 0.24s;
+}
+body .labMetrics > div:hover,
+body .deskMetrics > button:hover,
+body .coverageCounts button:hover {
+  transform: translateY(-3px);
+}
+body .labFirm:hover,
+body .scanRow:hover,
+body .wireItem:hover,
+body .labOverflow tbody tr:hover {
+  background: var(--wash);
+}
+body .labRisk {
+  background: linear-gradient(134deg, var(--wash), var(--surface));
+  border-color: color-mix(in srgb, var(--violet) 22%, var(--line));
+}
+body .labRisk h2 {
+  letter-spacing: -0.037em;
+}
+body .labChart svg circle {
+  transition:
+    r 0.2s,
+    fill 0.2s;
+}
+body .labChart svg circle[r='6'] {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--violet) 38%, transparent));
+}
+body .auditSwitch {
+  gap: 10px;
+}
+body .desk .labBody nav.scanTabs {
+  height: auto;
+  margin: 0;
+  gap: 5px;
+  background: var(--surface);
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+body .desk .labBody nav.scanTabs button {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+}
+body .desk .labBody nav.scanTabs button:hover {
+  background: var(--soft);
+}
+body .desk .labBody nav.scanTabs button[aria-pressed='true'] {
+  background: var(--lav);
+  color: var(--forest);
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  body .desk .labBody nav.scanTabs {
+    padding: 9px;
+    gap: 4px;
+  }
+  body .desk .labBody nav.scanTabs button {
+    font-size: 12px;
+    flex: 1 0 auto;
+    padding: 7px 8px;
+    text-align: center;
+    background: var(--soft);
+  }
+  body .labMetrics > div {
+    padding-inline: 13px;
+  }
+  body .labTitle .auditSwitch {
+    align-items: flex-end;
+  }
+}
+body .auditSwitch button,
+body .scanTabs button,
+body .deskTabs a {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    box-shadow 0.22s;
+}
+body .scanTabs button:hover,
+body .deskTabs a:hover,
+body .lab summary:hover {
+  color: var(--violetText);
+}
+body .pressureBox span,
+body .pressureBox small {
+  color: #d9f4e7;
+}
+body .feedside .sourceRow {
+  padding-block: 14px;
+}
+body .sourceRow small {
+  line-height: 1.45;
+}
+body .gate.panel {
+  background: linear-gradient(155deg, var(--wash), var(--surface) 50%);
+}
+.toolDirectory section {
+  min-width: 0;
+}
+body .positionNote,
+body .inboxCheckpoint {
+  border-left: 3px solid var(--violet);
+}
+body .deskSearch:focus-within,
+body .briefSearch:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px var(--lav);
+}
+@media (min-width: 1060px) {
+  body .report.desk {
+    padding-top: 29px;
+  }
+  body .labTitle {
+    margin-bottom: 25px;
+  }
+}
+/* Keep the figures at their true positions throughout chart and route transitions. */
+@keyframes mwLift {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes mwCaption {
+  from {
+    opacity: 0.24;
+    transform: translateY(4px);
+  }
+}
+@keyframes mwSettle {
+  from {
+    opacity: 0.25;
+    transform: translateY(8px) scale(0.978);
+  }
+}
+@keyframes mwInk {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mwFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mwTrack {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0.35;
+  }
+}
+@keyframes mwPin {
+  0% {
+    transform: scale(0.55) rotate(-18deg);
+  }
+  60% {
+    transform: scale(1.22) rotate(5deg);
+  }
+}
+@keyframes mwBloom {
+  0% {
+    box-shadow: 0 0 0 0 #baff9177;
+  }
+  100% {
+    box-shadow: 0 0 0 12px #baff9100;
+  }
+}
+@keyframes mwDrift {
+  from {
+    opacity: 0;
+    transform: translate3d(3%, 1.8%, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .briefCopy > * {
+    animation: mwLift 0.5s var(--ease) backwards;
+  }
+  .briefCopy h1 {
+    animation-delay: 0.045s;
+  }
+  .briefCopy h1 em {
+    animation: mwLift 0.58s 0.105s var(--ease) backwards;
+  }
+  .briefCopy p {
+    animation-delay: 0.13s;
+  }
+  .briefCopy .briefActions {
+    animation-delay: 0.17s;
+  }
+  .engraving {
+    animation: mwDrift 1.7s var(--ease) backwards;
+  }
+  .marginExample,
+  .briefList.panel,
+  body dialog[open] {
+    animation: mwSettle 0.43s var(--ease) backwards;
+  }
+  .chartReading b {
+    animation: mwCaption 0.21s var(--ease);
+  }
+  .horizon .trace {
+    stroke-dasharray: 1 1;
+    animation: mwInk 0.85s 0.13s var(--ease) backwards;
+  }
+  .horizonFill {
+    animation: mwFade 0.65s 0.32s var(--ease) backwards;
+  }
+  .chartKicker i,
+  .deskStatus.ok i {
+    animation: mwBloom 1.5s 0.6s ease-out 2;
+  }
+  .briefRow:nth-child(-n + 10),
+  .toolDirectory section,
+  .deskMetrics > *,
+  .mwTiles > *,
+  .coverageCounts button,
+  .labTitle,
+  .deskTitle,
+  .report > .row:first-child,
+  .wirePage h1,
+  .holdings h1,
+  .panel:not(.briefList),
+  .labMetrics > div,
+  .workhead,
+  .kpis,
+  .flow,
+  .matrix {
+    animation: mwLift 0.36s var(--ease) backwards;
+  }
+  :is(
+    .briefRow,
+    .deskMetrics > *,
+    .mwTiles > *,
+    .coverageCounts button,
+    .toolDirectory section,
+    .labMetrics > div
+  ):nth-child(2) {
+    animation-delay: 35ms;
+  }
+  :is(
+    .briefRow,
+    .deskMetrics > *,
+    .mwTiles > *,
+    .coverageCounts button,
+    .toolDirectory section,
+    .labMetrics > div
+  ):nth-child(3) {
+    animation-delay: 65ms;
+  }
+  :is(
+    .briefRow,
+    .deskMetrics > *,
+    .mwTiles > *,
+    .coverageCounts button,
+    .labMetrics > div
+  ):nth-child(4) {
+    animation-delay: 95ms;
+  }
+  .briefRow:nth-child(5),
+  .coverageCounts button:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  .briefRow:nth-child(6),
+  .coverageCounts button:nth-child(6) {
+    animation-delay: 145ms;
+  }
+  .briefRow:nth-child(7) {
+    animation-delay: 165ms;
+  }
+  .briefRow button[aria-pressed='true'] svg,
+  .button[aria-pressed='true'] svg,
+  .mainNav [aria-current] svg {
+    animation: mwPin 0.36s var(--ease);
+  }
+  .deskTabs a[aria-current]:after,
+  .mainNav [aria-current]:after {
+    animation: mwTrack 0.32s var(--ease);
+  }
+  details[open] > :not(summary),
+  .wireItem:first-child,
+  .matches,
+  .alertBar,
+  .dialog-body > .row,
+  .labOverflow,
+  .sourceRow,
+  .mwPair,
+  .labMessage,
+  .positionNote {
+    animation: mwCaption 0.26s var(--ease);
+  }
+  .icon:hover svg {
+    transform: scale(1.09);
+  }
+  .scanRow:hover .spark,
+  .briefRow:hover .microTrend svg {
+    filter: drop-shadow(0 3px 4px color-mix(in srgb, currentColor 18%, transparent));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 950px) {
+  .top .mainNav .activePage {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  body .labTitle p,
+  body .deskTitle p {
+    font-size: 13px;
+  }
+}

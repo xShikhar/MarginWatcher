@@ -1,0 +1,569 @@
+nav button em.feedDot,
+.signalTag i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: none;
+}
+nav button em.on,
+.signalTag.good i {
+  background: #14b38c;
+  box-shadow: 0 0 0 3px #1db88418;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+nav:has(.feedDot) {
+  gap: clamp(14px, 1.55vw, 30px);
+  margin-left: clamp(12px, 1.5vw, 32px);
+}
+nav:has(.feedDot) button {
+  font-size: 13.5px;
+}
+.askTrigger {
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--violet) 17%, var(--line));
+  color: var(--violetText);
+}
+.askTrigger:hover {
+  box-shadow: 0 0 0 3px var(--lav);
+}
+.pulsegrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(284px, 30%);
+  gap: 20px;
+  align-items: start;
+}
+.feedside {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.feed {
+  padding: 0;
+  overflow: hidden;
+}
+.feed > .row:first-child {
+  padding: 22px 23px 12px;
+}
+.feed .searchline {
+  width: 220px;
+  max-width: 100%;
+  min-height: 36px;
+}
+.count {
+  border-radius: 6px;
+  font-weight: 640;
+  font-size: 12px;
+  color: var(--violetText);
+  background: var(--lav);
+  padding: 2px 7px;
+}
+.feedfilters {
+  display: flex;
+  gap: 23px;
+  overflow: auto;
+  padding: 0 23px;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--line);
+}
+.feedfilters button {
+  font-size: 13px;
+  font-weight: 560;
+  padding: 12px 0;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.feedfilters button[aria-pressed='true'] {
+  color: var(--violetText);
+  border-color: var(--violet);
+}
+.feedcard {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 14px;
+  padding: 21px 23px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+}
+.feedcard:hover {
+  background: var(--wash);
+}
+.feedcard > svg {
+  align-self: center;
+  color: var(--faint);
+  transition: transform 0.2s;
+}
+.feedcard:hover > svg {
+  transform: translateX(4px);
+  color: var(--violetText);
+}
+.feedcopy h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.feedcopy small {
+  display: block;
+  margin: 4px 0 8px;
+  font-size: 12px;
+}
+.feedcopy p,
+.reportfact {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.reportfact b {
+  font-weight: 610;
+  color: var(--ink);
+}
+.reportfact span {
+  margin: 0 3px;
+}
+.stage,
+.seal {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--violetText);
+  background: var(--lav);
+  flex: none;
+}
+.stage {
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 620;
+}
+.seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.stage.ready,
+.seal.ready {
+  color: var(--green);
+  background: var(--greenbg);
+}
+.stage.review,
+.seal.review,
+.stage.retry,
+.seal.retry,
+.hold {
+  background: var(--orangebg);
+  color: var(--orange);
+}
+.stage.scheduled,
+.seal.scheduled {
+  background: var(--soft);
+  color: var(--muted);
+}
+.hold {
+  padding: 12px 15px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.feed .pager {
+  border: 0;
+  padding: 18px 22px;
+}
+.signalTag {
+  display: inline-flex;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--orange);
+  align-items: center;
+}
+.signalTag.good {
+  color: var(--green);
+}
+.sourceRow {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sourceRow:last-child {
+  padding-bottom: 0;
+}
+.sourceRow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+.feedGuide {
+  background: linear-gradient(145deg, var(--surface), var(--wash));
+}
+.feedGuide p b {
+  font-weight: 600;
+  color: var(--text);
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 15px;
+  text-align: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.releaseDetail .line {
+  flex-wrap: wrap;
+}
+.rawtag {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 12px;
+}
+.hash {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 15px 0;
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+}
+.releaseDetail .scroll {
+  margin-bottom: 20px;
+}
+.assistantBox {
+  display: grid;
+  gap: 14px;
+}
+.aiTitle {
+  background: radial-gradient(circle at 85% -65%, #bc9aff5c, transparent 54%), var(--wash);
+  color: var(--violetText);
+  padding: 16px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  border-radius: 12px;
+}
+.aiTitle b,
+.aiTitle small {
+  display: block;
+}
+.aiTitle small {
+  color: var(--muted);
+  margin-top: 2px;
+}
+.question {
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  gap: 10px;
+}
+.question:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px var(--lav);
+}
+.question textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 66px;
+  background: none;
+  border: 0;
+  padding: 3px 5px;
+  outline: none;
+}
+.question .button {
+  min-height: 35px;
+  height: 35px;
+  width: 35px;
+  padding: 0;
+}
+.ideas {
+  display: grid;
+  gap: 4px;
+}
+.ideas button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  border-radius: 8px;
+  gap: 9px;
+}
+.ideas svg {
+  width: 15px;
+  height: 15px;
+}
+.ideas button:hover {
+  color: var(--violetText);
+  background: var(--wash);
+}
+.answerRow,
+.clip {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.answerRow p,
+.clip p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.answerRow .file {
+  flex: none;
+}
+.clip {
+  background: var(--wash);
+  padding: 12px 14px;
+  border-radius: 9px;
+  margin: 0 0 10px;
+  border: 0;
+  font-size: 12px;
+}
+.waiting {
+  color: var(--violetText);
+  font-weight: 550;
+  font-size: 13px;
+}
+.waiting svg {
+  width: 16px;
+  height: 16px;
+}
+.alertBar {
+  position: fixed;
+  z-index: 80;
+  right: 22px;
+  bottom: 24px;
+  border-radius: 15px;
+  background: #201941;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  font-size: 13px;
+  box-shadow: 0 8px 30px #09052327;
+}
+.alertBar button:last-child {
+  font-size: 21px;
+}
+@media (max-width: 1380px) {
+  .top:has(.feedDot) .globalSearch kbd {
+    display: none;
+  }
+  .top:has(.feedDot) .globalSearch {
+    margin-right: 0;
+  }
+}
+@media (max-width: 1300px) {
+  .top:has(.feedDot) .globalSearch span {
+    display: none;
+  }
+  .top:has(.feedDot) .globalSearch {
+    background: none;
+    border: none;
+    padding: 6px;
+  }
+  .top:has(.feedDot) .globalSearch svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 1180px) {
+  nav:has(.feedDot) button {
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .top:has(.feedDot) .brand {
+    width: 210px;
+  }
+  nav:has(.feedDot) {
+    gap: 14px;
+  }
+  .feedcard {
+    padding: 18px 16px;
+  }
+  .feedGuide,
+  .signal {
+    padding: 18px;
+  }
+}
+@media (max-width: 1050px) {
+  nav:has(.feedDot) button > svg {
+    display: none;
+  }
+  .top:has(.feedDot) .brand {
+    width: 188px;
+  }
+  .pulsegrid {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .feedside h2 {
+    font-size: 16px;
+  }
+  .feedfilters {
+    gap: 16px;
+  }
+}
+@media (max-width: 910px) {
+  nav:has(.feedDot) button {
+    font-size: 11.5px;
+  }
+  .top:has(.feedDot) .brand {
+    width: 160px;
+    font-size: 17px;
+  }
+  .top:has(.feedDot) .brand img {
+    width: 24px;
+  }
+  .pulsegrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feedside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 790px) {
+  .top:has(.feedDot) .brand {
+    width: auto;
+    font-size: 20px;
+  }
+  .top:has(.feedDot) .brand img {
+    width: 30px;
+  }
+  nav:has(.feedDot) button > svg {
+    display: block;
+  }
+  .top nav:has(.feedDot) {
+    margin: 0;
+    gap: 0;
+  }
+  .feedDot {
+    position: absolute;
+    top: 8px;
+    right: 23%;
+  }
+  .alertBar {
+    left: 15px;
+    right: 15px;
+    bottom: 90px;
+  }
+  .actions:has(.askTrigger) {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .actions:has(.askTrigger) .button {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .actions:has(.askTrigger) .select {
+    min-width: 140px;
+  }
+  .actions:has(.askTrigger) .select select {
+    padding-left: 12px;
+    padding-right: 23px;
+    font-size: 12px;
+  }
+  .actions:has(.askTrigger) .select svg:first-child {
+    display: none;
+  }
+  .actions:has(.askTrigger) .select svg:last-child {
+    right: 6px;
+  }
+  .report .feed {
+    padding: 0;
+  }
+}
+@media (max-width: 600px) {
+  .pulse > .row + p {
+    margin-top: 10px;
+  }
+  .feedside {
+    grid-template-columns: 1fr;
+  }
+  .feed > .row:first-child {
+    padding: 15px 14px 8px;
+  }
+  .feed .searchline {
+    width: 100%;
+  }
+  .feedcard {
+    grid-template-columns: 32px minmax(0, 1fr) 14px;
+    gap: 9px;
+    padding: 15px 13px;
+  }
+  .seal {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .seal svg {
+    width: 17px;
+  }
+  .feedfilters {
+    gap: 17px;
+    padding: 0 14px;
+  }
+  .feedfilters button {
+    font-size: 12px;
+  }
+  .feedcopy h3 {
+    font-size: 14px;
+  }
+  .feedcopy p,
+  .reportfact {
+    font-size: 12px;
+  }
+  .feedcopy .row {
+    gap: 6px;
+  }
+  .pulse .button {
+    font-size: 12px;
+  }
+  .pulse .pager {
+    padding: 13px;
+  }
+  .feedcopy small {
+    font-size: 11px;
+  }
+  .stage {
+    font-size: 10px;
+  }
+  .actions:has(.askTrigger) .button {
+    font-size: 12px;
+  }
+  .sourceRow {
+    padding: 12px 0;
+  }
+  .feedDot {
+    right: 18%;
+  }
+}
+@media (max-width: 380px) {
+  .actions:has(.askTrigger) .button svg {
+    display: none;
+  }
+  .top nav:has(.feedDot) button {
+    font-size: 10px;
+  }
+  .actions:has(.askTrigger) .button {
+    padding: 7px 8px;
+  }
+}

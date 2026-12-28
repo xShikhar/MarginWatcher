@@ -1,0 +1,194 @@
+.mwCases {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.mwCases .labToolbar {
+  padding: 15px 0 0;
+}
+.mwCases .pager {
+  padding: 5px 0;
+}
+.mwCases .deskSearch {
+  min-width: min(220px, 100%);
+}
+.mwTiles,
+.mwPair {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 13px;
+}
+.mwPair {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mwTiles > div,
+.mwPair > div {
+  padding: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mwTiles strong,
+.mwPair b {
+  display: block;
+  margin: 4px 0;
+  font-size: clamp(17px, 1.7vw, 23px);
+  letter-spacing: -0.04em;
+}
+.mwTiles strong span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.82em;
+}
+.mwEvidence small {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.mwProgress {
+  display: flex;
+  height: 6px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--track);
+  margin: 18px 0 9px;
+}
+.mwProgress i:first-child {
+  background: var(--violet);
+}
+.mwProgress i + i {
+  background: var(--orange);
+}
+.mwMonitor > .row {
+  font-size: 13px;
+}
+.mwMonitor .labToolbar {
+  padding: 0 0 15px;
+}
+.mwMonitor .deskSearch {
+  min-width: min(240px, 100%);
+}
+.mwMonitor .pager {
+  padding: 18px 0;
+}
+.mwItem {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  grid-template-columns: 1.1fr 1fr 1fr 1.45fr 1.15fr;
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  font-size: 13px;
+}
+.mwItem > div {
+  overflow-wrap: anywhere;
+}
+.lab .mwRef,
+.mwOn {
+  color: var(--violetText);
+  font-weight: 600;
+}
+.mwRef {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+}
+.mwRef:hover {
+  text-decoration: underline;
+}
+.mwRange {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 16px 0;
+  font-weight: 500;
+}
+.mwRange b {
+  color: var(--violetText);
+  min-width: 40px;
+}
+.mwRange input {
+  accent-color: var(--violet);
+  flex: 1;
+  min-width: 120px;
+}
+.mwBar {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr minmax(84px, 0.7fr) minmax(120px, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+  font-size: 13px;
+}
+.mwBar > div {
+  position: relative;
+  background: var(--soft);
+  border-radius: 5px;
+  height: 9px;
+}
+.mwBar > div:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 17px;
+  top: -4px;
+  background: var(--muted);
+}
+.mwBar i {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+}
+.mwBar b,
+.mwBar span:last-child {
+  text-align: right;
+}
+.mwBridge small {
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .mwItem {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mwItem > div:nth-child(4) {
+    grid-column: span 2;
+  }
+  .mwBar {
+    grid-template-columns: 1fr 0.8fr 1fr;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .mwBar > div {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .mwPair,
+  .mwTiles {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mwPair > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .mwRange input {
+    min-width: 100%;
+    order: 4;
+  }
+  .mwItem .mwRef,
+  .mwItem b,
+  .mwItem small {
+    font-size: 12px;
+  }
+}

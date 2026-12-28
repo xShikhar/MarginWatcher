@@ -1,0 +1,505 @@
+{
+  "seal": "605a8e524b9cb8dfb2944d6054f990d81cb75b56a6ca13eb2a136de1a2404ac6",
+  "at": "2026-12-27T18:48:16.576Z",
+  "tested": "2026-12-27T19:02:00.959Z",
+  "archive": "00455a084e6fd46f974501350e8ccbd3ec36a67f00c9de905160e4cd6c3a60f8",
+  "signals": "b2f0a37bac773b54e25c077d5d7c2a35cb3784edd66e0a78c230c5eb4df08b5e",
+  "requested": 1737,
+  "accepted": 1602,
+  "removed": 93,
+  "selected": 112,
+  "development": {
+    "file": "30500c55da32d3ad0240c48e63812ea7fd27a2814ea4effce3751ad5d3e6645e",
+    "coverage": {
+      "total": 3595,
+      "known": 3422,
+      "issuers": 387,
+      "sector": 1977,
+      "peers": 1057,
+      "commodity": 824,
+      "guidance": 311,
+      "market": 3287,
+      "news": 1076
+    },
+    "observedIssuers": 382,
+    "quarters": 15,
+    "events": 803,
+    "budgets": {
+      "5": {
+        "candidate": {
+          "hits": 143,
+          "reviewed": 173,
+          "selected": 187
+        },
+        "flat": {
+          "hits": 133,
+          "reviewed": 174,
+          "selected": 187
+        },
+        "seasonal": {
+          "hits": 144,
+          "reviewed": 174,
+          "selected": 187
+        },
+        "metrics": {
+          "flat": {
+            "wins": 8,
+            "losses": 3,
+            "ties": 4,
+            "interval": [
+              0.5505092210294493,
+              11.354166666666664
+            ],
+            "delta": 6.222177928376849,
+            "pass": true
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 12,
+            "interval": [
+              -1.7324205848796015,
+              1.630434782608703
+            ],
+            "delta": -0.09966115208291937,
+            "pass": false
+          }
+        }
+      },
+      "10": {
+        "candidate": {
+          "hits": 259,
+          "reviewed": 343,
+          "selected": 366
+        },
+        "flat": {
+          "hits": 247,
+          "reviewed": 342,
+          "selected": 366
+        },
+        "seasonal": {
+          "hits": 260,
+          "reviewed": 343,
+          "selected": 366
+        },
+        "metrics": {
+          "flat": {
+            "wins": 10,
+            "losses": 2,
+            "ties": 3,
+            "interval": [
+              1.3623978201634857,
+              5.906168719634886
+            ],
+            "delta": 3.287981859410427,
+            "pass": true
+          },
+          "legacy": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 10,
+            "interval": [
+              -1.377410468319562,
+              0.9966777408637828
+            ],
+            "delta": -0.291545189504383,
+            "pass": false
+          }
+        }
+      },
+      "20": {
+        "candidate": {
+          "hits": 426,
+          "reviewed": 690,
+          "selected": 724
+        },
+        "flat": {
+          "hits": 419,
+          "reviewed": 688,
+          "selected": 724
+        },
+        "seasonal": {
+          "hits": 429,
+          "reviewed": 690,
+          "selected": 724
+        },
+        "metrics": {
+          "flat": {
+            "wins": 7,
+            "losses": 4,
+            "ties": 4,
+            "interval": [
+              -0.46948356807511304,
+              2.214714714714716
+            ],
+            "delta": 0.837967644084936,
+            "pass": false
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 4,
+            "ties": 10,
+            "interval": [
+              -1.1075949367088556,
+              0.13812154696132284
+            ],
+            "delta": -0.43478260869564966,
+            "pass": false
+          }
+        }
+      },
+      "30": {
+        "candidate": {
+          "hits": 548,
+          "reviewed": 1032,
+          "selected": 1085
+        },
+        "flat": {
+          "hits": 527,
+          "reviewed": 1036,
+          "selected": 1085
+        },
+        "seasonal": {
+          "hits": 549,
+          "reviewed": 1033,
+          "selected": 1085
+        },
+        "metrics": {
+          "flat": {
+            "wins": 11,
+            "losses": 1,
+            "ties": 3,
+            "interval": [
+              1.2061900423132488,
+              3.29736344834769
+            ],
+            "delta": 2.2320493250725826,
+            "pass": true
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 12,
+            "interval": [
+              -0.42194092827004814,
+              0.3555701801078115
+            ],
+            "delta": -0.04540099206795656,
+            "pass": false
+          }
+        }
+      }
+    },
+    "pass": false,
+    "additional": false,
+    "sensitivity": {
+      "commodity": [
+        {
+          "hits": 426,
+          "reviewed": 690,
+          "selected": 724
+        },
+        {
+          "hits": 548,
+          "reviewed": 1032,
+          "selected": 1085
+        }
+      ],
+      "guidance": [
+        {
+          "hits": 427,
+          "reviewed": 690,
+          "selected": 724
+        },
+        {
+          "hits": 548,
+          "reviewed": 1032,
+          "selected": 1085
+        }
+      ],
+      "sector": [
+        {
+          "hits": 426,
+          "reviewed": 690,
+          "selected": 724
+        },
+        {
+          "hits": 551,
+          "reviewed": 1033,
+          "selected": 1085
+        }
+      ],
+      "market": [
+        {
+          "hits": 427,
+          "reviewed": 690,
+          "selected": 724
+        },
+        {
+          "hits": 551,
+          "reviewed": 1033,
+          "selected": 1085
+        }
+      ],
+      "notices": [
+        {
+          "hits": 427,
+          "reviewed": 690,
+          "selected": 724
+        },
+        {
+          "hits": 548,
+          "reviewed": 1032,
+          "selected": 1085
+        }
+      ]
+    }
+  },
+  "transfer": {
+    "file": "12f409a3c48322351b7094850bfce715d00e17897cb2f68eac8b273e61d673f0",
+    "coverage": {
+      "total": 851,
+      "known": 793,
+      "issuers": 101,
+      "sector": 427,
+      "peers": 242,
+      "commodity": 174,
+      "guidance": 267,
+      "market": 679,
+      "news": 186
+    },
+    "observedIssuers": 100,
+    "quarters": 11,
+    "events": 275,
+    "budgets": {
+      "5": {
+        "candidate": {
+          "hits": 33,
+          "reviewed": 43,
+          "selected": 48
+        },
+        "flat": {
+          "hits": 25,
+          "reviewed": 42,
+          "selected": 48
+        },
+        "seasonal": {
+          "hits": 33,
+          "reviewed": 43,
+          "selected": 48
+        },
+        "metrics": {
+          "flat": {
+            "wins": 8,
+            "losses": 1,
+            "ties": 2,
+            "interval": [
+              0,
+              29.948950652297214
+            ],
+            "delta": 17.220376522702107,
+            "pass": false
+          },
+          "legacy": {
+            "wins": 0,
+            "losses": 0,
+            "ties": 11,
+            "interval": [
+              0,
+              0
+            ],
+            "delta": 0,
+            "pass": false
+          }
+        }
+      },
+      "10": {
+        "candidate": {
+          "hits": 61,
+          "reviewed": 81,
+          "selected": 90
+        },
+        "flat": {
+          "hits": 52,
+          "reviewed": 81,
+          "selected": 90
+        },
+        "seasonal": {
+          "hits": 60,
+          "reviewed": 81,
+          "selected": 90
+        },
+        "metrics": {
+          "flat": {
+            "wins": 7,
+            "losses": 1,
+            "ties": 3,
+            "interval": [
+              3.3860759493670844,
+              19.34065934065934
+            ],
+            "delta": 11.111111111111116,
+            "pass": true
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 0,
+            "ties": 10,
+            "interval": [
+              0,
+              3.797468354430389
+            ],
+            "delta": 1.2345679012345734,
+            "pass": false
+          }
+        }
+      },
+      "20": {
+        "candidate": {
+          "hits": 112,
+          "reviewed": 161,
+          "selected": 174
+        },
+        "flat": {
+          "hits": 108,
+          "reviewed": 162,
+          "selected": 174
+        },
+        "seasonal": {
+          "hits": 111,
+          "reviewed": 161,
+          "selected": 174
+        },
+        "metrics": {
+          "flat": {
+            "wins": 6,
+            "losses": 4,
+            "ties": 1,
+            "interval": [
+              -1.4966887417218522,
+              7.3932603344368015
+            ],
+            "delta": 2.898550724637683,
+            "pass": false
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 0,
+            "ties": 10,
+            "interval": [
+              0,
+              2.0547945205479423
+            ],
+            "delta": 0.6211180124223614,
+            "pass": false
+          }
+        }
+      },
+      "30": {
+        "candidate": {
+          "hits": 158,
+          "reviewed": 241,
+          "selected": 260
+        },
+        "flat": {
+          "hits": 157,
+          "reviewed": 245,
+          "selected": 260
+        },
+        "seasonal": {
+          "hits": 158,
+          "reviewed": 242,
+          "selected": 260
+        },
+        "metrics": {
+          "flat": {
+            "wins": 5,
+            "losses": 3,
+            "ties": 3,
+            "interval": [
+              -0.47836293573104705,
+              3.45837920230333
+            ],
+            "delta": 1.4785333220425079,
+            "pass": false
+          },
+          "legacy": {
+            "wins": 1,
+            "losses": 1,
+            "ties": 9,
+            "interval": [
+              -0.3941710463449599,
+              1.2295081967213184
+            ],
+            "delta": 0.27090977675662264,
+            "pass": false
+          }
+        }
+      }
+    },
+    "pass": false,
+    "additional": false,
+    "sensitivity": {
+      "commodity": [
+        {
+          "hits": 112,
+          "reviewed": 161,
+          "selected": 174
+        },
+        {
+          "hits": 158,
+          "reviewed": 241,
+          "selected": 260
+        }
+      ],
+      "guidance": [
+        {
+          "hits": 112,
+          "reviewed": 161,
+          "selected": 174
+        },
+        {
+          "hits": 157,
+          "reviewed": 241,
+          "selected": 260
+        }
+      ],
+      "sector": [
+        {
+          "hits": 112,
+          "reviewed": 161,
+          "selected": 174
+        },
+        {
+          "hits": 159,
+          "reviewed": 242,
+          "selected": 260
+        }
+      ],
+      "market": [
+        {
+          "hits": 111,
+          "reviewed": 161,
+          "selected": 174
+        },
+        {
+          "hits": 157,
+          "reviewed": 242,
+          "selected": 260
+        }
+      ],
+      "notices": [
+        {
+          "hits": 112,
+          "reviewed": 161,
+          "selected": 174
+        },
+        {
+          "hits": 158,
+          "reviewed": 241,
+          "selected": 260
+        }
+      ]
+    }
+  }
+}

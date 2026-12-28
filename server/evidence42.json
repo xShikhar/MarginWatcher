@@ -1,0 +1,1975 @@
+{
+  "sealed": "2026-12-27T12:44:14.284Z",
+  "seal": "9f1170fb8968b1f546cc53c621e9ace2202d38d12eac2e92c9b9d9db62e948cb",
+  "tested": "2026-12-27T12:54:42.622Z",
+  "snapshot": "2026-12-27T12:36:00.000Z",
+  "selected": 126,
+  "requested": 1717,
+  "accepted": 1585,
+  "overlapRemoved": 78,
+  "heldHash": "0e5bfb490effdb586e7e77f3be0979960e29f4b45a4054d361da10e480104aa8",
+  "development": {
+    "file": "f60127a7dbca7d951fb1396ce0e6c8af7d8eab7646e3913a8d4de7f31615e51d",
+    "rows": 2982,
+    "n": 2816,
+    "events": 661,
+    "quarters": 22,
+    "issuers": 226,
+    "observedIssuers": 226,
+    "pass": true,
+    "budgets": {
+      "5": {
+        "candidate": {
+          "hits": 120,
+          "reviewed": 151,
+          "selected": 159
+        },
+        "flat": {
+          "hits": 113,
+          "reviewed": 152,
+          "selected": 159
+        },
+        "original": {
+          "hits": 111,
+          "reviewed": 148,
+          "selected": 159
+        },
+        "delta": 5.128093412338785,
+        "pass": false,
+        "wins": 8,
+        "losses": 6,
+        "ties": 8,
+        "interval": [
+          -1.614389296158314,
+          11.332545821742945
+        ],
+        "quarters": [
+          {
+            "target": "2021-06-30",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 4,
+              "selected": 4
+            },
+            "flat": {
+              "hits": 2,
+              "reviewed": 4,
+              "selected": 4
+            }
+          },
+          {
+            "target": "2021-09-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2021-12-31",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2022-03-31",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2022-06-30",
+            "candidate": {
+              "hits": 0,
+              "reviewed": 2,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 5,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2022-09-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 4
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 4,
+              "selected": 4
+            }
+          },
+          {
+            "target": "2022-12-31",
+            "candidate": {
+              "hits": 4,
+              "reviewed": 4,
+              "selected": 4
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 4
+            }
+          },
+          {
+            "target": "2023-03-31",
+            "candidate": {
+              "hits": 4,
+              "reviewed": 6,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 6,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2023-06-30",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2023-09-30",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 5,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2023-12-31",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 9
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 9
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 10,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 8,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 8,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 6,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 6,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 7,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 7,
+              "selected": 7
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 7
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 10,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 10,
+              "reviewed": 10,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 10
+            }
+          }
+        ]
+      },
+      "10": {
+        "candidate": {
+          "hits": 220,
+          "reviewed": 289,
+          "selected": 307
+        },
+        "flat": {
+          "hits": 205,
+          "reviewed": 294,
+          "selected": 307
+        },
+        "original": {
+          "hits": 203,
+          "reviewed": 289,
+          "selected": 307
+        },
+        "delta": 6.396676317585859,
+        "pass": true,
+        "wins": 14,
+        "losses": 4,
+        "ties": 4,
+        "interval": [
+          2.907653171895641,
+          9.905174190888477
+        ],
+        "quarters": [
+          {
+            "target": "2021-06-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 7,
+              "selected": 8
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 8,
+              "selected": 8
+            }
+          },
+          {
+            "target": "2021-09-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 13,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 13,
+              "selected": 13
+            }
+          },
+          {
+            "target": "2021-12-31",
+            "candidate": {
+              "hits": 14,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 14,
+              "selected": 14
+            }
+          },
+          {
+            "target": "2022-03-31",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 13,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 13,
+              "selected": 13
+            }
+          },
+          {
+            "target": "2022-06-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 5,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 7,
+              "selected": 13
+            }
+          },
+          {
+            "target": "2022-09-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 8
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 8
+            }
+          },
+          {
+            "target": "2022-12-31",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 8
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 8,
+              "selected": 8
+            }
+          },
+          {
+            "target": "2023-03-31",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 11,
+              "selected": 11
+            }
+          },
+          {
+            "target": "2023-06-30",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 9
+            }
+          },
+          {
+            "target": "2023-09-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2023-12-31",
+            "candidate": {
+              "hits": 10,
+              "reviewed": 13,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 13,
+              "selected": 13
+            }
+          },
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 16,
+              "reviewed": 17,
+              "selected": 17
+            },
+            "flat": {
+              "hits": 14,
+              "reviewed": 17,
+              "selected": 17
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 18,
+              "selected": 18
+            },
+            "flat": {
+              "hits": 14,
+              "reviewed": 18,
+              "selected": 18
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 19,
+              "selected": 19
+            },
+            "flat": {
+              "hits": 15,
+              "reviewed": 19,
+              "selected": 19
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 17,
+              "reviewed": 19,
+              "selected": 19
+            },
+            "flat": {
+              "hits": 14,
+              "reviewed": 19,
+              "selected": 19
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 14,
+              "selected": 19
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 15,
+              "selected": 19
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 12,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 12,
+              "selected": 13
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 14,
+              "selected": 14
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 10,
+              "reviewed": 14,
+              "selected": 14
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 10,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 12,
+              "selected": 14
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 20,
+              "selected": 20
+            },
+            "flat": {
+              "hits": 16,
+              "reviewed": 20,
+              "selected": 20
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 14,
+              "reviewed": 20,
+              "selected": 20
+            },
+            "flat": {
+              "hits": 15,
+              "reviewed": 20,
+              "selected": 20
+            }
+          }
+        ]
+      },
+      "20": {
+        "candidate": {
+          "hits": 353,
+          "reviewed": 568,
+          "selected": 603
+        },
+        "flat": {
+          "hits": 341,
+          "reviewed": 571,
+          "selected": 603
+        },
+        "original": {
+          "hits": 335,
+          "reviewed": 569,
+          "selected": 603
+        },
+        "delta": 2.428097481561875,
+        "pass": true,
+        "wins": 12,
+        "losses": 1,
+        "ties": 9,
+        "interval": [
+          1.1790937606288465,
+          3.8234558785052775
+        ],
+        "quarters": [
+          {
+            "target": "2021-06-30",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 15,
+              "selected": 16
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 15,
+              "selected": 16
+            }
+          },
+          {
+            "target": "2021-09-30",
+            "candidate": {
+              "hits": 16,
+              "reviewed": 25,
+              "selected": 25
+            },
+            "flat": {
+              "hits": 14,
+              "reviewed": 25,
+              "selected": 25
+            }
+          },
+          {
+            "target": "2021-12-31",
+            "candidate": {
+              "hits": 25,
+              "reviewed": 27,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 23,
+              "reviewed": 27,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2022-03-31",
+            "candidate": {
+              "hits": 19,
+              "reviewed": 25,
+              "selected": 25
+            },
+            "flat": {
+              "hits": 19,
+              "reviewed": 25,
+              "selected": 25
+            }
+          },
+          {
+            "target": "2022-06-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 26
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 12,
+              "selected": 26
+            }
+          },
+          {
+            "target": "2022-09-30",
+            "candidate": {
+              "hits": 13,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 16,
+              "selected": 16
+            }
+          },
+          {
+            "target": "2022-12-31",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 16,
+              "selected": 16
+            }
+          },
+          {
+            "target": "2023-03-31",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 21,
+              "selected": 21
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 21,
+              "selected": 21
+            }
+          },
+          {
+            "target": "2023-06-30",
+            "candidate": {
+              "hits": 11,
+              "reviewed": 18,
+              "selected": 18
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 18,
+              "selected": 18
+            }
+          },
+          {
+            "target": "2023-09-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 20,
+              "selected": 20
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 20,
+              "selected": 20
+            }
+          },
+          {
+            "target": "2023-12-31",
+            "candidate": {
+              "hits": 14,
+              "reviewed": 25,
+              "selected": 25
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 25,
+              "selected": 25
+            }
+          },
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 24,
+              "reviewed": 34,
+              "selected": 34
+            },
+            "flat": {
+              "hits": 24,
+              "reviewed": 34,
+              "selected": 34
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 21,
+              "reviewed": 36,
+              "selected": 36
+            },
+            "flat": {
+              "hits": 21,
+              "reviewed": 36,
+              "selected": 36
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 25,
+              "reviewed": 37,
+              "selected": 37
+            },
+            "flat": {
+              "hits": 23,
+              "reviewed": 37,
+              "selected": 37
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 23,
+              "reviewed": 37,
+              "selected": 38
+            },
+            "flat": {
+              "hits": 23,
+              "reviewed": 37,
+              "selected": 38
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 28,
+              "selected": 38
+            },
+            "flat": {
+              "hits": 10,
+              "reviewed": 27,
+              "selected": 38
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 24,
+              "selected": 26
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 25,
+              "selected": 26
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 26,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 14,
+              "reviewed": 26,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 26,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 15,
+              "reviewed": 26,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 25,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 16,
+              "reviewed": 25,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 23,
+              "reviewed": 39,
+              "selected": 39
+            },
+            "flat": {
+              "hits": 22,
+              "reviewed": 39,
+              "selected": 39
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 25,
+              "reviewed": 39,
+              "selected": 39
+            },
+            "flat": {
+              "hits": 24,
+              "reviewed": 39,
+              "selected": 39
+            }
+          }
+        ]
+      },
+      "30": {
+        "candidate": {
+          "hits": 453,
+          "reviewed": 858,
+          "selected": 903
+        },
+        "flat": {
+          "hits": 440,
+          "reviewed": 860,
+          "selected": 903
+        },
+        "original": {
+          "hits": 440,
+          "reviewed": 856,
+          "selected": 903
+        },
+        "delta": 1.6344120995283817,
+        "pass": true,
+        "wins": 14,
+        "losses": 3,
+        "ties": 5,
+        "interval": [
+          0.48017771701982515,
+          2.941855099215507
+        ],
+        "quarters": [
+          {
+            "target": "2021-06-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 23,
+              "selected": 24
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 23,
+              "selected": 24
+            }
+          },
+          {
+            "target": "2021-09-30",
+            "candidate": {
+              "hits": 23,
+              "reviewed": 38,
+              "selected": 38
+            },
+            "flat": {
+              "hits": 21,
+              "reviewed": 38,
+              "selected": 38
+            }
+          },
+          {
+            "target": "2021-12-31",
+            "candidate": {
+              "hits": 34,
+              "reviewed": 39,
+              "selected": 40
+            },
+            "flat": {
+              "hits": 34,
+              "reviewed": 40,
+              "selected": 40
+            }
+          },
+          {
+            "target": "2022-03-31",
+            "candidate": {
+              "hits": 24,
+              "reviewed": 37,
+              "selected": 38
+            },
+            "flat": {
+              "hits": 25,
+              "reviewed": 38,
+              "selected": 38
+            }
+          },
+          {
+            "target": "2022-06-30",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 19,
+              "selected": 39
+            },
+            "flat": {
+              "hits": 13,
+              "reviewed": 19,
+              "selected": 39
+            }
+          },
+          {
+            "target": "2022-09-30",
+            "candidate": {
+              "hits": 19,
+              "reviewed": 24,
+              "selected": 24
+            },
+            "flat": {
+              "hits": 18,
+              "reviewed": 24,
+              "selected": 24
+            }
+          },
+          {
+            "target": "2022-12-31",
+            "candidate": {
+              "hits": 18,
+              "reviewed": 23,
+              "selected": 23
+            },
+            "flat": {
+              "hits": 16,
+              "reviewed": 23,
+              "selected": 23
+            }
+          },
+          {
+            "target": "2023-03-31",
+            "candidate": {
+              "hits": 16,
+              "reviewed": 31,
+              "selected": 31
+            },
+            "flat": {
+              "hits": 15,
+              "reviewed": 31,
+              "selected": 31
+            }
+          },
+          {
+            "target": "2023-06-30",
+            "candidate": {
+              "hits": 12,
+              "reviewed": 27,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 27,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2023-09-30",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 30,
+              "selected": 30
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 30,
+              "selected": 30
+            }
+          },
+          {
+            "target": "2023-12-31",
+            "candidate": {
+              "hits": 15,
+              "reviewed": 38,
+              "selected": 38
+            },
+            "flat": {
+              "hits": 15,
+              "reviewed": 38,
+              "selected": 38
+            }
+          },
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 27,
+              "reviewed": 51,
+              "selected": 51
+            },
+            "flat": {
+              "hits": 26,
+              "reviewed": 51,
+              "selected": 51
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 26,
+              "reviewed": 54,
+              "selected": 54
+            },
+            "flat": {
+              "hits": 26,
+              "reviewed": 54,
+              "selected": 54
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 30,
+              "reviewed": 55,
+              "selected": 55
+            },
+            "flat": {
+              "hits": 29,
+              "reviewed": 54,
+              "selected": 55
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 28,
+              "reviewed": 56,
+              "selected": 57
+            },
+            "flat": {
+              "hits": 28,
+              "reviewed": 56,
+              "selected": 57
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 13,
+              "reviewed": 44,
+              "selected": 57
+            },
+            "flat": {
+              "hits": 12,
+              "reviewed": 43,
+              "selected": 57
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 19,
+              "reviewed": 37,
+              "selected": 39
+            },
+            "flat": {
+              "hits": 18,
+              "reviewed": 37,
+              "selected": 39
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 18,
+              "reviewed": 37,
+              "selected": 40
+            },
+            "flat": {
+              "hits": 18,
+              "reviewed": 39,
+              "selected": 40
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 18,
+              "reviewed": 39,
+              "selected": 40
+            },
+            "flat": {
+              "hits": 17,
+              "reviewed": 39,
+              "selected": 40
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 23,
+              "reviewed": 39,
+              "selected": 41
+            },
+            "flat": {
+              "hits": 22,
+              "reviewed": 39,
+              "selected": 41
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 28,
+              "reviewed": 59,
+              "selected": 59
+            },
+            "flat": {
+              "hits": 30,
+              "reviewed": 59,
+              "selected": 59
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 34,
+              "reviewed": 58,
+              "selected": 58
+            },
+            "flat": {
+              "hits": 30,
+              "reviewed": 58,
+              "selected": 58
+            }
+          }
+        ]
+      }
+    }
+  },
+  "transfer": {
+    "file": "faefa211fcdfd32a35cf11a74580c0e1599acc653e2482926ee2a685fca74f62",
+    "rows": 840,
+    "n": 776,
+    "events": 215,
+    "quarters": 11,
+    "issuers": 111,
+    "observedIssuers": 106,
+    "pass": false,
+    "budgets": {
+      "5": {
+        "candidate": {
+          "hits": 32,
+          "reviewed": 39,
+          "selected": 46
+        },
+        "flat": {
+          "hits": 28,
+          "reviewed": 40,
+          "selected": 46
+        },
+        "original": {
+          "hits": 30,
+          "reviewed": 37,
+          "selected": 46
+        },
+        "delta": 12.051282051282053,
+        "pass": false,
+        "wins": 5,
+        "losses": 1,
+        "ties": 5,
+        "interval": [
+          0,
+          24.390243902439025
+        ],
+        "quarters": [
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 6,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 6,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 4,
+              "reviewed": 4,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 2,
+              "selected": 5
+            },
+            "flat": {
+              "hits": 1,
+              "reviewed": 2,
+              "selected": 5
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 3,
+              "selected": 3
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 3,
+              "selected": 3
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 2,
+              "selected": 3
+            },
+            "flat": {
+              "hits": 2,
+              "reviewed": 3,
+              "selected": 3
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 1,
+              "reviewed": 2,
+              "selected": 3
+            },
+            "flat": {
+              "hits": 1,
+              "reviewed": 2,
+              "selected": 3
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 3,
+              "selected": 3
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 3,
+              "selected": 3
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 4,
+              "selected": 4
+            },
+            "flat": {
+              "hits": 1,
+              "reviewed": 4,
+              "selected": 4
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 4
+            },
+            "flat": {
+              "hits": 1,
+              "reviewed": 4,
+              "selected": 4
+            }
+          }
+        ]
+      },
+      "10": {
+        "candidate": {
+          "hits": 56,
+          "reviewed": 79,
+          "selected": 89
+        },
+        "flat": {
+          "hits": 52,
+          "reviewed": 78,
+          "selected": 89
+        },
+        "original": {
+          "hits": 56,
+          "reviewed": 79,
+          "selected": 89
+        },
+        "delta": 4.2194092827004255,
+        "pass": false,
+        "wins": 3,
+        "losses": 2,
+        "ties": 6,
+        "interval": [
+          -2.9426129426129433,
+          13.58024691358024
+        ],
+        "quarters": [
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 11,
+              "selected": 11
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 8,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 8,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 9,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 8,
+              "selected": 10
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 9,
+              "selected": 9
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 5,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 5,
+              "selected": 9
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 4,
+              "reviewed": 6,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 6,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 4,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 2,
+              "reviewed": 5,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 2,
+              "reviewed": 5,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 6,
+              "selected": 6
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 6,
+              "selected": 6
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 8,
+              "selected": 8
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 8,
+              "selected": 8
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 5,
+              "reviewed": 8,
+              "selected": 8
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 8,
+              "selected": 8
+            }
+          }
+        ]
+      },
+      "20": {
+        "candidate": {
+          "hits": 96,
+          "reviewed": 156,
+          "selected": 171
+        },
+        "flat": {
+          "hits": 96,
+          "reviewed": 154,
+          "selected": 171
+        },
+        "original": {
+          "hits": 93,
+          "reviewed": 156,
+          "selected": 171
+        },
+        "delta": -0.7992007992007943,
+        "pass": false,
+        "wins": 1,
+        "losses": 3,
+        "ties": 7,
+        "interval": [
+          -3.2628658512758313,
+          1.273885350318471
+        ],
+        "quarters": [
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 13,
+              "reviewed": 21,
+              "selected": 21
+            },
+            "flat": {
+              "hits": 13,
+              "reviewed": 21,
+              "selected": 21
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 10,
+              "reviewed": 18,
+              "selected": 20
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 18,
+              "selected": 20
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 13,
+              "reviewed": 17,
+              "selected": 19
+            },
+            "flat": {
+              "hits": 13,
+              "reviewed": 16,
+              "selected": 19
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 16,
+              "reviewed": 17,
+              "selected": 18
+            },
+            "flat": {
+              "hits": 16,
+              "reviewed": 17,
+              "selected": 18
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 10,
+              "selected": 17
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 17
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 11,
+              "selected": 11
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 10,
+              "selected": 12
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 12
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 3,
+              "reviewed": 11,
+              "selected": 12
+            },
+            "flat": {
+              "hits": 3,
+              "reviewed": 11,
+              "selected": 12
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 6,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 11,
+              "selected": 11
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 15,
+              "selected": 15
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 15,
+              "selected": 15
+            }
+          }
+        ]
+      },
+      "30": {
+        "candidate": {
+          "hits": 129,
+          "reviewed": 235,
+          "selected": 257
+        },
+        "flat": {
+          "hits": 128,
+          "reviewed": 235,
+          "selected": 257
+        },
+        "original": {
+          "hits": 134,
+          "reviewed": 237,
+          "selected": 257
+        },
+        "delta": 0.42553191489361764,
+        "pass": false,
+        "wins": 3,
+        "losses": 2,
+        "ties": 6,
+        "interval": [
+          -1.3953488372093037,
+          2.1367521367521403
+        ],
+        "quarters": [
+          {
+            "target": "2024-03-31",
+            "candidate": {
+              "hits": 20,
+              "reviewed": 31,
+              "selected": 32
+            },
+            "flat": {
+              "hits": 19,
+              "reviewed": 31,
+              "selected": 32
+            }
+          },
+          {
+            "target": "2024-06-30",
+            "candidate": {
+              "hits": 14,
+              "reviewed": 27,
+              "selected": 30
+            },
+            "flat": {
+              "hits": 13,
+              "reviewed": 27,
+              "selected": 30
+            }
+          },
+          {
+            "target": "2024-09-30",
+            "candidate": {
+              "hits": 19,
+              "reviewed": 26,
+              "selected": 29
+            },
+            "flat": {
+              "hits": 19,
+              "reviewed": 26,
+              "selected": 29
+            }
+          },
+          {
+            "target": "2024-12-31",
+            "candidate": {
+              "hits": 22,
+              "reviewed": 26,
+              "selected": 27
+            },
+            "flat": {
+              "hits": 22,
+              "reviewed": 26,
+              "selected": 27
+            }
+          },
+          {
+            "target": "2025-03-31",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 15,
+              "selected": 26
+            },
+            "flat": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 26
+            }
+          },
+          {
+            "target": "2025-06-30",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 17,
+              "selected": 17
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 17,
+              "selected": 17
+            }
+          },
+          {
+            "target": "2025-09-30",
+            "candidate": {
+              "hits": 9,
+              "reviewed": 16,
+              "selected": 18
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 16,
+              "selected": 18
+            }
+          },
+          {
+            "target": "2025-12-31",
+            "candidate": {
+              "hits": 4,
+              "reviewed": 16,
+              "selected": 17
+            },
+            "flat": {
+              "hits": 4,
+              "reviewed": 16,
+              "selected": 17
+            }
+          },
+          {
+            "target": "2026-03-31",
+            "candidate": {
+              "hits": 7,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 16,
+              "selected": 16
+            }
+          },
+          {
+            "target": "2026-06-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 23,
+              "selected": 23
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 23,
+              "selected": 23
+            }
+          },
+          {
+            "target": "2026-09-30",
+            "candidate": {
+              "hits": 8,
+              "reviewed": 22,
+              "selected": 22
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 22,
+              "selected": 22
+            }
+          }
+        ]
+      }
+    }
+  }
+}

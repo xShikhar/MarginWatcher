@@ -1,0 +1,18 @@
+{
+  "sealed": "2026-12-27T12:44:14.284Z",
+  "fingerprints": {
+    "archive": "5a4cbce503b61cb3b40ecd238e4eaae0c0f69313997a64ea113954f2522edb21",
+    "files": {
+      "research/PROTOCOL-42.md": "4e539ea26bae1b3d0797fda0db6da98bcecacfcd34ee802b71331b5ecde0a6df",
+      "research/validate42.mjs": "6357cb7d5765e4256b3a46f64414e55cbd15c5857f949d5dec53e1ce12060019",
+      "server/indian-model.mjs": "c9b72c04fb84502534877031e936a54b65e6718f6681a72963938e2035100466",
+      "server/ensemble.mjs": "79c8fe9c49c001133f278b36a18f04376e3cb6c8677b8b467c21f73e942e1cbc",
+      "server/challenger.mjs": "9cb27a345c374589aefabf71495c4ec48dc6248e4c587cab6a298f7ba2b7f575",
+      "server/review-budget.mjs": "8a1e0831b237f213da693ff4323ff8824bd54b4d0d0730f5d440d805af3f15bd",
+      "server/nse.mjs": "837abcf2212553c3d1d40f317554619fdc25c870037729b239c7bef4d6d5c41e",
+      "server/transfer-sample.mjs": "1ab5e29d7b495ff539b7f97e16fa23a03bf55102570f4fdd839161a5fa5e12f7",
+      "var/v42-split.json": "13aee5487f952d0ffae56f3d8ae63a4695c9493e3fcff52f2c1aca7068d026f9",
+      "var/v42-extra.json": "ef529ae571bb87e6d49c850b4fb95f1c4517d20476c4b34ce7fcfe54c6d4feba"
+    }
+  }
+}

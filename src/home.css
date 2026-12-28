@@ -1,0 +1,723 @@
+.top:has(.mainNav) {
+  max-width: 1530px;
+}
+.top:has(.mainNav) .brand {
+  width: auto;
+  padding-left: var(--pad);
+}
+.top .mainNav {
+  margin-left: clamp(24px, 5vw, 85px);
+  gap: clamp(16px, 2.3vw, 38px);
+}
+.top .mainNav :is(a, button) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.top .mainNav :is(a, button):is(:hover, [aria-current]) {
+  color: var(--violetText);
+}
+.top .mainNav [aria-current]::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  background: var(--violet);
+  border-radius: 4px;
+}
+.toolDirectory {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.toolDirectory h3 {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 10px;
+}
+.toolDirectory :is(a, button) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: 10px;
+  font-weight: 630;
+  color: var(--text);
+  text-decoration: none;
+}
+.toolDirectory :is(a, button):hover {
+  background: var(--wash);
+}
+.toolDirectory svg {
+  width: 19px;
+  color: var(--violetText);
+}
+.toolDirectory svg:last-child {
+  margin-left: auto;
+  width: 14px;
+  color: var(--muted);
+}
+.toolDirectory small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.quickGuide p {
+  font-size: 14px;
+}
+.quickGuide .row {
+  margin-top: 24px;
+}
+main:has(.overview) {
+  max-width: calc(1190px + 2 * var(--pad));
+}
+.layout:has(.overview) {
+  background: radial-gradient(
+    ellipse 50% 370px at 74% 7%,
+    color-mix(in srgb, var(--violet) 11%, transparent),
+    transparent
+  );
+}
+.homeIntro {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: clamp(28px, 6vw, 95px);
+  align-items: center;
+  padding: clamp(36px, 4.1vw, 68px) 0;
+  position: relative;
+  isolation: isolate;
+}
+.homeIntro::before {
+  content: '';
+  position: absolute;
+  inset: 0 -2% 0 42%;
+  background: radial-gradient(
+      color-mix(in srgb, var(--violet) 23%, transparent) 0.9px,
+      transparent 1.2px
+    )
+    0 0 / 16px 16px;
+  mask-image: radial-gradient(ellipse, #111 15%, transparent 77%);
+  pointer-events: none;
+  z-index: -1;
+}
+.briefCopy {
+  min-width: 0;
+}
+.briefPeriod,
+.firstLabel {
+  display: flex;
+  align-items: center;
+  color: var(--violetText);
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.085em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.briefCopy h1 {
+  font-size: clamp(37px, 3.75vw, 55px);
+  line-height: 1.095;
+  letter-spacing: -0.054em;
+  margin: 14px 0 17px;
+  text-wrap: balance;
+}
+.briefCopy h1 em {
+  font-style: normal;
+  color: var(--violetText);
+}
+.briefCopy p {
+  max-width: 490px;
+  font-size: clamp(15px, 1.16vw, 17px);
+  line-height: 1.65;
+  color: var(--muted);
+  letter-spacing: -0.018em;
+}
+.briefActions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+.briefActions .button {
+  font-size: 14px;
+  font-weight: 620;
+  min-height: 46px;
+  padding: 10px 19px;
+  gap: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow:
+    inset 0 1px #ffffff3d,
+    0 5px 12px #6242e522;
+}
+.briefActions a:hover svg,
+.briefEnd a:hover svg {
+  transform: translateX(3px);
+}
+.briefActions button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 560;
+  min-height: 42px;
+}
+.briefActions button:hover {
+  color: var(--violetText);
+}
+.marginExample {
+  display: block;
+  position: relative;
+  min-width: 0;
+  padding: 22px 26px 25px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--violet) 13%, var(--line));
+  box-shadow:
+    0 4px 7px #38247a04,
+    0 18px 40px -22px #36257f33;
+  transition:
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+a.marginExample:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 7px #38247a0a,
+    0 22px 45px -20px #36257f45;
+}
+.marginExample strong {
+  display: block;
+  font-family: 'Manrope Variable', sans-serif;
+  font-size: 22px;
+  font-weight: 785;
+  letter-spacing: -0.036em;
+  margin: 10px 0 0;
+  color: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.marginExample > span,
+.briefIdle p {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 13px;
+}
+.firstLabel {
+  font-size: 11px;
+  letter-spacing: 0.065em;
+  background: var(--lav);
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.marginBars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 138px;
+  margin: 22px -6px 26px;
+}
+.marginBars > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--track);
+}
+.marginBars > div {
+  position: relative;
+  text-align: center;
+  font-size: 12px;
+}
+.marginBars b,
+.marginBars span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: var(--ink);
+  font-weight: 630;
+  line-height: 1.2;
+  padding: 4px 0;
+}
+.marginBars span {
+  top: calc(100% + 10px);
+  font-weight: 475;
+  color: var(--muted);
+}
+.marginBar {
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  background: linear-gradient(#7352f3, #987cfe);
+  border-radius: 5px 5px 0 0;
+  transform-origin: center bottom;
+}
+.marginBar.loss {
+  background: linear-gradient(#ff909a, #f15062);
+  border-radius: 0 0 5px 5px;
+  transform-origin: center top;
+}
+.marginBar.loss + b {
+  color: var(--red);
+}
+.marginExample .driverText {
+  margin: 39px 0 -4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink);
+}
+.reviewMath {
+  font-size: 13px;
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  margin-top: 15px;
+}
+.reviewMath summary {
+  font-weight: 580;
+  color: var(--violetText);
+}
+.reviewMath small {
+  display: block;
+  margin-top: 8px;
+}
+.reviewMath p {
+  margin: 0.6em 0;
+}
+.labGrid .labRisk {
+  align-self: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marginBar {
+    animation: riseBar 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes riseBar {
+    from {
+      transform: scaleY(0.04);
+    }
+  }
+}
+.briefList.panel {
+  padding: 0;
+  overflow: hidden;
+}
+.briefTop,
+.briefFilters,
+.briefSearch,
+.briefEnd,
+.briefFoot,
+.marginMove,
+.briefEnd a,
+.briefFoot a {
+  display: flex;
+  align-items: center;
+}
+.briefTop,
+.briefEnd,
+.briefFoot {
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.briefTop {
+  padding: 22px 26px;
+}
+.briefTop h2 {
+  font-size: 21px;
+}
+.briefTop p {
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+.briefFilters {
+  gap: 10px;
+}
+.briefFilters button[aria-pressed='true'],
+.briefRow button[aria-pressed='true'] {
+  color: var(--violetText);
+}
+.briefFilters button[aria-pressed='true'] {
+  background: var(--lav);
+  border-color: var(--lav);
+}
+.briefFilters button[aria-pressed='true'] svg,
+.briefRow button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.briefSearch {
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--muted);
+}
+.briefSearch:focus-within {
+  box-shadow: 0 0 0 2px var(--violet);
+}
+.briefSearch input {
+  width: 195px;
+  background: none;
+  border: none;
+  color: var(--text);
+  outline: none;
+  font-size: 13px;
+  padding: 0;
+}
+.briefSearch input::placeholder {
+  color: var(--muted);
+}
+.briefCols {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 2.1fr) 1fr 1fr 1fr 28px;
+  gap: 16px;
+  align-items: center;
+  padding: 0 76px 0 26px;
+  text-align: right;
+}
+.briefCols > span:nth-child(-n + 2) {
+  text-align: left;
+}
+.briefCols > svg {
+  margin-left: auto;
+  color: var(--faint);
+  width: 17px;
+}
+.briefLabels {
+  min-height: 38px;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--muted);
+  border-block: 1px solid var(--line);
+}
+.briefRow {
+  position: relative;
+}
+.briefRow + .briefRow,
+.briefEnd {
+  border-top: 1px solid var(--line);
+}
+.briefRow > a {
+  min-height: 72px;
+  font-size: 14px;
+  font-weight: 580;
+  color: var(--ink);
+}
+.briefRow > a:hover,
+.briefRow > a:focus-visible {
+  background: var(--wash);
+  text-decoration: none;
+  outline-offset: -3px;
+}
+.briefRow > a:hover :is(b, svg:last-child) {
+  color: var(--violetText);
+}
+.briefRow > .icon {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.briefRow .icon svg {
+  width: 18px;
+}
+.briefRank {
+  color: var(--muted);
+  font-size: 13px;
+}
+.briefName b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 650;
+}
+.briefName small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.marginMove {
+  justify-content: flex-end;
+  gap: 3px;
+  white-space: nowrap;
+}
+.marginMove svg {
+  width: 15px;
+  height: 15px;
+}
+.briefEnd {
+  padding: 15px 26px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.briefEnd a,
+.briefFoot a {
+  gap: 6px;
+}
+.briefFoot {
+  font-size: 12px;
+  margin: 17px 4px;
+  color: var(--muted);
+}
+.briefFoot a {
+  color: var(--muted);
+}
+.briefBlank {
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.briefBlank button {
+  display: flex;
+  margin: 12px auto 0;
+}
+.briefList .briefWarning {
+  margin: 0 16px 12px;
+  padding: 6px 12px;
+  background: var(--orangebg);
+  border-radius: 8px;
+  color: var(--ink);
+}
+@media (max-width: 1050px) {
+  .briefCols {
+    grid-template-columns: 38px minmax(0, 2fr) 1fr 1fr 1fr 17px;
+    gap: 10px;
+    padding: 0 58px 0 18px;
+  }
+  .briefRow .icon {
+    right: 13px;
+  }
+  .marginExample {
+    padding: 18px 19px 21px;
+  }
+  .briefTop {
+    padding: 18px;
+  }
+  .top .mainNav :is(a, button) {
+    font-size: 13px;
+  }
+  .toolDirectory {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 791px) and (max-width: 950px) {
+  .top .mainNav {
+    margin-left: 25px;
+  }
+  .top .mainNav svg {
+    display: none;
+  }
+  .briefActions {
+    gap: 12px;
+  }
+  .briefActions .button {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+}
+@media (max-width: 850px) {
+  .briefCols {
+    grid-template-columns: 32px minmax(0, 2fr) minmax(85px, 1fr) minmax(100px, 1fr) 15px;
+  }
+  .briefSales {
+    display: none;
+  }
+  .briefFilters {
+    flex: 1;
+  }
+  .briefSearch,
+  .briefSearch input {
+    min-width: 0;
+    flex: 1;
+  }
+  .briefSearch input {
+    width: 100%;
+  }
+  .briefActions {
+    gap: 12px;
+  }
+}
+@media (max-width: 790px) {
+  .top .mainNav {
+    margin: 0;
+    gap: 0;
+  }
+  .top .mainNav :is(a, button) {
+    font-size: 11.5px;
+    flex: 1;
+    gap: 4px;
+    flex-direction: column;
+  }
+  .top .mainNav [aria-current]::after {
+    top: -1px;
+    left: 20%;
+    right: 20%;
+  }
+  .top .mainNav svg {
+    width: 20px;
+    height: 20px;
+  }
+  .homeIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+    padding: 25px 0 20px;
+  }
+  .homeIntro:before {
+    inset: 40% 0 0;
+  }
+  .briefCopy h1 {
+    font-size: clamp(32px, 7vw, 42px);
+    margin: 11px 0 12px;
+    text-wrap: initial;
+  }
+  .briefCopy p {
+    max-width: 590px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .briefActions {
+    margin-top: 18px;
+    gap: 18px;
+  }
+  .marginBars {
+    height: 99px;
+    margin-top: 17px;
+  }
+  .marginExample .driverText {
+    margin-top: 36px;
+    padding-top: 9px;
+    font-size: 12.5px;
+  }
+  .marginExample strong {
+    margin-top: 7px;
+    font-size: 19px;
+  }
+  .briefFilters {
+    flex: 1 1 100%;
+  }
+  .briefTop {
+    gap: 12px;
+  }
+  .briefTop h2 {
+    font-size: 19px;
+  }
+  .briefTop p {
+    font-size: 13px;
+  }
+  .briefPeriod {
+    font-size: 11px;
+  }
+}
+@media (max-width: 600px) {
+  .toolDirectory {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .briefCols {
+    grid-template-columns: 26px minmax(0, 1fr) 88px;
+    gap: 7px;
+    padding: 0 47px 0 13px;
+  }
+  .briefMargin,
+  .briefCols > svg {
+    display: none;
+  }
+  .briefRow > a,
+  .briefName b {
+    font-size: 13px;
+  }
+  .briefRow > .icon {
+    right: 6px;
+  }
+  .briefLabels {
+    font-size: 11px;
+  }
+  .briefTop,
+  .briefEnd {
+    padding: 15px 14px;
+  }
+  .briefFilters .button {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+  .briefSearch {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .briefSearch input {
+    font-size: 14px;
+  }
+  .briefFoot {
+    gap: 8px;
+  }
+  .marginBars > div {
+    font-size: 11px;
+  }
+  .briefActions {
+    gap: 14px;
+  }
+  .briefActions button,
+  .briefActions .button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .briefActions .button {
+    padding: 9px 13px;
+  }
+  .briefEnd,
+  .briefEnd .text {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .briefActions {
+    gap: 10px;
+  }
+  .briefActions button,
+  .briefActions .button {
+    font-size: 12px;
+  }
+  .briefActions .button {
+    padding: 8px 10px;
+  }
+  .briefSearch svg {
+    display: none;
+  }
+  .briefCols {
+    grid-template-columns: 22px minmax(0, 1fr) 78px;
+  }
+  .briefRow > a {
+    font-size: 12px;
+  }
+  .marginMove svg {
+    display: none;
+  }
+  .marginExample {
+    padding-inline: 13px;
+  }
+}

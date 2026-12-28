@@ -1,0 +1,943 @@
+{
+  "folds": [
+    {
+      "target": "2024-03-31",
+      "cutoff": 1710095399999,
+      "latestLabel": 1707920531000,
+      "train": 605,
+      "eligible": 45,
+      "available": [
+        55,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2024-06-30",
+      "cutoff": 1717957799999,
+      "latestLabel": 1717844509000,
+      "train": 909,
+      "eligible": 71,
+      "available": [
+        77,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2024-09-30",
+      "cutoff": 1725820199999,
+      "latestLabel": 1723704873000,
+      "train": 1219,
+      "eligible": 71,
+      "available": [
+        96,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2024-12-31",
+      "cutoff": 1733768999999,
+      "latestLabel": 1732631622000,
+      "train": 1527,
+      "eligible": 70,
+      "available": [
+        126,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2025-03-31",
+      "cutoff": 1741717799999,
+      "latestLabel": 1740657398000,
+      "train": 1846,
+      "eligible": 68,
+      "available": [
+        155,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2025-06-30",
+      "cutoff": 1749493799999,
+      "latestLabel": 1748838613000,
+      "train": 2058,
+      "eligible": 48,
+      "available": [
+        176,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2025-09-30",
+      "cutoff": 1757356199999,
+      "latestLabel": 1756188423000,
+      "train": 2271,
+      "eligible": 50,
+      "available": [
+        197,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2025-12-31",
+      "cutoff": 1765304999999,
+      "latestLabel": 1763195546000,
+      "train": 2478,
+      "eligible": 52,
+      "available": [
+        212,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2026-03-31",
+      "cutoff": 1773253799999,
+      "latestLabel": 1771082902000,
+      "train": 2699,
+      "eligible": 46,
+      "available": [
+        232,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2026-06-30",
+      "cutoff": 1781029799999,
+      "latestLabel": 1780159307000,
+      "train": 2909,
+      "eligible": 60,
+      "available": [
+        252,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    },
+    {
+      "target": "2026-09-30",
+      "cutoff": 1788892199999,
+      "latestLabel": 1786725497000,
+      "train": 3221,
+      "eligible": 62,
+      "available": [
+        281,
+        0
+      ],
+      "enabled": [
+        true,
+        false
+      ],
+      "testWithEvidence": [
+        0,
+        0
+      ]
+    }
+  ],
+  "budgets": {
+    "20": {
+      "candidate": {
+        "hits": 83,
+        "reviewed": 124,
+        "selected": 133
+      },
+      "model43": {
+        "hits": 86,
+        "reviewed": 124,
+        "selected": 133
+      },
+      "lastMargin": {
+        "hits": 83,
+        "reviewed": 126,
+        "selected": 133
+      },
+      "costOnly": {
+        "hits": 83,
+        "reviewed": 124,
+        "selected": 133
+      },
+      "vs43": {
+        "wins": 0,
+        "losses": 3,
+        "ties": 8,
+        "interval": [
+          -4.6875,
+          0
+        ],
+        "delta": -2.4193548387096864,
+        "ok": false
+      },
+      "vsFlat": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 5,
+        "interval": [
+          -2.7401477832512233,
+          4.726867335562989
+        ],
+        "delta": 1.0624679979518659,
+        "ok": false
+      },
+      "vsCost": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 11,
+        "interval": [
+          0,
+          0
+        ],
+        "delta": 0,
+        "ok": false
+      },
+      "folds": [
+        {
+          "target": "2024-03-31",
+          "count": 45,
+          "events": 15,
+          "metrics": {
+            "risk": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "legacy": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 9
+            },
+            "repeat": {
+              "hits": 8,
+              "reviewed": 9,
+              "selected": 9
+            }
+          }
+        },
+        {
+          "target": "2024-06-30",
+          "count": 69,
+          "events": 23,
+          "metrics": {
+            "risk": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 15
+            },
+            "legacy": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 15
+            },
+            "repeat": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 15
+            }
+          }
+        },
+        {
+          "target": "2024-09-30",
+          "count": 70,
+          "events": 24,
+          "metrics": {
+            "risk": {
+              "hits": 9,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "legacy": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "repeat": {
+              "hits": 9,
+              "reviewed": 15,
+              "selected": 15
+            }
+          }
+        },
+        {
+          "target": "2024-12-31",
+          "count": 68,
+          "events": 29,
+          "metrics": {
+            "risk": {
+              "hits": 11,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "legacy": {
+              "hits": 11,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 13,
+              "selected": 14
+            },
+            "repeat": {
+              "hits": 11,
+              "reviewed": 13,
+              "selected": 14
+            }
+          }
+        },
+        {
+          "target": "2025-03-31",
+          "count": 49,
+          "events": 18,
+          "metrics": {
+            "risk": {
+              "hits": 6,
+              "reviewed": 10,
+              "selected": 14
+            },
+            "legacy": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 11,
+              "selected": 14
+            },
+            "repeat": {
+              "hits": 6,
+              "reviewed": 10,
+              "selected": 14
+            }
+          }
+        },
+        {
+          "target": "2025-06-30",
+          "count": 48,
+          "events": 16,
+          "metrics": {
+            "risk": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "legacy": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "repeat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            }
+          }
+        },
+        {
+          "target": "2025-09-30",
+          "count": 46,
+          "events": 21,
+          "metrics": {
+            "risk": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 10
+            },
+            "legacy": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 9,
+              "selected": 10
+            },
+            "repeat": {
+              "hits": 7,
+              "reviewed": 8,
+              "selected": 10
+            }
+          }
+        },
+        {
+          "target": "2025-12-31",
+          "count": 52,
+          "events": 16,
+          "metrics": {
+            "risk": {
+              "hits": 7,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "legacy": {
+              "hits": 7,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 11,
+              "selected": 11
+            },
+            "repeat": {
+              "hits": 7,
+              "reviewed": 11,
+              "selected": 11
+            }
+          }
+        },
+        {
+          "target": "2026-03-31",
+          "count": 43,
+          "events": 14,
+          "metrics": {
+            "risk": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "legacy": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "flat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            },
+            "repeat": {
+              "hits": 7,
+              "reviewed": 10,
+              "selected": 10
+            }
+          }
+        },
+        {
+          "target": "2026-06-30",
+          "count": 60,
+          "events": 18,
+          "metrics": {
+            "risk": {
+              "hits": 7,
+              "reviewed": 12,
+              "selected": 12
+            },
+            "legacy": {
+              "hits": 8,
+              "reviewed": 12,
+              "selected": 12
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 12,
+              "selected": 12
+            },
+            "repeat": {
+              "hits": 7,
+              "reviewed": 12,
+              "selected": 12
+            }
+          }
+        },
+        {
+          "target": "2026-09-30",
+          "count": 59,
+          "events": 8,
+          "metrics": {
+            "risk": {
+              "hits": 5,
+              "reviewed": 12,
+              "selected": 13
+            },
+            "legacy": {
+              "hits": 5,
+              "reviewed": 12,
+              "selected": 13
+            },
+            "flat": {
+              "hits": 5,
+              "reviewed": 12,
+              "selected": 13
+            },
+            "repeat": {
+              "hits": 5,
+              "reviewed": 12,
+              "selected": 13
+            }
+          }
+        }
+      ]
+    },
+    "30": {
+      "candidate": {
+        "hits": 115,
+        "reviewed": 185,
+        "selected": 197
+      },
+      "model43": {
+        "hits": 114,
+        "reviewed": 185,
+        "selected": 197
+      },
+      "lastMargin": {
+        "hits": 117,
+        "reviewed": 187,
+        "selected": 197
+      },
+      "costOnly": {
+        "hits": 115,
+        "reviewed": 185,
+        "selected": 197
+      },
+      "vs43": {
+        "wins": 2,
+        "losses": 1,
+        "ties": 8,
+        "interval": [
+          -1.0582010582010581,
+          2.4242424242424176
+        ],
+        "delta": 0.540540540540535,
+        "ok": false
+      },
+      "vsFlat": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 3,
+        "interval": [
+          -2.8550097058384294,
+          2.4409578860445924
+        ],
+        "delta": -0.4046827576239309,
+        "ok": false
+      },
+      "vsCost": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 11,
+        "interval": [
+          0,
+          0
+        ],
+        "delta": 0,
+        "ok": false
+      },
+      "folds": [
+        {
+          "target": "2024-03-31",
+          "count": 45,
+          "events": 15,
+          "metrics": {
+            "risk": {
+              "hits": 12,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "legacy": {
+              "hits": 12,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "repeat": {
+              "hits": 12,
+              "reviewed": 14,
+              "selected": 14
+            }
+          }
+        },
+        {
+          "target": "2024-06-30",
+          "count": 69,
+          "events": 23,
+          "metrics": {
+            "risk": {
+              "hits": 13,
+              "reviewed": 20,
+              "selected": 22
+            },
+            "legacy": {
+              "hits": 13,
+              "reviewed": 20,
+              "selected": 22
+            },
+            "flat": {
+              "hits": 13,
+              "reviewed": 20,
+              "selected": 22
+            },
+            "repeat": {
+              "hits": 13,
+              "reviewed": 20,
+              "selected": 22
+            }
+          }
+        },
+        {
+          "target": "2024-09-30",
+          "count": 70,
+          "events": 24,
+          "metrics": {
+            "risk": {
+              "hits": 11,
+              "reviewed": 22,
+              "selected": 22
+            },
+            "legacy": {
+              "hits": 12,
+              "reviewed": 22,
+              "selected": 22
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 22,
+              "selected": 22
+            },
+            "repeat": {
+              "hits": 11,
+              "reviewed": 22,
+              "selected": 22
+            }
+          }
+        },
+        {
+          "target": "2024-12-31",
+          "count": 68,
+          "events": 29,
+          "metrics": {
+            "risk": {
+              "hits": 16,
+              "reviewed": 20,
+              "selected": 21
+            },
+            "legacy": {
+              "hits": 16,
+              "reviewed": 20,
+              "selected": 21
+            },
+            "flat": {
+              "hits": 17,
+              "reviewed": 20,
+              "selected": 21
+            },
+            "repeat": {
+              "hits": 16,
+              "reviewed": 20,
+              "selected": 21
+            }
+          }
+        },
+        {
+          "target": "2025-03-31",
+          "count": 49,
+          "events": 18,
+          "metrics": {
+            "risk": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 21
+            },
+            "legacy": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 21
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 16,
+              "selected": 21
+            },
+            "repeat": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 21
+            }
+          }
+        },
+        {
+          "target": "2025-06-30",
+          "count": 48,
+          "events": 16,
+          "metrics": {
+            "risk": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "legacy": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 15,
+              "selected": 15
+            },
+            "repeat": {
+              "hits": 10,
+              "reviewed": 15,
+              "selected": 15
+            }
+          }
+        },
+        {
+          "target": "2025-09-30",
+          "count": 46,
+          "events": 21,
+          "metrics": {
+            "risk": {
+              "hits": 10,
+              "reviewed": 13,
+              "selected": 15
+            },
+            "legacy": {
+              "hits": 9,
+              "reviewed": 13,
+              "selected": 15
+            },
+            "flat": {
+              "hits": 11,
+              "reviewed": 14,
+              "selected": 15
+            },
+            "repeat": {
+              "hits": 10,
+              "reviewed": 13,
+              "selected": 15
+            }
+          }
+        },
+        {
+          "target": "2025-12-31",
+          "count": 52,
+          "events": 16,
+          "metrics": {
+            "risk": {
+              "hits": 9,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "legacy": {
+              "hits": 9,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "flat": {
+              "hits": 8,
+              "reviewed": 16,
+              "selected": 16
+            },
+            "repeat": {
+              "hits": 9,
+              "reviewed": 16,
+              "selected": 16
+            }
+          }
+        },
+        {
+          "target": "2026-03-31",
+          "count": 43,
+          "events": 14,
+          "metrics": {
+            "risk": {
+              "hits": 10,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "legacy": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 14,
+              "selected": 14
+            },
+            "repeat": {
+              "hits": 10,
+              "reviewed": 14,
+              "selected": 14
+            }
+          }
+        },
+        {
+          "target": "2026-06-30",
+          "count": 60,
+          "events": 18,
+          "metrics": {
+            "risk": {
+              "hits": 9,
+              "reviewed": 18,
+              "selected": 18
+            },
+            "legacy": {
+              "hits": 9,
+              "reviewed": 18,
+              "selected": 18
+            },
+            "flat": {
+              "hits": 9,
+              "reviewed": 18,
+              "selected": 18
+            },
+            "repeat": {
+              "hits": 9,
+              "reviewed": 18,
+              "selected": 18
+            }
+          }
+        },
+        {
+          "target": "2026-09-30",
+          "count": 59,
+          "events": 8,
+          "metrics": {
+            "risk": {
+              "hits": 5,
+              "reviewed": 18,
+              "selected": 19
+            },
+            "legacy": {
+              "hits": 5,
+              "reviewed": 18,
+              "selected": 19
+            },
+            "flat": {
+              "hits": 6,
+              "reviewed": 18,
+              "selected": 19
+            },
+            "repeat": {
+              "hits": 5,
+              "reviewed": 18,
+              "selected": 19
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pass": false,
+  "companies": 77,
+  "rows": 643,
+  "known": 609,
+  "selected": 90,
+  "excluded": 2,
+  "states": [
+    {
+      "status": "ready",
+      "n": 1286
+    },
+    {
+      "status": "review",
+      "n": 134
+    }
+  ],
+  "signature": "499106d0c8b0c04f2e225b14283b77f3c5cecb08bd1e3baa497dd9f4a2bc73a6",
+  "archive": "b662d6d56424266a99e39810d5deb9572251d7ae3ea61f0249592e38377a0cf4",
+  "tested": "2026-12-28T12:43:57.845Z",
+  "snapshot": "2026-12-28T00:00:00.000Z"
+}

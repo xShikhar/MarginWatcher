@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-27T18:48:16.576Z",
+  "signature": {
+    "development": "f6c6a858d77ddd6509a21d57f81c1aa6266c93a8b6ab1603ed616dcb02a540d0",
+    "files": {
+      "research/PROTOCOL-43.md": "603601fcb5ac76d431e6314a15a0644a08f6ae41f4e0fc8fcf555f6ba6a32826",
+      "research/test43.mjs": "9165cf6a56681337f1e71b9ffc5bc2e955fc95c21ace77e966da2b2f864c7a67",
+      "var/v43-split.json": "15742d015233f270a7a00d2b7c12ed9eed9995d1d5d25bdf436bc9c208e3b62d",
+      "server/sample43.mjs": "71472e6f782b7a48cfe06f22f089205f6cd5f5b548295be186aa8596129c69b6",
+      "server/indian-model.mjs": "c9b72c04fb84502534877031e936a54b65e6718f6681a72963938e2035100466",
+      "server/challenger.mjs": "9cb27a345c374589aefabf71495c4ec48dc6248e4c587cab6a298f7ba2b7f575",
+      "server/review-budget.mjs": "8a1e0831b237f213da693ff4323ff8824bd54b4d0d0730f5d440d805af3f15bd",
+      "server/rank43.mjs": "5e11672301eb77072396e04b71e26b1242f9878449b2ce02134f48094750dd50",
+      "server/signal-store.mjs": "c43708e878f78c61035c97d0b6ad79cc4ade2f3dba5e64add7bd2bc1b651bce8",
+      "server/guidance.mjs": "3d0905ed0f6606a8d77d783b050f8f814a848935943f33caf0dd193deb393acb",
+      "server/factors.mjs": "994b67739439fda2b86789711155c88b165a7adf7ef074895e89ab7f7eeda5dc",
+      "server/market-signal.mjs": "abc761be5ee47093e71f396f7ebaab6a4634b9ad783cb3536bfd5797b690f730",
+      "server/pink.mjs": "c279932704637751056e7879a1fe742a86360a61480e6af0553cb4633bcb2b91",
+      "server/nse.mjs": "837abcf2212553c3d1d40f317554619fdc25c870037729b239c7bef4d6d5c41e",
+      "server/ensemble.mjs": "79c8fe9c49c001133f278b36a18f04376e3cb6c8677b8b467c21f73e942e1cbc",
+      "server/panel.mjs": "f8e9ae8bc759597d808da61b0d63bcd16039b1fadcf8f6b9b297b96400a30ab1"
+    }
+  }
+}

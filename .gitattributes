@@ -1,0 +1,8 @@
+# Pinned research hashes include original line endings. Preserve them on every OS.
+* -text
+*.png binary
+*.onnx binary
+*.ico binary
+*.webp binary
+*.jpg binary
+*.woff2 binary

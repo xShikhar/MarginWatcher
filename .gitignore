@@ -40,3 +40,5 @@ secrets*.json
 **/*cookies*.json
 **/local.settings.json
 *.onnx.tmp
+# Legacy downloaded issuer icons. The UI now derives letter marks from company names.
+public/logos/
