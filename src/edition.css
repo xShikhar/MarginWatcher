@@ -122,6 +122,19 @@ body header {
     display: none;
   }
 }
+@media (min-width:791px) and (max-width:1170px) {
+  body .top .mainNav :is(a,button){padding-inline:9px;font-size:13px}
+  body .top nav.mainNav{margin-left:14px;gap:2px}
+  body .top .mainNav :is(a,button) svg{display:none}
+}
+@media (min-width:791px) and (max-width:1000px) {
+  body .top .globalSearch :is(span,kbd){display:none}
+  body .top .globalSearch{width:36px;min-width:36px;padding:0;justify-content:center}
+}
+@media (max-width:790px) {
+  body header .top nav.mainNav{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body header .top .mainNav :is(a,button){padding-inline:0;min-width:0;font-size:clamp(9.5px,2.7vw,11px)}
+}
 body .button.primary {
   border: 1px solid #ffffff18;
   background: var(--forest);

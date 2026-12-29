@@ -8,6 +8,17 @@ Open the downloaded HTML file in a browser to explore a dated example and try th
 
 ![The ranked review list and the reported margin of the first company](docs/home.png)
 
+## Price terminal
+
+Open [Terminal](http://127.0.0.1:4173/#terminal) on the local service. Pick a stock from the watchlist or search by BSE code, symbol or name. Switch between candlesticks and the area chart, hover to inspect a bar, scroll or pinch to zoom, and drag to pan. Choose the expand button for a larger chart. The star updates the browser watchlist. Save monitoring changes in Alerts.
+
+- **Quotes and charts** use the authorised account's read-only feed. The selected stock joins the streaming subscription during the regular weekday window. Quotes must be recent and the exchange must report an open session to show the Live label. Depth and index snapshots refresh approximately every six seconds during trading. Chart history reconciles with the provider about every 35 seconds during trading. The active candle can change between these checks. Newly started bars have no reported volume until the next reconciliation.
+- **Reading the values**. The official daily close can differ from the last intraday candle. Watchlist trends use up to ten BSE closing prices. EMA 20 is calculated from bar closes. The session VWAP overlay estimates the volume-weighted typical price from the displayed interval's candles. The buy and sell shares use reported aggregate quantities, which can differ from the five visible depth levels. After hours the visible book may be incomplete.
+- **Private use**. Keep personal quotes, screenshots, exported CSVs and the token out of public demos. Use the daily mode without a private feed for a public demo and review all redistribution rights before publishing. See [security settings](SECURITY.md). This workspace has no order entry or execution.
+- **Verification**. Run `npm test` for offline data and entitlement checks. With a populated, connected local service and Chrome available, run `node tests/terminal-browser.mjs` to check chart controls, watchlist switching, CSV export, themes and mobile layouts in a temporary browser profile.
+
+Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) under Apache 2.0. Copyright (с) 2025 TradingView, Inc.
+
 ## What the analyst can do
 
 | Question | Workflow |

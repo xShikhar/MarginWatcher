@@ -1,3 +1,4 @@
+import { mountTerminal } from './terminal.mjs'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { ledger } from './ledger.mjs'
@@ -56,6 +57,7 @@ export function mountLive(app, overview, options = {}, vault) {
   )
   let rankKey = desk.status().session + '|' + vault.allCodes().join()
   mountWire(app, desk, brain)
+  mountTerminal(app, desk, vault)
   mountBriefing(app, panel, historyEnabled && home !== ':memory:' ? store : undefined)
   const status = (owner) => ({
     desk: vault.allows(owner)

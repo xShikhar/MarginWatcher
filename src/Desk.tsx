@@ -61,7 +61,7 @@ const stocksEmpty: Stock[] = []
 const key = (s: Company) => s.bse || s.bseCode || ''
 const pressure = (c?: Company) => c && c.change_pp < 0 && c.growth > 0 && c.mode !== 'q'
 const filters = ['Watchlist', 'All stocks', 'High volume', 'Margin squeeze', 'Big moves']
-const initial = [
+export const initial = [
   '500877',
   '500820',
   '509480',
@@ -538,7 +538,7 @@ export default function Desk(props: Props) {
               )}
               {desk?.broker.enabled && (
                 <div className="positionNote">
-                  Upstox ·{' '}
+                  <a href="#terminal">Open terminal</a> ·{' '}
                   {desk.broker.connected ? 'WebSocket connected' : desk.broker.source || 'Standby'}{' '}
                   ·{' '}
                   {latestQuotes.size
@@ -863,8 +863,8 @@ export default function Desk(props: Props) {
                   and comparable prior closes. Excludes funds, debt series and invalid rows. Daily
                   closing files update after publication.{' '}
                   {desk?.broker.enabled
-                    ? 'Recent eligible Upstox trades appear beside closes.'
-                    : 'Intraday quotes require a configured Upstox account.'}{' '}
+                    ? 'Recent eligible trades appear beside closes.'
+                    : 'Intraday quotes require a connected private price feed.'}{' '}
                   Latest file check {clock(desk?.lastCheck?.at)}{' '}
                   {desk?.lastCheck?.error
                     ? ' · ' + desk.lastCheck.day + ' · ' + desk.lastCheck.error

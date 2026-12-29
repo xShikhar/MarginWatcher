@@ -38,11 +38,18 @@ export function Spark({ values }: { values: number[] }) {
   const path = values
     .map(
       (v, i) =>
-        (i ? 'L' : 'M') + (1 + (i * 84) / (values.length - 1)) + ' ' + (27 - (22 * (v - min)) / range),
+        (i ? 'L' : 'M') +
+        (1 + (i * 84) / (values.length - 1)) +
+        ' ' +
+        (27 - (22 * (v - min)) / range),
     )
     .join(' ')
   return (
-    <svg className={'spark ' + shade(values.at(-1)! - values[0])} viewBox="0 0 86 32" aria-hidden="true">
+    <svg
+      className={'spark ' + shade(values.at(-1)! - values[0])}
+      viewBox="0 0 86 32"
+      aria-hidden="true"
+    >
       <path d={path + 'V31H1Z'} opacity=".09" fill="currentColor" />
       <path
         d={path}
@@ -122,7 +129,12 @@ function Chart({ history }: { history: History }) {
             opacity={i === pos ? 1 : 0.37}
           />
         ))}
-        <path d={'M' + x(pos) + ' 6V200'} stroke="currentColor" opacity=".4" strokeDasharray="4 3" />
+        <path
+          d={'M' + x(pos) + ' 6V200'}
+          stroke="currentColor"
+          opacity=".4"
+          strokeDasharray="4 3"
+        />
         <circle
           cx={x(pos)}
           cy={y(cur)}
@@ -207,6 +219,11 @@ export function StockDialog({
               <button className="button small" onClick={() => edit(!editing)}>
                 {editing ? 'Cancel' : h ? 'Edit holding' : 'Add holding'}
               </button>
+            )}
+            {s && (
+              <a className="button small" href={'#terminal/' + code}>
+                Open terminal
+              </a>
             )}
             <a className="button small" href={'#history/' + code}>
               Quarter history
@@ -373,8 +390,8 @@ export function StockDialog({
                       </small>
                       <p>
                         With prices and volumes fixed, a {shock}% rise in this cost would reduce the
-                        profit proxy by <b>{price((c.driver * shock) / 100)} Cr</b> and move margin from{' '}
-                        {c.margin.toFixed(2)}% to{' '}
+                        profit proxy by <b>{price((c.driver * shock) / 100)} Cr</b> and move margin
+                        from {c.margin.toFixed(2)}% to{' '}
                         <b>{(c.margin - (shock * c.driver) / c.sales).toFixed(2)}%</b>.
                       </p>
                       <button className="text" onClick={() => analyze(c.symbol)}>
@@ -385,8 +402,8 @@ export function StockDialog({
                 </>
               ) : (
                 <p>
-                  No supported quarterly report is indexed for this company yet. A matching reconciled
-                  result will appear automatically.
+                  No supported quarterly report is indexed for this company yet. A matching
+                  reconciled result will appear automatically.
                 </p>
               )}
             </div>
@@ -404,18 +421,18 @@ export function StockDialog({
                         : 'Trading activity'}
                   </h3>
                   <p>
-                    {s.relative != null ? volume(s) + ' the recent median volume. ' : ''}The stock closed{' '}
-                    {delta(s.move)}, {delta(s.move - latest.center, ' pp')} relative to the session
-                    median.
+                    {s.relative != null ? volume(s) + ' the recent median volume. ' : ''}The stock
+                    closed {delta(s.move)}, {delta(s.move - latest.center, ' pp')} relative to the
+                    session median.
                   </p>
                   {s.volumeZ != null && (
                     <details>
                       <summary>Robust volume score · {s.volumeZ.toFixed(2)}</summary>
                       <p>
                         We compare log volume against the median of {s.observations} previous
-                        observations, scaling the difference by 0.67449 divided by their median absolute
-                        deviation. This describes an unusual session and cannot establish a cause or
-                        predict returns.
+                        observations, scaling the difference by 0.67449 divided by their median
+                        absolute deviation. This describes an unusual session and cannot establish a
+                        cause or predict returns.
                       </p>
                     </details>
                   )}
@@ -450,7 +467,8 @@ export function StockDialog({
                 <div className="eventNote">
                   <b>First full session after the latest notice</b>
                   <p>
-                    {subsequent && history.some((x) => Date.parse(x.day + 'T09:15:00+05:30') <= eligible)
+                    {subsequent &&
+                    history.some((x) => Date.parse(x.day + 'T09:15:00+05:30') <= eligible)
                       ? dayLabel(subsequent.day) +
                         ' · ' +
                         delta(subsequent.move) +

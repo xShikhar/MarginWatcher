@@ -1,0 +1,1252 @@
+/* Terminal: exchange prices and research share the same workspace themes. */
+main[data-section^='#terminal'] {
+  max-width: 1620px;
+  padding-inline: clamp(16px, 2.55vw, 46px);
+}
+body:has(.ttRoot) .layout {
+  padding-top: 0;
+}
+.ttRoot {
+  --positive: #007b63;
+  --negative: #cd3c53;
+  --fillup: #e0f6f0;
+  --filldown: #fff0f1;
+  --rail: clamp(267px, 21.3vw, 326px);
+  --book: clamp(268px, 21vw, 315px);
+  --gap: 14px;
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  padding-top: 19px;
+}
+[data-mode='dark'] .ttRoot {
+  --positive: #48dab3;
+  --negative: #ff8696;
+  --fillup: #103839;
+  --filldown: #402339;
+}
+.ttRoot :is(a, button) {
+  color: inherit;
+  text-decoration: none;
+  font-size: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.ttRoot button {
+  background: none;
+  border: 0;
+  padding: 0;
+  line-height: 1.25;
+}
+.ttRoot :is(button, a):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+.ttRoot button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.ttRoot svg:not(.ttTrace) {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+.ttRoot :is(p, h1, h2, dl, dd, dt) {
+  margin: 0;
+  padding: 0;
+}
+.ttRoot .tUp {
+  color: var(--positive);
+}
+.ttRoot .tDown {
+  color: var(--negative);
+}
+.ttRoot .ttLink,
+.ttSection a {
+  color: var(--violetText);
+  font-weight: 600;
+  font-size: 12px;
+}
+.ttRoot a:hover,
+.ttRoot button:enabled:hover {
+  color: var(--violetText);
+}
+.ttCap,
+.ttCap > div,
+.ttSection,
+.ttBottom,
+.ttActions,
+.ttHero,
+.ttToolbar,
+.ttModes,
+.ttPeriod,
+.ttOHLC,
+.ttFlow > div,
+.ttRange > div,
+.ttSpread,
+.ttBread,
+.ttCredit,
+.ttName,
+.ttName > div > div {
+  display: flex;
+  align-items: center;
+}
+.ttCap,
+.ttSection,
+.ttHero,
+.ttFlow > div,
+.ttRange > div,
+.ttSpread,
+.ttActions,
+.ttBread,
+.ttCredit {
+  justify-content: space-between;
+}
+.ttCap {
+  margin-bottom: 16px;
+  gap: 8px;
+}
+.ttCap > div {
+  gap: 12px;
+}
+.ttCap h1 {
+  font: 700 26px/1.1 var(--display);
+  letter-spacing: -0.055em;
+}
+.ttCap > div:first-child > svg {
+  color: var(--violet);
+  height: 25px;
+  width: 25px;
+  stroke-width: 2.3;
+}
+.ttStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.ttStatus i {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #e09b3b;
+}
+.ttRoot .streaming {
+  color: var(--positive);
+}
+.ttStatus.streaming i {
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--fillup);
+}
+.ttTime {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ttTime > span {
+  font: 500 11px var(--mono);
+}
+.ttRoot .ttIcon {
+  border-radius: 8px;
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.ttTime .ttIcon svg {
+  height: 14px;
+  width: 14px;
+  animation: ttSpin 0.52s var(--ease) 1;
+}
+.ttRoot .ttTime a {
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--lav);
+}
+.ttTape {
+  display: flex;
+  align-items: stretch;
+  overflow: auto;
+  background: linear-gradient(105deg, #0a1734, #142850 70%, #102349);
+  box-shadow: 0 3px 10px #1727540d;
+  border-radius: 13px;
+  margin-bottom: var(--gap);
+  scrollbar-width: thin;
+  scrollbar-color: #536581 transparent;
+}
+.ttTape > div {
+  padding: 15px clamp(10px, 1.35vw, 23px);
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #f6f9ff;
+  position: relative;
+}
+.ttTape > div + div:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  height: 50%;
+  border-left: 1px solid #ffe2;
+}
+.ttTape strong {
+  font-size: 11px;
+  color: #c5d3ef;
+  letter-spacing: 0.025em;
+  font-weight: 580;
+}
+.ttTape > div > span {
+  font-size: 14px;
+  font-weight: 620;
+}
+.ttTape b {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 610;
+}
+.ttTape .tUp {
+  color: #52e2ba;
+}
+.ttTape .tDown {
+  color: #ff94a3;
+}
+.ttTape b svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 2.4 !important;
+}
+.ttGrid,
+.ttLower {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--book);
+}
+.ttGrid {
+  min-height: 610px;
+}
+.ttLower {
+  margin-top: var(--gap);
+}
+.ttCard {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.ttSection {
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.ttSection h2 {
+  font: 700 16px/1.2 var(--display);
+  letter-spacing: -0.032em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ttSection h2 small {
+  font:
+    600 11px 'Inter Variable',
+    sans-serif;
+  background: var(--lav);
+  color: var(--violetText);
+  border-radius: 6px;
+  line-height: 20px;
+  padding: 0 6px;
+}
+.ttSection > span,
+.ttFlow span,
+.ttDepth > small,
+.ttLabels,
+.ttSideLabels,
+.ttRange span,
+.ttWatchFoot,
+.ttCredit {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ttWatch {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.ttWatch .ttSection {
+  padding: 18px 16px 0;
+  margin-bottom: 14px;
+}
+.ttWatch .ttSection a {
+  color: var(--muted);
+  width: 24px;
+  height: 24px;
+}
+.ttSearch {
+  margin: 0 14px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--page);
+  color: var(--muted);
+  min-height: 36px;
+}
+.ttSearch:focus-within {
+  border-color: var(--violet);
+  background: var(--raised);
+}
+.ttRoot .ttSearch input {
+  background: none;
+  min-width: 0;
+  flex: 1;
+  width: 0;
+  font-size: 12px;
+  color: var(--text);
+  box-shadow: none;
+  border: none;
+  outline: none;
+  padding: 0;
+  height: 34px;
+  letter-spacing: -0.01em;
+}
+.ttSearch input::placeholder {
+  color: var(--muted);
+}
+.ttLabels,
+.ttRoot .ttSelect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(38px, 0.58fr) minmax(59px, 0.85fr) 55px;
+  gap: 5px;
+  padding: 0 14px;
+  text-align: right;
+}
+.ttLabels {
+  height: 33px;
+  align-items: center;
+  font-weight: 530;
+  border-bottom: 1px solid var(--line);
+}
+.ttLabels span:first-child {
+  text-align: left;
+  grid-column: span 2;
+}
+.ttLabels button {
+  gap: 3px;
+  justify-content: end;
+  white-space: nowrap;
+}
+.ttLabels button svg {
+  width: 11px !important;
+}
+.ttScroll {
+  flex: 1;
+  height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  position: relative;
+  scrollbar-color: var(--track) transparent;
+}
+.ttWatchItem {
+  position: relative;
+  border-bottom: 1px solid color-mix(in srgb, var(--line), transparent 35%);
+}
+.ttWatchItem[aria-current='true'] {
+  background: var(--wash);
+  box-shadow: inset 3px 0 var(--violet);
+}
+.ttRoot .ttSelect {
+  min-height: 46px;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 520;
+}
+.ttRoot .ttSelect:hover {
+  background: var(--soft);
+}
+.ttSelect span:first-child {
+  text-align: left;
+  font-weight: 670;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.6px;
+}
+.ttSelect b {
+  font-size: 11px;
+  font-weight: 610;
+}
+.ttSelect small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ttTrace {
+  display: block;
+  width: 100%;
+  height: 24px;
+  overflow: visible;
+}
+.ttWatchItem:has(.ttPin) .ttSelect {
+  grid-template-columns: minmax(0, 1fr) 46px 70px;
+  padding-right: 40px;
+}
+.ttWatchItem:has(.ttPin) .ttSelect b {
+  display: none;
+}
+.ttRoot .ttPin {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 30px;
+  height: 34px;
+  color: var(--muted);
+}
+.ttRoot .isSaved svg {
+  color: #cc8a1e;
+  fill: #ffc14e;
+}
+.ttWatchFoot {
+  padding: 12px 14px;
+  line-height: 1.4;
+  border-top: 1px solid var(--line);
+}
+.ttMain {
+  display: flex;
+  flex-direction: column;
+}
+.ttHero {
+  padding: 20px 22px 17px;
+  gap: 10px;
+}
+.ttName {
+  gap: 13px;
+  min-width: 0;
+}
+.ttMark {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  flex: none;
+  background: linear-gradient(150deg, #4c79fe, #234de3);
+  color: white;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-size: 16px;
+  border-radius: 13px;
+  box-shadow: inset 0 1px 0 #fff5;
+}
+.ttName > div {
+  min-width: 0;
+}
+.ttName > div > div {
+  gap: 7px;
+}
+.ttName h2 {
+  font: 720 clamp(17px, 1.45vw, 22px)/1.25 var(--display);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.ttName > div > div > span {
+  font-size: 10px;
+  font-weight: 650;
+  background: var(--soft);
+  color: var(--muted);
+  padding: 3px 5px;
+  border-radius: 4px;
+}
+.ttName p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ttRoot .ttStar {
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+.ttLast {
+  flex: none;
+  text-align: right;
+}
+.ttLast b {
+  display: block;
+  font: 700 clamp(21px, 1.88vw, 29px)/1.18 var(--display);
+  letter-spacing: -0.04em;
+  animation: ttPulse 0.38s ease-out;
+}
+.ttLast > span {
+  font-size: 12px;
+  font-weight: 620;
+}
+.ttToolbar {
+  padding: 9px 18px;
+  border-block: 1px solid var(--line);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ttModes,
+.ttPeriod {
+  gap: 2px;
+}
+.ttRoot .ttToolbar button {
+  font-size: 12px;
+  font-weight: 580;
+  min-width: 30px;
+  height: 29px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.ttRoot .ttToolbar button:is(:hover, [aria-pressed='true']) {
+  background: var(--lav);
+  color: var(--violetText);
+}
+.ttRoot .ttToolbar .ttPeriod button[aria-pressed='true'] {
+  background: var(--violetText);
+  color: var(--surface);
+}
+.ttModes {
+  position: relative;
+}
+.ttModes:not(.ttExtras)::before {
+  height: 17px;
+  border-left: 1px solid var(--line);
+  position: absolute;
+  left: -9px;
+  content: '';
+}
+.ttExtras {
+  margin-left: auto;
+}
+.ttOHLC {
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 14px 16px 8px;
+  min-height: 38px;
+}
+.ttOHLC b {
+  font-weight: 570;
+  color: var(--ink);
+}
+.ttGraph {
+  position: relative;
+  flex: 1;
+  min-height: 340px;
+  margin: 0 8px 0 10px;
+}
+.ttCanvas {
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ttRoot .ttCanvas a {
+  display: initial;
+}
+.ttZoom {
+  z-index: 3;
+  position: absolute;
+  left: 50%;
+  bottom: 35px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.ttGraph:hover .ttZoom,
+.ttZoom:focus-within {
+  opacity: 1;
+}
+.ttZoom button {
+  width: 29px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.ttBottom {
+  gap: 9px;
+  padding: 11px 15px 13px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+.ttRoot .ttToggle {
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-weight: 580;
+  border: 1px solid var(--line);
+}
+.ttToggle i {
+  background: #dd9230;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.ttToggle.violet i {
+  background: #9973ec;
+}
+.ttToggle[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--muted);
+  color: var(--ink);
+}
+.ttBottom > span {
+  margin-left: auto;
+}
+.ttActions {
+  border-top: 1px solid var(--line);
+  padding: 13px 17px;
+  gap: 7px;
+  font-size: 11px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.ttActions span,
+.ttActions > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ttActions span {
+  font-weight: 600;
+}
+.ttActions a {
+  color: var(--violetText);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ttRoot .ttActions svg {
+  width: 15px;
+  height: 15px;
+}
+.ttRight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.ttRight .ttCard,
+.ttLower .ttCard {
+  padding: 17px;
+}
+.ttDepth {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.ttSideLabels,
+.ttLevelRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ttSideLabels {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 7px;
+}
+.ttSideLabels b {
+  font-weight: 600;
+}
+.ttSideLabels b:nth-child(2),
+.ttSideLabels span:last-child {
+  text-align: right;
+}
+.ttLevelRow + .ttLevelRow {
+  margin-top: 3px;
+}
+.ttLevel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  gap: 5px;
+  font-size: 11.5px;
+  height: 26px;
+}
+.ttLevel i {
+  position: absolute;
+  background: var(--fillup);
+  height: 100%;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.ttLevel.tDown {
+  flex-direction: row-reverse;
+}
+.ttLevel.tDown i {
+  left: 0;
+  background: var(--filldown);
+}
+.ttLevel b {
+  font-weight: 610;
+  padding: 0 3px;
+}
+.ttLevel span {
+  color: var(--ink);
+  font-size: 11px;
+}
+.ttSpread {
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.ttSpread b {
+  color: var(--text);
+  font-weight: 600;
+}
+.ttFlow {
+  padding: 12px 0;
+}
+.ttFlow b {
+  font-size: 11.5px;
+  font-weight: 630;
+}
+.ttBar,
+.ttSplit {
+  height: 6px;
+  border-radius: 8px;
+  background: var(--track);
+  position: relative;
+}
+.ttFlow .ttBar {
+  background: #ee6878;
+  margin: 7px 0;
+}
+.ttFlow .ttBar i {
+  display: block;
+  height: 100%;
+  background: #12ac8b;
+  border-radius: 6px 0 0 6px;
+  box-shadow: 2px 0 var(--surface);
+}
+.ttDepth > small {
+  display: block;
+  font-size: 10.5px;
+}
+.ttRange {
+  padding: 0 0 15px;
+}
+.ttRange b {
+  font-size: 12px;
+  font-weight: 590;
+}
+.ttRange .ttBar {
+  margin-top: 10px;
+  background: linear-gradient(90deg, #ec7584, #c9c9db, #1cb899);
+  height: 5px;
+}
+.ttRange i {
+  position: absolute;
+  top: -4px;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 13px;
+  background: var(--text);
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.ttStats dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.ttStats dl > div:nth-child(even) {
+  text-align: right;
+}
+.ttStats dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ttStats dd {
+  font-weight: 620;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.ttBread {
+  font-size: 12px;
+  margin: 18px 0 9px;
+}
+.ttBread b {
+  font-weight: 620;
+}
+.ttSplit {
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.ttSplit i:first-child {
+  background: #0fac89;
+}
+.ttSplit i:last-child {
+  background: #eb6575;
+}
+.ttLower p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.ttRoot .ttNews > a,
+.ttRoot .ttMore > :is(a, button) {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 12px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+}
+.ttNews a span,
+.ttMore button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ttNews a span {
+  text-align: left;
+  flex: 1;
+}
+.ttNews time {
+  font-size: 11px;
+  color: var(--muted);
+  width: 46px;
+}
+.ttMore > :is(button, a) > svg:last-child {
+  margin-left: auto;
+}
+.ttRoot .ttMore button {
+  color: var(--violetText);
+  font-weight: 590;
+}
+.ttRoot .ttNotice {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  padding: 14px;
+}
+.ttRoot .ttError {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--orange);
+  background: var(--orangebg);
+  border-radius: 10px;
+  margin-bottom: var(--gap);
+}
+.ttError a {
+  font-weight: 650;
+  margin-left: auto;
+  flex: none;
+}
+.ttEmpty {
+  margin: auto;
+  min-height: 300px;
+  display: grid;
+  place-content: center;
+  padding: 20px;
+  color: var(--muted);
+}
+.ttCredit {
+  margin-top: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ttFocus .ttGrid {
+  display: block;
+}
+.ttFocus :is(.ttRight, .ttWatch, .ttLower) {
+  display: none;
+}
+.ttFocus .ttMain {
+  min-height: calc(100dvh - 216px);
+}
+@keyframes ttSpin {
+  from {
+    transform: rotate(-180deg);
+  }
+}
+@media (min-width: 731px) {
+  .ttGrid .ttWatch {
+    contain: size;
+  }
+}
+.ttLast > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: end;
+  gap: 7px;
+}
+.ttLast small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.ttName h2 button {
+  letter-spacing: inherit;
+  max-width: 100%;
+  overflow: hidden;
+}
+.ttDepth .ttThin {
+  font-size: 11px;
+  padding: 7px 9px;
+  margin-top: 8px;
+}
+.ttMain .ttOHLC b.tUp {
+  color: var(--positive);
+}
+.ttMain .ttOHLC b.tDown {
+  color: var(--negative);
+}
+@media (max-width: 680px) {
+  .ttLast small {
+    display: none;
+  }
+}
+@keyframes ttPulse {
+  from {
+    opacity: 0.68;
+    transform: translateY(1px);
+  }
+}
+@media (max-width: 1320px) {
+  .ttRoot {
+    --gap: 11px;
+    --rail: 256px;
+    --book: 252px;
+  }
+  .ttTape > div {
+    padding-inline: 12px;
+  }
+  .ttRoot .ttSelect,
+  .ttLabels {
+    padding-inline: 10px;
+    grid-template-columns: minmax(0, 1fr) 36px 61px 51px;
+  }
+  .ttRoot .ttSelect {
+    font-size: 11.5px;
+  }
+  .ttRight .ttCard,
+  .ttLower .ttCard {
+    padding: 14px;
+  }
+  .ttLevel {
+    font-size: 11px;
+  }
+  .ttHero {
+    padding: 17px 15px;
+  }
+  .ttToolbar {
+    padding-inline: 11px;
+    gap: 12px;
+  }
+  .ttOHLC {
+    gap: 5px 8px;
+  }
+  .ttOHLC time {
+    display: none;
+  }
+}
+@media (max-width: 1140px) {
+  .ttGrid,
+  .ttLower {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+  }
+  .ttRight {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ttRight .ttCard {
+    padding: 18px;
+  }
+  .ttLevel {
+    font-size: 13px;
+  }
+  .ttStats dl {
+    gap: 20px;
+  }
+  .ttStats dt {
+    font-size: 13px;
+  }
+  .ttStats dd {
+    font-size: 17px;
+  }
+  .ttRange {
+    padding: 16px 0 22px;
+  }
+  .ttMore {
+    grid-column: 1/-1;
+  }
+  .ttTape > div {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 5px;
+    padding: 11px 15px;
+  }
+  .ttTape strong {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 850px) {
+  .ttRoot {
+    --rail: 219px;
+  }
+  .ttLabels,
+  .ttRoot .ttSelect {
+    grid-template-columns: minmax(0, 1fr) 61px 52px;
+  }
+  .ttLabels span:first-child {
+    grid-column: span 1;
+  }
+  .ttTrace {
+    display: none;
+  }
+  .ttMark {
+    display: none;
+  }
+  .ttTape > div {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 730px) {
+  main[data-section^='#terminal'] {
+    padding-inline: 10px;
+  }
+  .ttRoot {
+    padding-top: 15px;
+  }
+  .ttCap {
+    margin-bottom: 12px;
+  }
+  .ttCap h1 {
+    font-size: 22px;
+  }
+  .ttCap > div {
+    gap: 7px;
+  }
+  .ttTime > span,
+  .ttCap > div:first-child > svg {
+    display: none;
+  }
+  .ttGrid,
+  .ttLower {
+    display: flex;
+    flex-direction: column;
+  }
+  .ttRight {
+    display: flex;
+  }
+  .ttWatch {
+    order: 1;
+    max-height: 355px;
+  }
+  .ttWatch .ttScroll {
+    height: auto;
+    min-height: 54px;
+  }
+  .ttRight {
+    order: 2;
+  }
+  .ttRoot .ttSelect,
+  .ttLabels {
+    grid-template-columns: minmax(0, 1fr) 62px 66px 58px;
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .ttLabels span:first-child {
+    grid-column: span 2;
+  }
+  .ttRoot .ttSelect,
+  .ttRoot .ttSelect span:first-child {
+    font-size: 12px;
+  }
+  .ttTrace {
+    display: block;
+  }
+  .ttHero {
+    padding: 14px 12px;
+  }
+  .ttName h2 {
+    font-size: 17px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ttName > div > div {
+    gap: 4px;
+  }
+  .ttName p {
+    font-size: 11px;
+  }
+  .ttLast b {
+    font-size: 20px;
+  }
+  .ttLast > span {
+    font-size: 11px;
+  }
+  .ttToolbar {
+    gap: 8px;
+    padding: 7px;
+  }
+  .ttPeriod,
+  .ttModes {
+    gap: 0;
+  }
+  .ttRoot .ttToolbar button {
+    min-width: 26px;
+    height: 32px;
+    padding-inline: 4px;
+    font-size: 11.5px;
+  }
+  .ttModes:not(.ttExtras)::before {
+    left: -5px;
+  }
+  .ttOHLC {
+    padding: 9px 10px 3px;
+    min-height: 48px;
+  }
+  .ttOHLC time {
+    display: inline;
+  }
+  .ttGraph {
+    min-height: 315px;
+    margin: 0 2px;
+  }
+  .ttRoot .ttBottom {
+    padding: 7px 10px;
+    font-size: 10px;
+    gap: 6px;
+  }
+  .ttActions {
+    padding: 10px;
+    line-height: 1.4;
+  }
+  .ttStats dl {
+    gap: 13px;
+  }
+  .ttStats dd {
+    font-size: 14px;
+  }
+  .ttRange {
+    padding-top: 2px;
+  }
+  .ttRoot .ttCredit {
+    font-size: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .ttRoot .ttTime a {
+    display: none;
+  }
+  .ttName > div > div > span {
+    display: none;
+  }
+  .ttToolbar {
+    gap: 4px;
+  }
+  .ttRoot .ttToolbar button {
+    min-width: 24px;
+    padding: 0 3px;
+  }
+  .ttModes:not(.ttExtras)::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttRoot * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.ttDepth .ttThin {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  background: var(--soft);
+  border-radius: 8px;
+  margin-top: 14px;
+  padding: 12px;
+}
+.ttDepth .ttFlow {
+  margin-top: auto;
+}
+.ttRoot .ttWatch {
+  top: auto;
+  height: auto;
+  min-height: 0;
+}
+.ttRoot .ttWatch .ttScroll {
+  min-height: 64px;
+}
+.ttRoot .ttLevel {
+  min-width: 0;
+}
+.ttRoot .ttLevel span {
+  font-size: clamp(10px, 0.75vw, 12px);
+}
+.ttRoot .ttLevel b {
+  font-size: clamp(10px, 0.81vw, 12px);
+}
+.ttWatch .ttScroll {
+  min-width: 0;
+}
+.ttMain .ttName h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ttRoot .ttName .ttStar {
+  flex-shrink: 0;
+}
+@media (min-width: 1141px) {
+  .ttGrid {
+    min-height: clamp(610px, calc(100dvh - 255px), 715px);
+  }
+}
+@media (max-width: 730px) {
+  .ttRoot .ttZoom {
+    opacity: 0.85;
+  }
+  .ttRoot .ttLevel span,
+  .ttRoot .ttLevel b {
+    font-size: 12px;
+  }
+}

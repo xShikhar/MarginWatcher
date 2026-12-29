@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import {
   Activity,
+  ChartCandlestick,
   House,
   Search,
   X,
@@ -27,6 +28,7 @@ const destinations = [
   ['home', 'Home', House],
   ['history', 'Earnings', ChartNoAxesCombined],
   ['desk', 'Market', Activity],
+  ['terminal', 'Terminal', ChartCandlestick],
   ['alerts', 'Alerts', Bell],
 ] as const
 

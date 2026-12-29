@@ -36,6 +36,7 @@ import { Access, SignOut } from './Access'
 import Analyst from './Analyst'
 import { defaults, sequential, signed, tone, type Company, type Snapshot } from './finance'
 import { Logo, State, Modal, useData } from './common'
+const Terminal = lazy(() => import('./Terminal'))
 const Replay = lazy(() => import('./Replay'))
 const Research = lazy(() => import('./Research'))
 const Analysis = lazy(() => import('./Analysis'))
@@ -48,9 +49,18 @@ const views = [
   { title: 'Live desk', short: 'Live', icon: Radio, id: 'desk' },
 ]
 const route = () =>
-  ['', '#', '#home', '#wire', '#book', '#results', '#desk', '#history', '#alerts'].includes(
-    location.hash.split('/')[0],
-  )
+  [
+    '',
+    '#',
+    '#home',
+    '#wire',
+    '#book',
+    '#results',
+    '#desk',
+    '#history',
+    '#terminal',
+    '#alerts',
+  ].includes(location.hash.split('/')[0])
     ? 4
     : Math.max(
         0,
@@ -342,6 +352,7 @@ function App() {
     const tab = section.split('/')[0].slice(1)
     const labels: Record<string, string> = {
       desk: 'Market',
+      terminal: 'Trading terminal',
       book: 'Holdings',
       results: 'Results',
       alerts: 'Alerts',
@@ -384,8 +395,8 @@ function App() {
     }
     if (ticker.startsWith('SC:')) {
       close()
-      const h = '#desk/' + ticker.slice(3)
-      if (section === h) changeSection('#desk')
+      const h = (section.startsWith('#terminal') ? '#terminal/' : '#desk/') + ticker.slice(3)
+      if (section === h && h.startsWith('#desk/')) changeSection('#desk')
       location.hash = h
       return
     }
@@ -475,6 +486,8 @@ function App() {
                 pricing={view === 1}
                 openPricing={() => go(1)}
               />
+            ) : view === 4 && data.monitoring && section.split('/')[0] === '#terminal' ? (
+              <Terminal live={live.status} code={section.split('/')[1]} dark={dark} ask={ask} />
             ) : view === 4 && data.monitoring ? (
               <Desk
                 briefing={briefing}

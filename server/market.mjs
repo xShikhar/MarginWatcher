@@ -1,3 +1,4 @@
+import { createTerminal } from './terminal.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { streamFeed } from './stream.mjs'
 import { brokerSecret } from './upstox-setup.mjs'
@@ -75,8 +76,8 @@ export function parseClose(raw, day, min = 1000) {
     if (!line.trim()) continue
     const fields = split(line)
     if (fields.length !== columns.length) throw Error('Invalid daily file columns')
-    const [date, segment, venue, kind, code, isin, symbol, series, name, ...values] = pick.map((i) =>
-      fields[i].trim(),
+    const [date, segment, venue, kind, code, isin, symbol, series, name, ...values] = pick.map(
+      (i) => fields[i].trim(),
     )
     if (date !== day || venue !== 'BSE' || segment !== 'CM') throw Error('Unexpected BSE session')
     if (
@@ -143,7 +144,8 @@ export function categorize(item) {
     )
   )
     return 'Risk'
-  if (/acqui[rs]|merger|subsidiar|divest|joint venture|amalgamat|sale of stake/.test(s)) return 'Deals'
+  if (/acqui[rs]|merger|subsidiar|divest|joint venture|amalgamat|sale of stake/.test(s))
+    return 'Deals'
   if (
     /dividend|allotment|buy.back|buyback|bonus|split|fund rais|rights issue|debenture|pledge|convertible|record date/.test(
       s,
@@ -184,7 +186,7 @@ export function validQuotes(raw, keys, now) {
   for (const p of Object.values(raw?.data || {})) {
     const code = keys.get(p.instrument_token),
       price = p.last_price,
-      prev = p.ohlc?.close,
+      prev = Number.isFinite(p.net_change) ? price - p.net_change : p.ohlc?.close,
       at = Number(p.last_trade_time)
     if (
       !code ||
@@ -246,7 +248,9 @@ export function createDesk(
   const mergeQuotes = (updates, source) => {
     if (stopped) return
     const now = Date.now()
-    const current = new Map(broker.points.filter((x) => now - x.at <= 120000).map((x) => [x.code, x]))
+    const current = new Map(
+      broker.points.filter((x) => now - x.at <= 120000).map((x) => [x.code, x]),
+    )
     const fresh = []
     for (const p of updates) {
       if ((current.get(p.code)?.at || 0) > p.at) continue
@@ -262,7 +266,8 @@ export function createDesk(
       notify()
     }, 850)
   }
-  const createStream = () => streamFeed({ token, update: (points) => mergeQuotes(points, 'WebSocket') })
+  const createStream = () =>
+    streamFeed({ token, update: (points) => mergeQuotes(points, 'WebSocket') })
   let stream = createStream()
   function refreshSecret(ms) {
     if (!provision || ms < checkSecret) return
@@ -422,7 +427,8 @@ export function createDesk(
       ingest(bytes, day)
       lastCheck = { day, at: stamp(), error: null }
     } catch (e) {
-      const attempts = (db.prepare('SELECT attempts FROM retry WHERE day=?').get(day)?.attempts || 0) + 1
+      const attempts =
+        (db.prepare('SELECT attempts FROM retry WHERE day=?').get(day)?.attempts || 0) + 1
       const missing = /HTTP 404/.test(e.message)
       const delay = missing
         ? day === isoDate(ms)
@@ -430,15 +436,32 @@ export function createDesk(
           : 86400000
         : Math.min(3600000, 90000 * 2 ** Math.min(5, attempts - 1))
       const error = missing ? 'No report published' : String(e.message).slice(0, 98)
-      db.prepare('INSERT OR REPLACE INTO retry VALUES(?,?,?,?)').run(day, ms + delay, error, attempts)
+      db.prepare('INSERT OR REPLACE INTO retry VALUES(?,?,?,?)').run(
+        day,
+        ms + delay,
+        error,
+        attempts,
+      )
       lastCheck = { day, at: stamp(), error }
     }
     notify()
     return true
   }
+  const latestIsin = db.prepare('SELECT isin FROM prices WHERE day=? AND code=?')
+  let selected = '',
+    activeUntil = 0
+  const terminal = createTerminal({
+    credential: () => token,
+    lookup: (code) => days[0] && latestIsin.get(days[0].day, code)?.isin,
+    focus: (code) => {
+      selected = code
+      activeUntil = Date.now() + 95000
+    },
+  })
   function instruments() {
     const codes = [
       ...new Set([
+        ...(Date.now() < activeUntil ? [selected] : []),
         ...watch(),
         ...Object.values(scrips),
         ...extra
@@ -522,6 +545,7 @@ export function createDesk(
     }
   }
   return {
+    terminal,
     ranking: (codes = []) => {
       const tracked = new Set(codes)
       const rows = db

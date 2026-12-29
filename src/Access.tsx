@@ -307,7 +307,7 @@ export function Alerts({
             <b>{live?.desk.session || 'Waiting'}</b>
           </div>
           <div className="labSource">
-            <span>Upstox V3</span>
+            <a href="#terminal">Trading terminal ↗</a>
             <b>{b?.connected ? 'Connected' : b?.enabled ? 'Standby' : 'Unavailable'}</b>
           </div>
           <p>
@@ -318,7 +318,7 @@ export function Alerts({
                 ' subscriptions · ' +
                 b.points.length +
                 ' recent trades. Regular weekday window 09:15–15:30 IST. Quotes expire after two minutes.'
-              : 'No authorised quote feed for this account. Local Docker users can run npm run upstox from the project folder. Hosted workspaces use MW_UPSTOX_TOKEN.'}
+              : 'No authorised price feed for this account. The terminal can still show official daily closes.'}
           </p>
         </section>
       </div>
