@@ -37,11 +37,12 @@ import {
 import { StockDialog, Spark } from './Stock'
 import { WirePage, Latest } from './Wire'
 import Results from './Results'
-import Home from './Home'
+import Home, { type BriefingRequest } from './Home'
 import { Alerts } from './Access'
 import { storageKey } from './owner'
 const History = lazy(() => import('./History').then(({ History }) => ({ default: History })))
 type Props = {
+  briefing: BriefingRequest
   live: LinkState
   section: string
   select: (id: string) => void
@@ -247,8 +248,9 @@ export default function Desk(props: Props) {
     desk = live.status?.desk
   const active = sections.find(([key]) => section.split('/')[0] === '#' + key)?.[0] || 'home'
   const marketSection = active !== 'history' && active !== 'alerts' && active !== 'home'
-  const market = useData<Market>(marketSection ? 'market?set=' + (desk?.version || '') : null),
-    data = market.data || market.previous,
+  const needsMarket = marketSection && active !== 'results'
+  const market = useData<Market>(needsMarket ? 'market?set=' + (desk?.version || '') : null),
+    data = needsMarket ? market.data || market.previous : undefined,
     stocks = data?.items || stocksEmpty,
     day = data?.days[0]
   const [codes, saveCodes, watchError] = useSaved<string[]>('mw-desk-watch', initial)
@@ -269,9 +271,10 @@ export default function Desk(props: Props) {
     else open('')
   }, [section])
   useEffect(() => {
+    if (!needsMarket) return
     const t = setInterval(() => time(Date.now()), 15000)
     return () => clearInterval(t)
-  }, [])
+  }, [needsMarket])
   useEffect(() => {
     try {
       if (!localStorage.getItem(storageKey('mw-desk-watch'))) saveCodes(codes)
@@ -285,7 +288,7 @@ export default function Desk(props: Props) {
     window.addEventListener('mw-tracked', loadWatch)
     return () => window.removeEventListener('mw-tracked', loadWatch)
   }, [])
-  const watched = new Set(codes)
+  const watched = useMemo(() => new Set(codes), [codes])
   function toggle(id: string) {
     if (!watched.has(id) && codes.length >= 200) {
       warning('Your market watchlist holds up to 200 stocks. Unfollow one to add a new one.')
@@ -294,10 +297,15 @@ export default function Desk(props: Props) {
     warning('')
     saveCodes(watched.has(id) ? codes.filter((x) => x !== id) : [id, ...codes])
   }
-  const reporters = [...(live.catalog?.companies || []), ...(live.catalog?.stocks || [])]
-  const financials = new Map<string, Company>()
-  for (const c of reporters)
-    if (!financials.has(key(c)) || c.basis === 'consolidated') financials.set(key(c), c)
+  const { reporters, financials } = useMemo(() => {
+    const reporters = needsMarket
+      ? [...(live.catalog?.companies || []), ...(live.catalog?.stocks || [])]
+      : []
+    const financials = new Map<string, Company>()
+    for (const c of reporters)
+      if (!financials.has(key(c)) || c.basis === 'consolidated') financials.set(key(c), c)
+    return { reporters, financials }
+  }, [live.catalog, needsMarket])
   const byCode = useMemo(() => new Map(stocks.map((x) => [x.code, x])), [stocks])
   const tickTime = Math.max(now, Date.now())
   const latestQuotes = new Map(
@@ -436,12 +444,14 @@ export default function Desk(props: Props) {
         </div>
       )}
       {active === 'home' ? (
-        <Home
-          key={section}
-          watched={watched}
-          toggle={toggle}
-          version={live.status?.history?.at || 0}
-        />
+        <Home watched={watched} toggle={toggle} request={props.briefing} />
+      ) : active === 'history' && props.briefing.data?.restoring && !live.status?.history?.at ? (
+        <section className="lab">
+          <p role="status">Restoring company history. Reports will appear here automatically.</p>
+          <a className="button small" href="#home">
+            Back to saved rankings
+          </a>
+        </section>
       ) : active === 'history' ? (
         <History
           feedVersion={live.status?.version || 0}

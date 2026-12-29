@@ -10,7 +10,6 @@ import {
   AlertCircle,
   Info,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 import { fmt, tone, type Company, type Stats, methods, pct } from './finance'
 export function useData<T>(endpoint: string | null, keepOnError = false) {
   const [cache, set] = useState<{ endpoint: string; data?: T; prior?: T; error?: boolean }>({
@@ -163,13 +162,7 @@ export function Segments({
     <div className="segments" role="group" aria-label={label}>
       {items.map((s, i) => (
         <button key={s} onClick={() => onChange(i)} aria-pressed={i === index}>
-          {i === index && (
-            <motion.span
-              layoutId={label}
-              className="pill-bg"
-              transition={{ type: 'spring', stiffness: 470, damping: 40 }}
-            />
-          )}
+          {i === index && <span className="pill-bg" />}
           <span>{s}</span>
         </button>
       ))}
@@ -208,16 +201,10 @@ export function Help({ text }: { text: string }) {
   )
 }
 export function Moving({ children, step = 0 }: { children: ReactNode; step?: number }) {
-  const reduce = useReducedMotion()
   return (
-    <motion.div
-      className="motionwrap"
-      initial={reduce ? false : { opacity: 0.45, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.29, delay: step * 0.04, ease: [0.2, 0.8, 0.25, 1] }}
-    >
+    <div className="motionwrap" style={{ animationDelay: step * 40 + 'ms' }}>
       {children}
-    </motion.div>
+    </div>
   )
 }
 export function Pagination({

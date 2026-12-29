@@ -126,3 +126,50 @@ test('Briefing refreshes on archive replacement and reports delays even before n
   panel.folder('500002').score.known = true
   assert.equal((await route(null, reply)).lead.code, '500001')
 })
+
+test('A restart can serve one recent public briefing only until the archive publishes', async () => {
+  const values = new Map()
+  const store = { meta: (key) => values.get(key), put: (key, value) => values.set(key, value) }
+  const reply = { header: () => reply, send: (x) => x }
+  let route,
+    now = 1
+  const mount = (panel, cache = store) =>
+    mountBriefing(
+      {
+        get: (_, fn) => {
+          route = fn
+        },
+        log: { warn: () => {} },
+      },
+      panel,
+      cache,
+      () => now,
+    )
+  const records = new Map()
+  const empty = { records: () => records, status: () => ({ health: null }) }
+  mount(sample())
+  const before = await route(null, reply)
+  assert.equal(values.size, 1)
+  mount(empty)
+  now = 10000
+  const cold = await route(null, reply)
+  assert.equal(cold.restoring, true)
+  assert.equal(cold.at, before.at)
+  assert.deepEqual(cold.companies, before.companies)
+  assert.ok(!JSON.stringify(cold).includes('internal details'))
+  now = 37 * 3600000
+  assert.deepEqual((await route(null, reply)).companies, [])
+  now = 0
+  assert.deepEqual((await route(null, reply)).companies, [])
+  now = 20000
+  mount({ ...empty, status: () => ({ at: now, health: null }) })
+  assert.deepEqual((await route(null, reply)).companies, [])
+  mount(empty)
+  assert.equal((await route(null, reply)).restoring, undefined)
+  mount(sample(), {
+    put: () => {
+      throw Error('storage unavailable')
+    },
+  })
+  assert.deepEqual((await route(null, reply)).companies, before.companies)
+})

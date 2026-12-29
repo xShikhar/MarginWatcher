@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,19 +35,24 @@ type Company = {
 type Quarter = { end: string; margin: number | null }
 type Briefing = {
   at?: number
+  restoring?: boolean
   companies: Company[]
   lead?: { code: string; quarters: Quarter[]; driver?: Driver }
   focus?: { code: string; quarters: Quarter[]; driver?: Driver }
   health: string | null
 }
-const when = (end: string) =>
-  new Date(end).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const when = (end: string) => dateFormat.format(new Date(end))
 const compact = (end: string) => when(end).replace(' 20', ' ’')
-const format = (n: number) =>
-  Number(n.toFixed(1)).toLocaleString('en-IN', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
+const decimal = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+const format = (n: number) => decimal.format(Number(n.toFixed(1)))
 const percent = (n: number) => format(n) + '%'
 const label = (r: Company) => r.name.replace(/\s+(ltd\.?|limited)$/i, '') || r.ticker
 const path = (r: Company) => '#history/' + r.code
@@ -328,12 +333,38 @@ function Entry({
   )
 }
 
+// Share the current archive between Home and search. The first stream event
+// often arrives during the request. Compare its revision with the response
+// before starting a second download.
+export function useBriefing(active: boolean, version: number) {
+  const [requested, refresh] = useState<number>()
+  const request = useData<Briefing>(
+    requested === undefined ? null : 'briefing?v=' + requested,
+    true,
+  )
+  const data = request.data ?? request.previous
+  useEffect(() => {
+    if (!active && !data?.restoring) return
+    if (requested === undefined) refresh(version)
+    else if (
+      requested !== version &&
+      version &&
+      (request.error ||
+        (request.data && (request.data.restoring || version > (request.data.at ?? 0))))
+    )
+      refresh(version)
+  }, [active, version, requested, request.data, request.error, data?.restoring])
+  return { data, error: request.error, retry: request.retry }
+}
+
+export type BriefingRequest = ReturnType<typeof useBriefing>
+
 export default function Home({
-  version,
+  request,
   watched,
   toggle,
 }: {
-  version: number
+  request: BriefingRequest
   watched: Set<string>
   toggle: (code: string) => void
 }) {
@@ -348,26 +379,33 @@ export default function Home({
   const [following, filter] = useState<boolean>(restore?.following || false)
   const [wide, expand] = useState<boolean>(restore?.wide || false)
   const [limit, show] = useState<number>(restore?.limit || 5)
-  const request = useData<Briefing>('briefing?v=' + version, true)
-  const data = request.data || request.previous
+  const data = request.data
   const all = data?.companies || []
   const term = query.trim().toLowerCase()
-  const ranked = all.filter((c) => c.rank != null)
+  const ranked = useMemo(() => all.filter((c) => c.rank != null), [all])
   const focused = Boolean(data?.focus) && !wide
   const lead = focused ? data?.focus : data?.lead
   const top = lead && ranked.find((c) => c.code === lead.code)
-  const group = focused
-    ? ranked.filter((c) => (c.sales ?? 0) >= 500 && c.trend?.every(Number.isFinite))
-    : ranked
-  const picks = top
-    ? [
-        top,
-        ...group
-          .filter((c) => c.code !== top.code && c.end === top.end && c.trend?.length === 5)
-          .sort((a, b) => a.rank! - b.rank!)
-          .slice(0, 4),
-      ]
-    : []
+  const group = useMemo(
+    () =>
+      focused
+        ? ranked.filter((c) => (c.sales ?? 0) >= 500 && c.trend?.every(Number.isFinite))
+        : ranked,
+    [focused, ranked],
+  )
+  const picks = useMemo(
+    () =>
+      top
+        ? [
+            top,
+            ...group
+              .filter((c) => c.code !== top.code && c.end === top.end && c.trend?.length === 5)
+              .sort((a, b) => a.rank! - b.rank!)
+              .slice(0, 4),
+          ]
+        : [],
+    [top, group],
+  )
   const active = Math.max(
     0,
     picks.findIndex((c) => c.code === selectedCode),
@@ -375,19 +413,23 @@ export default function Home({
   const first = picks[active]
   const step = (delta: number) =>
     selectCode(picks[(active + delta + picks.length) % picks.length].code)
-  const rows = (term || following || !ranked.length ? all : group)
-    .filter(
-      (c) =>
-        (!following || watched.has(c.code)) &&
-        [c.name, c.code, c.ticker].join(' ').toLowerCase().includes(term),
-    )
-    .sort((a, b) => {
-      const x = a[sort.field],
-        y = b[sort.field]
-      if (x == null || y == null)
-        return Number(x == null) - Number(y == null) || a.ticker.localeCompare(b.ticker)
-      return (sort.ascending ? x - y : y - x) || a.ticker.localeCompare(b.ticker)
-    })
+  const rows = useMemo(
+    () =>
+      (term || following || !ranked.length ? all : group)
+        .filter(
+          (c) =>
+            (!following || watched.has(c.code)) &&
+            (!term || [c.name, c.code, c.ticker].join(' ').toLowerCase().includes(term)),
+        )
+        .sort((a, b) => {
+          const x = a[sort.field],
+            y = b[sort.field]
+          if (x == null || y == null)
+            return Number(x == null) - Number(y == null) || a.ticker.localeCompare(b.ticker)
+          return (sort.ascending ? x - y : y - x) || a.ticker.localeCompare(b.ticker)
+        }),
+    [term, following, ranked, all, group, watched, sort],
+  )
   function order(field: typeof sort.field, title: string, cls = '') {
     const chosen = field === sort.field
     const Icon = chosen ? (sort.ascending ? ArrowUp : ArrowDown) : ArrowUpDown
@@ -441,9 +483,12 @@ export default function Home({
       >
         <Ribbon />
         <div className="briefCopy">
-          <div className="briefPeriod">
-            <i /> Indian equities{' '}
-            {first?.target ? ' · ' + when(first.target) + ' earnings' : ' · Quarterly earnings'}
+          <div className="briefPeriod" role="status">
+            <i />
+            {data?.restoring
+              ? 'Saved rankings · ' + clock(data.at)
+              : 'Indian equities · ' +
+                (first?.target ? when(first.target) + ' earnings' : 'Quarterly earnings')}
           </div>
           <h1>
             Spot margin risk{' '}
@@ -599,7 +644,18 @@ export default function Home({
             </button>
           </div>
         </div>
-        {!!((request.error && data) || data?.health) && (
+        {data?.restoring && (
+          <p role="status" className="briefWarning">
+            {request.error || data.health ? 'Updates delayed.' : 'Refreshing the archive.'} Showing
+            saved rankings from {clock(data.at)}.
+            {request.error && (
+              <button className="text" onClick={request.retry}>
+                Retry
+              </button>
+            )}
+          </p>
+        )}
+        {!data?.restoring && !!((request.error && data) || data?.health) && (
           <p role="status" className="briefWarning">
             Updates delayed. Showing the last available rankings.{' '}
             <a href="#history">Check collection status</a>

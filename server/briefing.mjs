@@ -63,15 +63,40 @@ function profile(first, records) {
   return { code: first.code, quarters, driver }
 }
 
-export function mountBriefing(app, panel) {
+// Keep one projection of public results in the same SQLite volume as the
+// archive. Never persist watchlists, personal data or the underlying reports.
+const savedKey = 'home-briefing-v1'
+const maxAge = 36 * 60 * 60 * 1000
+
+export function mountBriefing(app, panel, store, now = Date.now) {
   let snapshot, source
   app.get('/api/v1/briefing', async (_, reply) => {
+    const { at, health } = panel.status()
+    reply.header('cache-control', 'no-store')
+    // Only a worker that hasn't published its first snapshot can fall back.
+    // An empty but completed archive is authoritative.
+    if (!at && store && !panel.records().size) {
+      try {
+        const saved = store.meta(savedKey)
+        const age = now() - saved?.at
+        if (saved?.companies?.length && age >= 0 && age <= maxAge)
+          return reply.send({ ...saved, health, restoring: true })
+      } catch {
+        app.log.warn('Could not read the saved home briefing')
+      }
+    }
     // A collector refresh replaces the archive in one operation.
     if (source !== panel.records()) {
       snapshot = briefing(panel)
       source = panel.records()
+      if (store && at) {
+        try {
+          store.put(savedKey, snapshot.companies.length ? { ...snapshot, at } : null)
+        } catch {
+          app.log.warn('Could not save the home briefing')
+        }
+      }
     }
-    const { at, health } = panel.status()
-    return reply.header('cache-control', 'no-store').send({ ...snapshot, at, health })
+    return reply.send({ ...snapshot, at, health })
   })
 }

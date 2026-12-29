@@ -1,6 +1,6 @@
 {
   "name": "marginwatch",
-  "version": "4.7.0",
+  "version": "4.7.1",
   "description": "Filing-based cost analysis and dated earnings research",
   "private": true,
   "type": "module",
@@ -21,7 +21,9 @@
     "test:design": "node tests/design-browser.mjs",
     "test:live": "node tests/live-browser.mjs",
     "test:desk": "node tests/desk-browser.mjs",
-    "test:interface": "node tests/interface-audit.mjs"
+    "test:interface": "node tests/interface-audit.mjs",
+    "test:performance": "node tests/home-performance.mjs",
+    "test:cache": "node tests/home-cache-browser.mjs"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.3",

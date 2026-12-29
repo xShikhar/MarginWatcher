@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { lazy, Suspense, useState, useEffect } from 'react'
-import { motion, MotionConfig } from 'motion/react'
+import { lazy, Suspense, useState, useEffect, useMemo } from 'react'
 import {
   LayoutDashboard,
   SlidersHorizontal,
@@ -25,6 +24,7 @@ import './styles.css'
 import './lab.css'
 import './monitor.css'
 import { useLive } from './live'
+import { useBriefing, type BriefingRequest } from './Home'
 import { FilingModal } from './Results'
 import Desk from './Desk'
 import './desk.css'
@@ -33,11 +33,12 @@ import './home.css'
 import './edition.css'
 import { Access } from './Access'
 import Analyst from './Analyst'
-import Analysis, { Entry } from './Analysis'
 import { defaults, sequential, signed, tone, type Company, type Snapshot } from './finance'
 import { Logo, State, Modal, useData } from './common'
 const Replay = lazy(() => import('./Replay'))
 const Research = lazy(() => import('./Research'))
+const Analysis = lazy(() => import('./Analysis'))
+const Entry = lazy(() => import('./Analysis').then((m) => ({ default: m.Entry })))
 const views = [
   { title: 'Company analysis', short: 'Analysis', icon: LayoutDashboard, id: 'analysis' },
   { title: 'Pricing simulator', short: 'Pricing', icon: SlidersHorizontal, id: 'pricing' },
@@ -56,14 +57,14 @@ const route = () =>
       )
 function Directory({
   live,
-  earnings,
+  results,
   companies,
   pick,
   close,
   add,
 }: {
   live: boolean
-  earnings: boolean
+  results?: BriefingRequest
   companies: Company[]
   pick: (s: string) => void
   close: () => void
@@ -72,9 +73,6 @@ function Directory({
   const [q, query] = useState(''),
     [sel, highlight] = useState(0)
   const [stocks, index] = useState<{ code: string; symbol: string; name: string }[]>([])
-  const results = useData<{
-    companies: { code: string; ticker: string; name: string; rank: number | null }[]
-  }>(earnings ? 'briefing' : null)
   useEffect(() => {
     if (!live) return
     const c = new AbortController()
@@ -104,7 +102,7 @@ function Directory({
       : []
   const matches = [
     ...(term.length >= 2
-      ? (results.data?.companies || [])
+      ? (results?.data?.companies || [])
           .filter((r) => [r.name, r.code, r.ticker].join(' ').toLowerCase().includes(term))
           .sort(
             (a, b) =>
@@ -230,8 +228,7 @@ function Watch({
       </div>
       <div className="watchscroll">
         {sorted.map((r) => (
-          <motion.button
-            layout="position"
+          <button
             className={'watchrow row ' + (r.symbol === symbol ? 'active' : '')}
             aria-pressed={r.symbol === symbol}
             onClick={() => pick(r.symbol)}
@@ -258,7 +255,7 @@ function Watch({
                 </>
               )}
             </b>
-          </motion.button>
+          </button>
         ))}
       </div>
       <div className="asidebottom">
@@ -272,7 +269,6 @@ function Watch({
 }
 function App() {
   const state = useData<Snapshot>('overview')
-  const live = useLive(Boolean(state.data?.monitoring))
   const [doc, focus] = useState(''),
     [scope, chooseScope] = useState('')
   const [section, changeSection] = useState(location.hash)
@@ -283,6 +279,33 @@ function App() {
     [seq, setSeq] = useState(false)
   const [s, configure] = useState<Record<string, number[]>>({})
   const [dark, toggle] = useState(document.documentElement.dataset.mode === 'dark')
+  const monitoring = Boolean(state.data?.monitoring)
+  const earnings = selectedView === 4 && (!section || /^#(home|history)(\/|$)/.test(section))
+  const needsCatalog =
+    selectedView < 2 ||
+    /^#(desk|wire|book)(\/|$)/.test(section) ||
+    ['search', 'release', 'ask'].includes(popup)
+  const live = useLive(monitoring, needsCatalog)
+  const briefing = useBriefing(
+    monitoring && earnings && (!section.startsWith('#history') || popup === 'search'),
+    live.status?.history?.at ?? 0,
+  )
+  const all = useMemo(
+    () => [
+      ...(live.catalog?.companies ?? state.data?.companies ?? []),
+      ...(live.catalog?.stocks ?? []),
+    ],
+    [live.catalog, state.data],
+  )
+  const base = useMemo(
+    () => [
+      ...(user ? [user.r] : []),
+      ...all.filter(
+        (x) => !x.symbol.startsWith('BSE') || x.symbol === symbol || live.pinned.includes(x.symbol),
+      ),
+    ],
+    [user, all, symbol, live.pinned],
+  )
   const search = () => setPopup('search'),
     close = () => setPopup(''),
     add = () => setPopup('add')
@@ -329,14 +352,6 @@ function App() {
   }, [view, section])
   if (!state.data) return <State {...state} />
   const data = state.data
-  const stocks = live.catalog?.stocks || []
-  const all = [...(live.catalog?.companies || data.companies), ...stocks]
-  const base = [
-    ...(user ? [user.r] : []),
-    ...all.filter(
-      (x) => !x.symbol.startsWith('BSE') || x.symbol === symbol || live.pinned.includes(x.symbol),
-    ),
-  ]
   const ask = (value: string) => {
     chooseScope(value)
     setPopup('ask')
@@ -345,7 +360,7 @@ function App() {
     focus(value)
     setPopup('release')
   }
-  const list = seq ? base.map(sequential) : base
+  const list = seq && view < 2 ? base.map(sequential) : base
   const r = list.find((c) => c.symbol === symbol) ?? list.find((c) => c.symbol === 'APOLLOTYRE')!
   function go(i: number, ticker = r.symbol) {
     close()
@@ -393,12 +408,7 @@ function App() {
                   <Icon />
                   <span>{title}</span>
                   <span className="mobile">{short}</span>
-                  {i === view && (
-                    <motion.i
-                      layoutId="topline"
-                      transition={{ type: 'spring', stiffness: 450, damping: 38 }}
-                    />
-                  )}
+                  {i === view && <i />}
                 </button>
               ))}
             </nav>
@@ -429,8 +439,21 @@ function App() {
       <div className={'layout ' + (view < 2 ? 'withList' : '')}>
         {view < 2 && <Watch companies={list} pick={pick} add={add} symbol={r.symbol} seq={seq} />}
         <main data-section={section}>
+          {needsCatalog &&
+            live.catalogError &&
+            !(view < 2 && !live.catalog && symbol.startsWith('BSE')) && (
+              <p className="note" role="status">
+                Company reports could not refresh. Some financial details may be missing or out of
+                date.{' '}
+                <button className="text" onClick={live.retryCatalog}>
+                  Retry reports
+                </button>
+              </p>
+            )}
           <Suspense fallback={<State retry={() => location.reload()} />}>
-            {view < 2 ? (
+            {view < 2 && monitoring && !live.catalog && symbol.startsWith('BSE') ? (
+              <State error={live.catalogError} retry={live.retryCatalog} />
+            ) : view < 2 ? (
               <Analysis
                 companies={base}
                 r={r}
@@ -446,7 +469,14 @@ function App() {
                 openPricing={() => go(1)}
               />
             ) : view === 4 && data.monitoring ? (
-              <Desk live={live} section={section} select={inspect} analyze={pick} ask={ask} />
+              <Desk
+                briefing={briefing}
+                live={live}
+                section={section}
+                select={inspect}
+                analyze={pick}
+                ask={ask}
+              />
             ) : view === 2 ? (
               <Replay snapshot={data} />
             ) : (
@@ -503,19 +533,21 @@ function App() {
       {popup === 'search' && (
         <Directory
           live={Boolean(data.monitoring)}
-          earnings={view === 4 && (!section || /^#(home|history)(\/|$)/.test(section))}
+          results={earnings ? briefing : undefined}
           {...{ companies: [...(user ? [user.r] : []), ...all], pick, add, close }}
         />
       )}
       {popup === 'add' && (
-        <Entry
-          initial={user && { values: user.values, name: user.r.company, line: user.r.line }}
-          close={close}
-          save={(r, values) => {
-            save({ r, values })
-            pick(r.symbol)
-          }}
-        />
+        <Suspense fallback={<State retry={() => location.reload()} />}>
+          <Entry
+            initial={user && { values: user.values, name: user.r.company, line: user.r.line }}
+            close={close}
+            save={(r, values) => {
+              save({ r, values })
+              pick(r.symbol)
+            }}
+          />
+        </Suspense>
       )}
       {popup === 'tools' && <Tools close={close} go={go} ask={() => ask('MARKET')} />}
       {popup === 'help' && (
@@ -580,9 +612,7 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(
-  <MotionConfig reducedMotion="user">
-    <Access>
-      <App />
-    </Access>
-  </MotionConfig>,
+  <Access>
+    <App />
+  </Access>,
 )

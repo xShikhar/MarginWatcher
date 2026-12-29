@@ -38,10 +38,11 @@ export function mountLive(app, overview, options = {}, vault) {
     onTrades: vault.trades,
     onBulletins: vault.bulletins,
   })
+  const historyEnabled = options.history ?? options.start !== false
   const panel = mountPanel(
     app,
     home === ':memory:' ? home : path.join(home, 'nse.sqlite'),
-    options.history ?? options.start !== false,
+    historyEnabled,
     () => desk.ranking(vault.allCodes()),
     (changed) => {
       if (changed) store.put('version', (store.meta('version') || 0) + 1)
@@ -51,7 +52,7 @@ export function mountLive(app, overview, options = {}, vault) {
   )
   let rankKey = desk.status().session + '|' + vault.allCodes().join()
   mountWire(app, desk, brain)
-  mountBriefing(app, panel)
+  mountBriefing(app, panel, historyEnabled && home !== ':memory:' ? store : undefined)
   const status = (owner) => ({
     desk: vault.allows(owner)
       ? desk.status()

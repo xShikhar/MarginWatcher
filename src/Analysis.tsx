@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { motion } from 'motion/react'
+import { motion, MotionConfig } from 'motion/react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -139,7 +139,9 @@ function Bridge({ r, old }: { r: Company; old: string }) {
               >
                 <strong>{total ? pct(b) : pp(val)}</strong>
               </motion.div>
-              {i < 3 && <div className="carry" style={{ bottom: ((b - min) / range) * 100 + '%' }} />}
+              {i < 3 && (
+                <div className="carry" style={{ bottom: ((b - min) / range) * 100 + '%' }} />
+              )}
               <span>{label}</span>
             </div>
           )
@@ -203,8 +205,8 @@ function Accounting({ r, old }: { r: Company; old: string }) {
         </div>
       ))}
       <p>
-        Apply the old margin to incremental revenue, then apply each change in expense share to current
-        revenue. Small differences can arise from rounding.
+        Apply the old margin to incremental revenue, then apply each change in expense share to
+        current revenue. Small differences can arise from rounding.
       </p>
       <p className="note">{r.note}</p>
     </>
@@ -330,7 +332,9 @@ function Simulator({ r, settings: s, setSettings, openPricing, pricing }: Worksp
           <b>{z.cost ? pct((100 * z.collected) / z.cost, 1) : 'No shock'}</b>
         </div>
         <div className="scenarioTrack">
-          <span style={{ width: (z.cost ? Math.min(100, (100 * z.collected) / z.cost) : 0) + '%' }} />
+          <span
+            style={{ width: (z.cost ? Math.min(100, (100 * z.collected) / z.cost) : 0) + '%' }}
+          />
         </div>
         <div className="line">
           Additional cost<b>{money(z.cost)} Cr</b>
@@ -457,15 +461,23 @@ function Simulator({ r, settings: s, setSettings, openPricing, pricing }: Worksp
           </table>
         </div>
         <p className="note">
-          The cost shock lasts all quarter. The price change applies after the delay, with even monthly
-          sales and unchanged volumes, mix and other costs. Check customer contracts and demand before
-          acting.
+          The cost shock lasts all quarter. The price change applies after the delay, with even
+          monthly sales and unchanged volumes, mix and other costs. Check customer contracts and
+          demand before acting.
         </p>
       </div>
     </div>
   )
 }
 export default function Analysis(props: WorkspaceProps) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Workspace {...props} />
+    </MotionConfig>
+  )
+}
+
+function Workspace(props: WorkspaceProps) {
   const { r, seq, setSeq, settings, pricing, search, edit } = props
   const old = r.priorLabel || (r.custom ? 'Prior' : seq ? 'Jun ’26' : 'Sep ’25')
   const [show, toggle] = useState(false)
@@ -512,7 +524,9 @@ export default function Analysis(props: WorkspaceProps) {
               onChange={(v) => setSeq(v === 'q')}
               icon={<CalendarDays />}
             >
-              {(!r.bse || r.annual) && <option value="y">{r.periodLabel || 'Sep 2026'} · YoY</option>}
+              {(!r.bse || r.annual) && (
+                <option value="y">{r.periodLabel || 'Sep 2026'} · YoY</option>
+              )}
               {(!r.bse || r.sequential) && (
                 <option value="q">{r.periodLabel || 'Sep 2026'} · QoQ</option>
               )}
@@ -559,8 +573,8 @@ export default function Analysis(props: WorkspaceProps) {
                     {r.periodLabel} · {r.basis}
                   </p>
                   <p>
-                    Margin comparisons will appear once another matching quarter is available. Explore
-                    pricing with the current filing in the meantime.
+                    Margin comparisons will appear once another matching quarter is available.
+                    Explore pricing with the current filing in the meantime.
                   </p>
                   <button className="text" onClick={props.feed}>
                     View filing <ArrowUpRight />
@@ -572,7 +586,11 @@ export default function Analysis(props: WorkspaceProps) {
               <Simulator {...props} />
             </div>
           </Moving>
-          <details className="panel details" open={show} onToggle={(e) => toggle(e.currentTarget.open)}>
+          <details
+            className="panel details"
+            open={show}
+            onToggle={(e) => toggle(e.currentTarget.open)}
+          >
             <summary>
               <span className="row">
                 <ReceiptText /> Financial statements & calculations
@@ -618,7 +636,9 @@ export default function Analysis(props: WorkspaceProps) {
                             return (
                               <tr key={k}>
                                 <td>{[r.line, 'Other costs', 'Profit proxy'][i]}</td>
-                                <td>{fmt((100 * c[('prev_' + k) as 'prev_driver']) / c.prev_sales)}</td>
+                                <td>
+                                  {fmt((100 * c[('prev_' + k) as 'prev_driver']) / c.prev_sales)}
+                                </td>
                                 <td>{fmt((100 * v) / j[0])}</td>
                                 <td>{fmt((100 * c[k]) / c.sales)}</td>
                               </tr>
@@ -677,12 +697,17 @@ export function Entry({
           </label>
           <label>
             Expense to track
-            <input name="line" placeholder="Materials" maxLength={24} defaultValue={initial?.line} />
+            <input
+              name="line"
+              placeholder="Materials"
+              maxLength={24}
+              defaultValue={initial?.line}
+            />
           </label>
         </div>
         <p>
-          Use comparable quarters and ₹ crore. Include finance costs and the expense you track in total
-          expenses.
+          Use comparable quarters and ₹ crore. Include finance costs and the expense you track in
+          total expenses.
         </p>
         <div className="entry">
           <b>₹ crore</b>

@@ -1,4 +1,4 @@
-# MarginWatch 4.7 · Interface audit
+# MarginWatch 4.7.1 · Interface audit
 
 The main task is deciding which report to open. The [home screen](docs/home.png) gives an analyst a company, a five-quarter chart and a direct route to the source of a warning. The [offline tour](docs/tour.html) follows ITC from the review list to an expense breakdown and a check of the evidence.
 
@@ -19,7 +19,17 @@ I studied [Wealthsimple](https://winners.webbyawards.com/2017/websites/general-w
 
 - **Colour.** Midnight blue frames the navigation. Cobalt marks actions and selected states. Orange identifies the current chart point. Gains and losses retain separate colours, with signs and labels. The [dark theme](docs/dark.png) has dedicated badge, text, chart and surface colours.
 - **Type.** DM Sans for headings, Inter for reading, IBM Plex Mono for short technical labels. Fonts are served locally.
-- **Motion.** [Ribbon.tsx](src/Ribbon.tsx) draws an original line illustration on a canvas when its container changes size. Pointer movement translates the existing drawing. The illustration is decorative, hidden from screen readers and independent of the financial series. Reduced motion disables pointer response and entrance effects. The spotlight only changes company on request.
+- **Motion.** [Ribbon.tsx](src/Ribbon.tsx) selects a pre-rendered WebP illustration by screen width. The [source curves](research/render-ribbon.mjs) remain editable. The illustration is decorative, hidden from screen readers and independent of the financial series. The spotlight only changes company on request. Chart motion loads with the analysis views and respects reduced motion.
+
+## Returning to the review list
+
+The signed-in workspace keeps one rankings snapshot in memory for Home and company search. A change to the filing timestamp triggers a fresh request when that snapshot is in use. The page keeps the current list visible during the update. The live event stream stays connected when switching tabs inside the app.
+
+On a persistent server the first request for each completed archive saves the public Home projection in SQLite. During a restart the server can return this dated list while the history worker is starting. The list expires after 36 hours. A completed archive takes precedence, including one with zero rows. There is no fallback on a fresh installation or when history is disabled. Saved snapshots contain company results and public rankings only. Opening a company still requires the current archive.
+
+Home and Earnings skip the full market catalogue until a feature needs it. The stock scanner runs on market pages. The analysis and earnings charts load their animation code on demand. The shared navigation uses CSS transitions.
+
+With a populated local service, run `npm run test:cache` for deterministic revision and navigation checks. Use `npm run test:performance` to measure Chrome in a new profile on first open and two company-to-Home round trips. Set `$env:CPU_RATE = '4'` in PowerShell to emulate a slower CPU. The readiness time ends when the spotlight link becomes visible. The test reports decoded API response sizes, frame intervals and approximate JavaScript heap size. The heap figure excludes graphics memory, the rest of Chrome and Docker.
 
 ## Verification
 

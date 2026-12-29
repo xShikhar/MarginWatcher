@@ -16,7 +16,7 @@ import {
   ListChecks,
   RefreshCw,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { costChange } from './costChange'
 import { State, Pagination, useData } from './common'
 import { clock } from './live'
@@ -867,6 +867,14 @@ function Detail({ code, version, watch, watched, select, ask }: Props & { code: 
   )
 }
 export function History(props: Props) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <HistoryContent {...props} />
+    </MotionConfig>
+  )
+}
+
+function HistoryContent(props: Props) {
   const code = props.section.match(/^#history\/(\d{6})$/)?.[1]
   return code ? <Detail key={code} {...props} code={code} /> : <Universe {...props} />
 }

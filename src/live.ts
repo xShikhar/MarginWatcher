@@ -68,14 +68,44 @@ export function readList() {
     return []
   }
 }
-export function useLive(enabled: boolean) {
+export function useLive(enabled: boolean, needCatalog: boolean) {
   const [catalog, set] = useState<Catalog>()
+  const [catalogError, failCatalog] = useState(false)
+  const [attempt, retry] = useState(0)
   const [status, update] = useState<LiveStatus>()
   const [online, connect] = useState(false)
   const [message, announce] = useState('')
   const [pinned, pin] = useState(readList)
   const [alerts, alert] = useState(false)
   const [wireAlert, wireMessage] = useState('')
+  // Only consumers of full financial statements need this multi-MB response.
+  // Keep the event stream alive independently while a user changes workspace.
+  // A first response already carries its revision. Don't abort and restart
+  // that multi-MB download when the first event arrives on a direct link.
+  const revision = catalog ? status?.version : undefined
+  useEffect(() => {
+    if (
+      !enabled ||
+      !needCatalog ||
+      (catalog && (revision === undefined || catalog.version >= revision))
+    )
+      return
+    const controller = new AbortController()
+    failCatalog(false)
+    fetch('/api/v1/india', {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error('Unable to load company reports')
+        const next: Catalog = await response.json()
+        if (!controller.signal.aborted) set(next)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) failCatalog(true)
+      })
+    return () => controller.abort()
+  }, [enabled, needCatalog, revision, catalog?.version, attempt])
+
   function follow(symbol: string, on: boolean) {
     const ids = on ? [...new Set([...pinned, symbol])] : pinned.filter((s) => s !== symbol)
     pin(ids)
@@ -93,10 +123,8 @@ export function useLive(enabled: boolean) {
     if (!enabled) return
     let disposed = false,
       seen = 0,
-      applied = -1,
       tally = -1,
-      wire = -1,
-      active: AbortController | undefined
+      wire = -1
     const handler = async (x: LiveStatus) => {
       if (disposed || Date.parse(x.at) < seen) return
       seen = Date.parse(x.at)
@@ -145,20 +173,6 @@ export function useLive(enabled: boolean) {
         } catch {}
       }
       wire = n
-      if (x.version === applied) return
-      active?.abort()
-      active = new AbortController()
-      try {
-        const r = await fetch('/api/v1/india', { signal: active.signal })
-        if (!r.ok) throw Error()
-        const next: Catalog = await r.json()
-        if (!disposed && next.version >= applied) {
-          applied = next.version
-          set(next)
-        }
-      } catch (e) {
-        if ((e as Error).name !== 'AbortError') connect(false)
-      }
     }
     const stream = new EventSource('/api/v1/live/events')
     stream.onmessage = (e) => void handler(JSON.parse(e.data))
@@ -173,12 +187,13 @@ export function useLive(enabled: boolean) {
       }
     }
     const timer = setInterval(sync, 30000)
-    const init = setTimeout(sync, 1900)
+    const init = setTimeout(() => {
+      if (!seen) void sync()
+    }, 1900)
     window.addEventListener('online', sync)
     return () => {
       disposed = true
       stream.close()
-      active?.abort()
       clearInterval(timer)
       clearTimeout(init)
       window.removeEventListener('online', sync)
@@ -195,6 +210,8 @@ export function useLive(enabled: boolean) {
     )
   return {
     catalog,
+    catalogError,
+    retryCatalog: () => retry((n) => n + 1),
     status,
     healthy,
     online,

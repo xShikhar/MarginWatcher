@@ -22,7 +22,6 @@ import {
   Telescope,
 } from 'lucide-react'
 import { Modal } from './common'
-import { motion, useReducedMotion } from 'motion/react'
 
 const destinations = [
   ['home', 'Home', House],
@@ -34,15 +33,7 @@ const destinations = [
 export function MainNav({ section, open }: { section: string; open: () => void }) {
   const page = section.split('/')[0].slice(1) || 'home'
   const current = ['wire', 'results', 'book'].includes(page) ? 'desk' : page
-  const reduced = useReducedMotion()
-  const marker = (
-    <motion.span
-      aria-hidden="true"
-      className="activePage"
-      layoutId={reduced ? undefined : 'activePage'}
-      transition={{ type: 'spring', stiffness: 440, damping: 39 }}
-    />
-  )
+  const marker = <span aria-hidden="true" className="activePage" />
   return (
     <nav className="mainNav" aria-label="Main">
       {destinations.map(([id, name, Icon]) => (

@@ -62,8 +62,7 @@ body {
   background: var(--page);
 }
 body header {
-  background: color-mix(in srgb, var(--surface) 89%, transparent);
-  backdrop-filter: blur(18px) saturate(1.25);
+  background: var(--surface);
 }
 .top:has(.mainNav) {
   max-width: 1480px;
@@ -231,14 +230,13 @@ main:has(.overview) {
   background: linear-gradient(90deg, #060e23aa, transparent 52%);
   pointer-events: none;
 }
-.ribbon canvas {
+.ribbon img {
   display: block;
   position: absolute;
   inset: -4% -2%;
   width: 104%;
   height: 108%;
   mask-image: linear-gradient(90deg, transparent 33%, #000 55%);
-  transition: translate 1.1s cubic-bezier(0.2, 0.65, 0.25, 1);
 }
 .briefCopy {
   min-width: 0;
@@ -351,8 +349,7 @@ main:has(.overview) {
   width: 100%;
   max-width: 419px;
   border: 1px solid #c8d8ff40;
-  background: linear-gradient(123deg, #162a56ce 0%, #101d42d5 53%, #0b1b42e5);
-  backdrop-filter: blur(17px) saturate(115%);
+  background: linear-gradient(123deg, #1a3267 0%, #152755 53%, #10204a);
   border-radius: 22px;
   color: #fff;
   box-shadow:
@@ -605,7 +602,7 @@ a:focus-visible .readingNow i b {
   .ribbon {
     background: radial-gradient(ellipse at 80% 65%, #182d78, #091635 62%, #070f27);
   }
-  .ribbon canvas {
+  .ribbon img {
     width: 180%;
     height: 72%;
     inset: 14% -18% auto auto;
@@ -707,23 +704,14 @@ a:focus-visible .readingNow i b {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ribbon canvas {
-    animation: unfurl 2.7s cubic-bezier(0.15, 0.63, 0.26, 1) backwards;
-  }
-  @keyframes unfurl {
-    from {
-      opacity: 0.15;
-      transform: scale(1.065) translateY(7%);
-    }
-  }
   .feature {
-    animation: mwSettle 0.48s 0.08s var(--ease) backwards;
+    animation: mwSettle 0.22s var(--ease) backwards;
   }
   .feature .marginExample {
-    animation: mwCaption 0.32s var(--ease) backwards;
+    animation: mwCaption 0.18s var(--ease) backwards;
   }
   .briefPeriod i {
-    animation: lightUp 1.8s ease-out 2;
+    animation: lightUp 0.65s ease-out;
   }
   @keyframes lightUp {
     from {
@@ -1151,24 +1139,13 @@ body .briefSearch:focus-within {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .briefCopy > * {
-    animation: mwLift 0.5s var(--ease) backwards;
+  .motionwrap {
+    animation: mwLift 0.24s var(--ease) backwards;
   }
-  .briefCopy h1 {
-    animation-delay: 0.045s;
+  .segments .pill-bg,
+  .top .mainNav .activePage {
+    animation: mwFade 0.16s var(--ease) backwards;
   }
-  .briefCopy h1 em {
-    animation: mwLift 0.58s 0.105s var(--ease) backwards;
-  }
-  .briefCopy p {
-    animation-delay: 0.13s;
-  }
-  .briefCopy .briefActions {
-    animation-delay: 0.17s;
-  }
-
-  .marginExample,
-  .briefList.panel,
   body dialog[open] {
     animation: mwSettle 0.43s var(--ease) backwards;
   }
@@ -1177,16 +1154,15 @@ body .briefSearch:focus-within {
   }
   .horizon .trace {
     stroke-dasharray: 1 1;
-    animation: mwInk 0.85s 0.13s var(--ease) backwards;
+    animation: mwInk 0.35s var(--ease) backwards;
   }
   .horizonFill {
-    animation: mwFade 0.65s 0.32s var(--ease) backwards;
+    animation: mwFade 0.3s var(--ease) backwards;
   }
   .chartKicker i,
   .deskStatus.ok i {
     animation: mwBloom 1.5s 0.6s ease-out 2;
   }
-  .briefRow:nth-child(-n + 10),
   .toolDirectory section,
   .deskMetrics > *,
   .mwTiles > *,
