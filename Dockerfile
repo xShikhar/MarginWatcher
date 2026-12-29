@@ -11,6 +11,10 @@ RUN npm run build && npm test
 FROM node:24-bookworm-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 MW_STATE=/data
+# Reclaim large, short-lived SQLite/PDF buffers after each collection pass.
+# Keep the old generation and per-worker safety limits available for real bursts.
+ENV MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072 \
+    NODE_OPTIONS="--max-semi-space-size=4"
 RUN mkdir -p /data && chown node:node /data
 COPY --from=build /app/model ./model
 COPY --from=deps /app/node_modules ./node_modules

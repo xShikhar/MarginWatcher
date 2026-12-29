@@ -21,3 +21,14 @@ docs
 **/*.local
 **/credentials*.json
 **/secrets*.json
+**/.env*
+**/.npmrc
+**/secrets/
+**/*.p12
+**/*.pfx
+**/*.heapsnapshot
+**/*.log
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/.railway/

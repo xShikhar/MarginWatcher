@@ -3,12 +3,21 @@ services:
     build: .
     init: true
     read_only: true
+    pids_limit: 192
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777
     volumes:
       - filings:/data
     environment:
       MW_LOCAL_ONLY: "1"
+      MW_REQUIRE_AUTH: "${MW_REQUIRE_AUTH:-0}"
+      MW_PUBLIC_ORIGIN: "${MW_PUBLIC_ORIGIN:-}"
       MW_USERS_JSON: "${MW_USERS_JSON:-}"
       MW_QUOTE_USER: "${MW_QUOTE_USER:-}"
       MW_NSE: "${MW_NSE:-on}"

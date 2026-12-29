@@ -15,23 +15,25 @@ import { mountSignals } from './signal-agent.mjs'
 export function mountLive(app, overview, options = {}, vault) {
   const home = options.dir || process.env.MW_STATE || 'var/live'
   if (home !== ':memory:') mkdirSync(home, { recursive: true })
+  const brain = inference()
   mountSignals(
     app,
     home,
     options.signals ?? options.start !== false,
     vault.signalUpdates,
     options.start === false,
+    brain,
   )
   const store = ledger(
     home === ':memory:' ? home : path.join(home, 'filings.sqlite'),
     overview.companies,
     () => panel.records(),
   )
-  const brain = inference(),
-    listeners = new Set()
+  const listeners = new Set()
   const interval = Math.min(1800, Math.max(60, Number(process.env.MW_POLL_SECONDS) || 90))
   const desk = createDesk(home === ':memory:' ? home : path.join(home, 'desk.sqlite'), {
     notify: () => notify(),
+    token: options.token,
     request: options.request,
     watch: vault.watch,
     localSecrets: process.env.MW_LOCAL_ONLY === '1' && home === '/data' ? home : null,
@@ -99,7 +101,16 @@ export function mountLive(app, overview, options = {}, vault) {
     desk.start()
   }
   const heartbeat = setInterval(() => {
-    for (const x of listeners) x.write(': heartbeat\n\n')
+    for (const x of listeners) {
+      if (x.writableNeedDrain) {
+        // Close a stalled connection instead of buffering heartbeats forever.
+        if (x.mwStalled) x.destroy()
+        else x.mwStalled = true
+      } else if (!x.destroyed && !x.writableEnded) {
+        x.mwStalled = false
+        x.write(': heartbeat\n\n')
+      }
+    }
   }, 20000)
   heartbeat.unref()
   app.addHook('preClose', async () => {
@@ -126,11 +137,15 @@ export function mountLive(app, overview, options = {}, vault) {
   )
   app.get('/api/v1/live/events', { config: { compress: false } }, (req, res) => {
     if (listeners.size >= 150) return res.code(503).send()
+    if ([...listeners].filter((x) => x.owner === req.account).length >= 12)
+      return res.header('retry-after', '10').code(429).send()
     res.hijack()
     const stream = res.raw
     stream.writeHead(200, {
       'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache, no-transform',
+      'Cache-Control': 'private, no-store, no-transform',
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'same-origin',
       'X-Accel-Buffering': 'no',
     })
     stream.owner = req.account

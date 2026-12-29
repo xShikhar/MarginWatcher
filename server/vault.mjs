@@ -1,3 +1,4 @@
+import { allowedRequest, configuredOrigin, requestBudget } from './protection.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { triggerText } from './monitor42.mjs'
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto'
@@ -12,6 +13,7 @@ const token = (req) =>
 const publicHost = () =>
   Boolean(
     process.env.RAILWAY_ENVIRONMENT_ID ||
+    process.env.MW_PUBLIC_ORIGIN ||
     process.env.MW_REQUIRE_AUTH === '1' ||
     (process.env.HOST &&
       !['127.0.0.1', 'localhost', '::1'].includes(process.env.HOST) &&
@@ -20,8 +22,18 @@ const publicHost = () =>
 export async function mountVault(
   app,
   home,
-  { users, required = publicHost(), secure = required, quoteUser = process.env.MW_QUOTE_USER } = {},
+  {
+    users,
+    required = publicHost(),
+    secure = required,
+    quoteUser = process.env.MW_QUOTE_USER,
+    publicOrigin = process.env.MW_PUBLIC_ORIGIN,
+  } = {},
 ) {
+  const origin = configuredOrigin(publicOrigin)
+  if (origin && (!required || !secure))
+    throw Error('A public origin requires secure authentication')
+  const budget = requestBudget()
   if (users === undefined) {
     try {
       users = JSON.parse(process.env.MW_USERS_JSON || '{}')
@@ -32,7 +44,10 @@ export async function mountVault(
   if (!users || Array.isArray(users) || typeof users !== 'object' || Object.keys(users).length > 30)
     throw Error('Invalid account directory')
   const accounts = new Map()
+  if (new Set(Object.values(users)).size !== Object.keys(users).length)
+    throw Error('Each account requires a different password')
   for (const [name, secret] of Object.entries(users)) {
+    if (name === 'local') throw Error('The offline account name is reserved')
     if (
       !/^[A-Za-z0-9_.@-]{1,64}$/.test(name) ||
       typeof secret !== 'string' ||
@@ -45,6 +60,8 @@ export async function mountVault(
   }
   const enabled = accounts.size > 0
   if (required && !enabled) throw Error('Public server requires MW_USERS_JSON')
+  if (quoteUser && enabled && !accounts.has(quoteUser))
+    throw Error('MW_QUOTE_USER must name a configured account')
   const permitted = enabled
     ? quoteUser || (accounts.size === 1 ? [...accounts.keys()][0] : null)
     : 'local'
@@ -96,17 +113,17 @@ export async function mountVault(
     )
       return
     res.header('cache-control', 'private, no-store')
-    if (
-      req.method !== 'GET' &&
-      req.method !== 'HEAD' &&
-      req.headers['sec-fetch-site'] &&
-      !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])
-    )
+    if (!allowedRequest(req, { origin, required, secure }))
       return res.code(403).send({ message: 'Same origin required' })
     const s = sessions.get(token(req))
     req.account = enabled ? (s && s.until > Date.now() ? s.name : null) : 'local'
     if (path !== '/api/session' && !req.account)
       return res.code(401).send({ message: 'Sign in required' })
+    if (enabled && req.account && path !== '/api/session' && !budget(req.account, path))
+      return res
+        .header('retry-after', '3')
+        .code(429)
+        .send({ message: 'Too many requests. Please retry shortly.' })
   })
   app.addHook('onSend', async (req, res, body) => {
     if (enabled && req.account) res.header('cache-control', 'private, no-store')
@@ -134,14 +151,19 @@ export async function mountVault(
     const now = Date.now(),
       ip = req.ip
     const f = failures.get(ip)
-    if (verifying >= 2 || (f && f.until > now && f.count >= 8)) return res.code(429).send({})
+    if (verifying >= 2 || (f && f.until > now && f.count >= 8) || (!f && failures.size >= 2048))
+      return res.header('retry-after', '60').code(429).send({})
     const account = accounts.get(name),
       ref = account || accounts.values().next().value
     verifying++
     try {
       const actual = await encode(password, ref.salt)
       if (!timingSafeEqual(ref.hash, actual) || !account) {
-        failures.set(ip, { count: f && f.until > now ? f.count + 1 : 1, until: now + 60000 })
+        const recent = failures.get(ip)
+        failures.set(ip, {
+          count: recent && recent.until > now ? recent.count + 1 : 1,
+          until: now + 60000,
+        })
         return res.code(401).send({})
       }
     } finally {
@@ -149,6 +171,9 @@ export async function mountVault(
     }
     failures.delete(ip)
     expire(token(req))
+    // Limit concurrent sessions, ending the oldest session's event streams too.
+    const existing = [...sessions].filter(([, s]) => s.name === name)
+    if (existing.length >= 8) expire(existing[0][0])
     const id = randomBytes(32).toString('hex')
     sessions.set(digest(id), { name, until: Date.now() + ttl * 1000 })
     return res.header('set-cookie', cookie(id, ttl)).send(session(name))
@@ -206,7 +231,12 @@ export async function mountVault(
       r.volume >= 1 &&
       r.volume <= 100
     ) {
-      const config = { codes: [...new Set(r.codes)], volume: r.volume, move: r.move, saved: Date.now() }
+      const config = {
+        codes: [...new Set(r.codes)],
+        volume: r.volume,
+        move: r.move,
+        saved: Date.now(),
+      }
       db.prepare('INSERT OR REPLACE INTO rules VALUES(?,?)').run(owner, JSON.stringify(config))
       prefs.set(owner, config)
       evaluate()
@@ -256,12 +286,16 @@ export async function mountVault(
       if (!streams.has(key)) streams.set(key, new Set())
       const set = streams.get(key)
       set.add(out)
-      out.on('close', () => set.delete(out))
+      out.once('close', () => {
+        set.delete(out)
+        if (!set.size) streams.delete(key)
+      })
     },
     watch: () => prefs.get(permitted)?.codes || [],
     allCodes: () => [...new Set([...prefs.values()].flatMap((r) => r.codes))].sort(),
     allows: (name) => name === permitted,
-    version: (name) => db.prepare('SELECT coalesce(max(seq),0) n FROM alerts WHERE owner=?').get(name).n,
+    version: (name) =>
+      db.prepare('SELECT coalesce(max(seq),0) n FROM alerts WHERE owner=?').get(name).n,
     signalUpdates(rows) {
       for (const [owner, rule] of prefs) {
         for (const r of rows) {
@@ -272,7 +306,13 @@ export async function mountVault(
               .update([r.code, x.kind, x.stamp, x.link, x.body].join('|'))
               .digest('hex')
               .slice(0, 24)
-            record(owner, 'signal/' + key, r.code, r.ticker + ' · NSE ' + x.kind, x.body.slice(0, 260))
+            record(
+              owner,
+              'signal/' + key,
+              r.code,
+              r.ticker + ' · NSE ' + x.kind,
+              x.body.slice(0, 260),
+            )
             if (x.quote)
               record(
                 owner,
@@ -338,7 +378,13 @@ export async function mountVault(
             'trade/' + p.code + day + Math.sign(p.move),
             p.code,
             'Trade move · ' + day,
-            '₹' + p.price + ' · ' + p.move.toFixed(2) + '% vs previous close · limit ±' + r.move + '%',
+            '₹' +
+              p.price +
+              ' · ' +
+              p.move.toFixed(2) +
+              '% vs previous close · limit ±' +
+              r.move +
+              '%',
           )
         }
     },

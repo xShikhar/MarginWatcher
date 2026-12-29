@@ -1,12 +1,20 @@
 import { DatabaseSync } from 'node:sqlite'
 import { workerData, parentPort } from 'node:worker_threads'
 import { setTimeout as delay } from 'node:timers/promises'
-import { exposureTables, indexAnnual, queueSource, inspectSource, analyser } from './exposure.mjs'
+import {
+  exposureTables,
+  indexAnnual,
+  queueSource,
+  inspectSource,
+  costPassages,
+  rankPassages,
+} from './exposure.mjs'
+import { backgroundModel } from './background-model.mjs'
 import { day, isTranscriptUrl } from './signal-store.mjs'
 import { eligibleDocs } from './source-book.mjs'
 
-// A separate thread owns PDF parsing and MiniLM inference so filing and price
-// updates keep flowing during a long report. Progress survives service restarts.
+// Parse reports off the live collection thread. The shared inference worker
+// ranks passages in small batches. Progress survives service restarts.
 export function workQueue(db, targets, now = Date.now()) {
   const nextIndex = db.prepare('SELECT * FROM annual45 WHERE ticker=?')
   const reports = db.prepare('SELECT * FROM docs45 WHERE ticker=? AND stamp BETWEEN ? AND ?')
@@ -38,7 +46,8 @@ export function workQueue(db, targets, now = Date.now()) {
 async function start() {
   const db = new DatabaseSync(workerData.file, { timeout: 10000 })
   exposureTables(db)
-  const ai = analyser()
+  const model = backgroundModel(workerData.port)
+  const ai = { analyse: (pages, kind) => rankPassages(costPassages(pages, kind), model) }
   let targets = [],
     n = 0,
     annual = [],

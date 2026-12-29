@@ -129,7 +129,8 @@ export function ledger(file, base, external = () => new Map()) {
     'CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, code TEXT,kind TEXT,created TEXT, changed TEXT, due INTEGER,attempts INTEGER,item TEXT,stage TEXT,reason TEXT,report TEXT,period TEXT,basis TEXT,hash TEXT,revision INTEGER DEFAULT 0);CREATE INDEX IF NOT EXISTS by_date ON jobs(changed DESC);CREATE INDEX IF NOT EXISTS queued ON jobs(stage,due);CREATE INDEX IF NOT EXISTS company ON jobs(code,basis,period);CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,val TEXT);CREATE TABLE IF NOT EXISTS clips(id TEXT, seq INTEGER, page INTEGER, body TEXT,PRIMARY KEY(id,seq))',
   )
   const meta = (k) => JSON.parse(db.prepare('SELECT val FROM meta WHERE k=?').get(k)?.val || 'null')
-  const put = (k, v) => db.prepare('INSERT OR REPLACE INTO meta VALUES(?,?)').run(k, JSON.stringify(v))
+  const put = (k, v) =>
+    db.prepare('INSERT OR REPLACE INTO meta VALUES(?,?)').run(k, JSON.stringify(v))
   const inc = () => put('version', (meta('version') || 0) + 1)
   const seed = historic(base)
   const transaction = (fn) => {
@@ -214,7 +215,9 @@ export function ledger(file, base, external = () => new Map()) {
     transaction(() => {
       const insert = db.prepare('INSERT OR REPLACE INTO clips VALUES(?,?,?,?)')
       clips.forEach(({ page, body }, i) => insert.run(id, i, page, body))
-      db.prepare("UPDATE jobs SET stage='notice',changed=?,hash=?,reason=?,due=NULL WHERE id=?").run(
+      db.prepare(
+        "UPDATE jobs SET stage='notice',changed=?,hash=?,reason=?,due=NULL WHERE id=?",
+      ).run(
         stamp(),
         hash,
         clips.length ? null : 'No readable financial passages found. Check the original PDF.',
@@ -239,12 +242,23 @@ export function ledger(file, base, external = () => new Map()) {
   // Distinct links for one period are ordered by first observation, then feed order.
   const latest = () =>
     db
-      .prepare("SELECT * FROM jobs WHERE stage='ready' ORDER BY period DESC, created DESC,rowid DESC")
+      .prepare(
+        "SELECT * FROM jobs WHERE stage='ready' ORDER BY period DESC, created DESC,rowid DESC",
+      )
       .all()
       .map(unpack)
   const known = Object.fromEntries(base.map((c) => [scrips[c.symbol], c]))
   let cached,
     ver = -1
+  // A single document only needs reports for that issuer and basis. Rebuild
+  // its short comparison list instead of pinning all periods in the cache.
+  function priorFor(report) {
+    const matches = (r) => r.code === report.code && r.basis === report.basis
+    const rows = latest().filter((x) => matches(x.report))
+    for (const x of external().values()) if (matches(x.report)) rows.push(x)
+    rows.sort((a, b) => b.report.end.localeCompare(a.report.end))
+    return [...rows.map((x) => ({ ...x.report, source: x.link })), ...seed.filter(matches)]
+  }
   function catalog() {
     const v = meta('version') || 0
     if (cached && v === ver) return cached
@@ -266,7 +280,7 @@ export function ledger(file, base, external = () => new Map()) {
         updated.set(original.symbol, company)
     }
     const companies = base.map((c) => updated.get(c.symbol) ?? { ...c, bseCode: scrips[c.symbol] })
-    cached = { companies, stocks: [...stocks.values()].filter((x) => x.symbol.startsWith('BSE')), prior }
+    cached = { companies, stocks: [...stocks.values()].filter((x) => x.symbol.startsWith('BSE')) }
     ver = v
     return cached
   }
@@ -327,7 +341,7 @@ export function ledger(file, base, external = () => new Map()) {
         item.stage === 'ready'
           ? toCompany(
               item,
-              catalog().prior,
+              priorFor(item.report),
               item.report.basis === 'consolidated' ? known[item.code] : null,
             )
           : null,

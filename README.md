@@ -2,7 +2,7 @@
 
 **Which earnings reports should an analyst read first?** MarginWatch ranks Indian companies by the estimated risk of an operating margin decline, shows what changed per ₹100 of sales and links the numbers to the underlying filings.
 
-[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
+[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Backend measurements](BACKEND.md) · [Deployment security](SECURITY.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
 
 Open the downloaded HTML file in a browser to explore a dated example and try the margin threshold calculator. The full app runs locally and collects filings while the service is running. Links to 127.0.0.1 open the local app.
 

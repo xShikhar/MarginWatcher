@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads'
-export function inference() {
+export function inference(WorkerType = Worker) {
   let worker,
     ready = false,
     sequence = 0,
@@ -7,8 +7,11 @@ export function inference() {
     busy = false,
     restart
   const queue = []
+  const background = []
   function dispatch() {
-    if (busy || !queue.length || closed || !worker) return
+    if (busy || closed || !worker) return
+    if (!queue.length && background.length) queue.push(background.shift())
+    if (!queue.length) return
     const request = queue[0]
     busy = true
     request.timer = setTimeout(
@@ -19,16 +22,25 @@ export function inference() {
     )
     worker.postMessage({ id: request.id, job: request.job })
   }
-  function run(job) {
+  function run(job, lowPriority = false) {
     return new Promise((resolve, reject) => {
-      if (queue.length >= 15 || closed) return reject(Error('The local analysis queue is full'))
-      queue.push({ id: ++sequence, job, resolve, reject })
+      if (closed || (lowPriority ? background.length >= 2 : queue.length >= 15))
+        return reject(Error('The local analysis queue is full'))
+      const target = lowPriority ? background : queue
+      target.push({ id: ++sequence, job, resolve, reject })
       dispatch()
     })
   }
+  function releasePending() {
+    for (const r of [...queue.splice(0), ...background.splice(0)]) {
+      clearTimeout(r.timer)
+      r.reject(Error('Analysis worker restarted'))
+    }
+  }
   function start() {
-    worker = new Worker(new URL('./brain.mjs', import.meta.url), {
+    worker = new WorkerType(new URL('./brain.mjs', import.meta.url), {
       execArgv: [],
+      env: {},
       resourceLimits: { maxOldGenerationSizeMb: 360 },
     })
     worker.on('message', ({ id, data, error }) => {
@@ -45,15 +57,20 @@ export function inference() {
       ready = false
       busy = false
       worker = null
-      for (const r of queue.splice(0)) {
-        clearTimeout(r.timer)
-        r.reject(Error('Analysis worker restarted'))
-      }
+      releasePending()
       if (!closed) restart = setTimeout(start, 4000)
     })
-    run({ mode: 'index' })
-      .then(() => (ready = true))
-      .catch((e) => console.error('MiniLM unavailable', e.message))
+    // During restart the waiting queue can fill before a worker exists.
+    // Initialization always gets its own slot ahead of all waiting jobs.
+    queue.unshift({
+      id: ++sequence,
+      job: { mode: 'index' },
+      resolve: () => (ready = true),
+      reject: (e) => {
+        if (!closed) console.error('MiniLM unavailable', e.message)
+      },
+    })
+    dispatch()
   }
   start()
   return {
@@ -64,6 +81,7 @@ export function inference() {
     async close() {
       closed = true
       clearTimeout(restart)
+      releasePending()
       await worker?.terminate()
     },
   }

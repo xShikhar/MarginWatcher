@@ -70,8 +70,14 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
     bodyLimit: 8192,
     logController: new LogController({ disableRequestLogging: true }),
     requestTimeout: 15000,
+    keepAliveTimeout: 15000,
+    maxRequestsPerSocket: 1000,
+    onProtoPoisoning: 'error',
+    onConstructorPoisoning: 'error',
     ajv: { customOptions: { removeAdditional: false } },
   })
+  app.server.headersTimeout = 12000
+  app.server.maxHeadersCount = 80
   const file = readFileSync(resolve('var/current'), 'utf8').trim()
   if (!/^[a-f0-9]{12}\.sqlite$/.test(file)) throw Error('Missing snapshot')
   const db = new DatabaseSync(resolve('var/' + file), { readOnly: true })
@@ -84,9 +90,13 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
   const periods = Object.fromEntries(overview.periods.map((p) => [p.end, p]))
   const offline = readFileSync(resolve('research/MarginWatch.html'))
   await app.register(helmet, {
+    referrerPolicy: { policy: 'no-referrer' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        frameSrc: ["'none'"],
+        workerSrc: ["'none'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         fontSrc: ["'self'"],
@@ -100,6 +110,9 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
     },
   })
   await app.register(compress, { threshold: 1024, encodings: ['gzip', 'deflate'] })
+  app.addHook('onRequest', async (_req, res) => {
+    res.header('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+  })
   const vault = await mountVault(
     app,
     live ? live.dir || process.env.MW_STATE || 'var/live' : ':memory:',
@@ -119,7 +132,9 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
       .send(obj)
   const pulse = live ? mountLive(app, overview, live === true ? {} : live, vault) : null
   if (pulse) app.decorate('pulse', pulse)
-  app.get('/api/v1/overview', async (_, res) => send(res, { ...overview, monitoring: Boolean(pulse) }))
+  app.get('/api/v1/overview', async (_, res) =>
+    send(res, { ...overview, monitoring: Boolean(pulse) }),
+  )
   app.get('/api/v1/evidence', async (_, res) => send(res, evidence))
   app.get('/api/v1/offline', async (_, res) =>
     res
@@ -137,7 +152,11 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
         budget: { type: 'integer', enum: overview.budgets, default: 20 },
         method: { type: 'integer', enum: [0, 1, 2], default: 0 },
         reveal: { type: 'boolean', default: false },
-        filter: { type: 'string', enum: ['queue', 'all', 'miss', 'false', 'pairs'], default: 'queue' },
+        filter: {
+          type: 'string',
+          enum: ['queue', 'all', 'miss', 'false', 'pairs'],
+          default: 'queue',
+        },
         search: { type: 'string', maxLength: 80, default: '' },
         page: { type: 'integer', minimum: 1, maximum: 10000, default: 1 },
       },
@@ -232,9 +251,9 @@ export async function buildApp({ serve = true, logger = false, live = false, aut
   app.setErrorHandler((error, req, res) => {
     const status = error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500
     if (status === 500) req.log.error({ message: error.message }, 'request failed')
-    res
-      .code(status)
-      .send({ message: status === 500 ? 'Unable to load the snapshot.' : 'Invalid request parameters.' })
+    res.code(status).send({
+      message: status === 500 ? 'Unable to load the snapshot.' : 'Invalid request parameters.',
+    })
   })
   return app
 }

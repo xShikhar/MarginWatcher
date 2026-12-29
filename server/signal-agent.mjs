@@ -1,4 +1,4 @@
-import { Worker, workerData, parentPort } from 'node:worker_threads'
+import { MessageChannel, Worker, workerData, parentPort } from 'node:worker_threads'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
@@ -8,6 +8,8 @@ import { quoteQueue } from './guidance.mjs'
 import { tapeQueue, tapeDay } from './market-signal.mjs'
 import { pinkQueue, sheet } from './pink.mjs'
 import { readRecords } from './panel.mjs'
+import { period } from './nse.mjs'
+import { serveBackground } from './background-model.mjs'
 import { firstReports } from './indian-model.mjs'
 import { evaluate43, coverage } from './rank43.mjs'
 import { proxyFor } from './factors.mjs'
@@ -141,6 +143,22 @@ export function signalCSV(rows) {
     }),
   ].join('\r\n')
 }
+// book43 records the first eligible cohort and never rewrites its ranks.
+// Continue settling and enriching it every cycle. Fit again as soon as the
+// next quarter can enter the training window, or whenever no lock exists.
+export function currentLock(row, now) {
+  if (!row?.captured || row.captured > now || row.cutoff > now || !row.target || !row.end)
+    return false
+  return row.target === period(row.end, 1) && now < Date.parse(row.target) + 71 * day - 19800000 - 1
+}
+
+export function reviewArchive(records, locked) {
+  if (!locked.length) return []
+  const end = locked[0].end,
+    prior = period(end, -4)
+  return records.filter((r) => r.end === end || r.end === prior)
+}
+
 async function daemon() {
   const db = signalDB(join(workerData.home, 'signals43.sqlite'))
   const roster = speakerQueue(db)
@@ -161,7 +179,7 @@ async function daemon() {
   const priorGuidance = db.prepare(
     "SELECT s.stamp,s.link,q.payload FROM signals s JOIN quotes q ON q.id=s.id WHERE s.symbol=? AND s.isin=? AND s.stamp<=? AND json_extract(q.payload,'$.state')='candidate' ORDER BY s.stamp DESC LIMIT 4",
   )
-  let current = [],
+  let hasCurrent = false,
     tapes = [],
     reports = [],
     docs = [],
@@ -262,22 +280,39 @@ async function daemon() {
     const records = readRecords({ db: archive }),
       now = Date.now()
     covered = new Set(records.map((x) => x.ticker))
-    archiveRows = records
-    statements = new Map(records.map((r) => [r.link, { sales: r.facts.sales, margin: r.margin }]))
     const enough =
       one('SELECT count(*) FROM tape') > 0 &&
       one('SELECT count(*) FROM pink') > 0 &&
       one('SELECT count(*) FROM quotes') > 0 &&
       one('SELECT count(*) FROM ranges') >= 5
     if (enough) {
-      current = evaluate43(records, db, now).open
+      const frozen = currentLock(locked[0], now)
+      const current = frozen ? [] : evaluate43(records, db, now).open
       locked = book43(db, current, records, now)
+      hasCurrent = frozen || current.length > 0
     }
-    const release = new Map(records.map((r) => [r.link, Date.parse(r.published)]))
+    // Enrichment only compares the locked quarter with the same period
+    // a year ago. The full records array is still used for outcome settlement.
+    archiveRows = reviewArchive(records, locked)
+    const wanted = new Set(locked.map((r) => r.source))
+    statements = new Map()
+    const release = new Map()
+    for (const r of records)
+      if (wanted.has(r.link)) {
+        statements.set(r.link, { sales: r.facts.sales, margin: r.margin })
+        release.set(r.link, Date.parse(r.published))
+      }
     if (!workerData.offline && process.env.MW_EXPOSURES !== 'off') {
       if (!extractor) {
+        const { port1, port2 } = new MessageChannel()
+        parentPort.postMessage({ costChannel: port1 }, [port1])
         extractor = new Worker(new URL('./exposure-worker.mjs', import.meta.url), {
-          workerData: { costSources: true, file: join(workerData.home, 'signals43.sqlite') },
+          workerData: {
+            costSources: true,
+            file: join(workerData.home, 'signals43.sqlite'),
+            port: port2,
+          },
+          transferList: [port2],
           resourceLimits: { maxOldGenerationSizeMb: 510 },
         })
         extractor.on('message', (v) => {
@@ -359,7 +394,7 @@ async function daemon() {
   while (true) {
     await run('scoring', 180000, () => {
       publish()
-      if (!current.length) return 30000
+      if (!hasCurrent) return 30000
     })
     if (workerData.offline) {
       await wait(120000)
@@ -432,7 +467,7 @@ async function daemon() {
   }
 }
 if (workerData?.signalAgent) await daemon()
-export function mountSignals(app, home, enabled, onUpdates = () => {}, offline = false) {
+export function mountSignals(app, home, enabled, onUpdates = () => {}, offline = false, model) {
   let snapshot = { rows: [], locked: [], issues: {}, stats: {}, times: {} },
     worker,
     restart,
@@ -449,6 +484,7 @@ export function mountSignals(app, home, enabled, onUpdates = () => {}, offline =
       workerData: { home, signalAgent: true, offline },
     })
     worker.on('message', (v) => {
+      if (v.costChannel) return serveBackground(v.costChannel, model)
       snapshot = v
       if (!closed) onUpdates(v.rows)
     })

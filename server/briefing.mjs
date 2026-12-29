@@ -86,9 +86,11 @@ export function mountBriefing(app, panel, store, now = Date.now) {
       }
     }
     // A collector refresh replaces the archive in one operation.
-    if (source !== panel.records()) {
+    if (source?.deref() !== panel.records()) {
       snapshot = briefing(panel)
-      source = panel.records()
+      // Keeping a strong reference here pinned every superseded company
+      // statement until the next visit to Home.
+      source = new WeakRef(panel.records())
       if (store && at) {
         try {
           store.put(savedKey, snapshot.companies.length ? { ...snapshot, at } : null)
