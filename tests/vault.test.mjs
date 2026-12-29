@@ -16,7 +16,12 @@ const desk = {
 }
 const rule = { action: 'save', codes: [code], move: 3, volume: 2 }
 const call = (app, method, path, owner, payload, action = 'inbox') =>
-  app.inject({ method, url: '/api/' + path, headers: { cookie: owner, 'x-mw-action': action }, payload })
+  app.inject({
+    method,
+    url: '/api/' + path,
+    headers: { cookie: owner, 'x-mw-action': action },
+    payload,
+  })
 test('Public deployment requires accounts even before data files exist', async () => {
   const app = Fastify()
   await assert.rejects(
@@ -31,7 +36,14 @@ test('Private accounts isolate signals and sign-out revokes access', async () =>
   const vault = await mountVault(app, ':memory:', { users, required: true, quoteUser: 'sam' })
   vault.attach(desk, () => {})
   const login = async (name) => {
-    const result = await call(app, 'POST', 'session', '', { name, password: users[name] }, 'session')
+    const result = await call(
+      app,
+      'POST',
+      'session',
+      '',
+      { name, password: users[name] },
+      'session',
+    )
     assert.equal(result.statusCode, 200)
     const cookie = result.headers['set-cookie']
     assert.match(cookie, /HttpOnly; SameSite=Strict; Secure/)
@@ -40,7 +52,8 @@ test('Private accounts isolate signals and sign-out revokes access', async () =>
   try {
     assert.equal((await call(app, 'GET', 'v1/inbox', '')).statusCode, 401)
     assert.equal(
-      (await call(app, 'POST', 'session', '', { name: 'sam', password: 'bad' }, 'session')).statusCode,
+      (await call(app, 'POST', 'session', '', { name: 'sam', password: 'bad' }, 'session'))
+        .statusCode,
       401,
     )
     const sam = await login('sam'),
@@ -64,7 +77,10 @@ test('Private accounts isolate signals and sign-out revokes access', async () =>
       published: new Date(stamp).toISOString(),
     }
     vault.bulletins([item, item])
-    vault.result({ code, ticker: 'SAMPLE', margin: 15, basis: 'consolidated', end: sampleDay }, 'abc')
+    vault.result(
+      { code, ticker: 'SAMPLE', margin: 15, basis: 'consolidated', end: sampleDay },
+      'abc',
+    )
     assert.deepEqual(vault.watch(), [code])
     const inbox = (await call(app, 'GET', 'v1/inbox', sam)).json()
     assert.equal(inbox.unread, 5)
@@ -83,10 +99,19 @@ test('Private accounts isolate signals and sign-out revokes access', async () =>
     assert.equal(fresh.unread, 7)
     assert.equal((await call(app, 'GET', 'v1/inbox', lee)).json().items.length, 0)
     assert.equal(
-      (await call(app, 'POST', 'v1/inbox', sam, { action: 'read', through: fresh.items[0].seq })).json()
-        .unread,
+      (
+        await call(app, 'POST', 'v1/inbox', sam, { action: 'read', through: fresh.items[0].seq })
+      ).json().unread,
       0,
     )
+    const otherVersion = vault.version('lee')
+    const beforeRead = vault.version('sam')
+    await call(app, 'POST', 'v1/inbox', sam, { action: 'read', through: fresh.items[0].seq })
+    const afterRead = vault.version('sam')
+    assert.ok(afterRead > beforeRead)
+    await call(app, 'POST', 'v1/inbox', sam, { action: 'pause' })
+    assert.ok(vault.version('sam') > afterRead)
+    assert.equal(vault.version('lee'), otherVersion)
     await call(app, 'DELETE', 'session', sam, {}, 'session')
     assert.equal((await call(app, 'GET', 'v1/inbox', sam)).statusCode, 401)
   } finally {

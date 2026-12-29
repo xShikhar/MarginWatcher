@@ -1,5 +1,6 @@
+import { workspaceFetch } from './owner'
 import { useEffect, useState } from 'react'
-import { storageKey } from './owner'
+import { storageKey, liveEventsUrl } from './owner'
 import type { Company } from './finance'
 export type Feed = {
   id: string
@@ -92,7 +93,7 @@ export function useLive(enabled: boolean, needCatalog: boolean) {
       return
     const controller = new AbortController()
     failCatalog(false)
-    fetch('/api/v1/india', {
+    workspaceFetch('/api/v1/india', {
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
     })
       .then(async (response) => {
@@ -152,7 +153,9 @@ export function useLive(enabled: boolean, needCatalog: boolean) {
               .slice(0, 200)
               .join(',')
             if (codes)
-              fetch('/api/v1/wire?limit=1&after=' + after + '&codes=' + encodeURIComponent(codes))
+              workspaceFetch(
+                '/api/v1/wire?limit=1&after=' + after + '&codes=' + encodeURIComponent(codes),
+              )
                 .then((r) => r.json())
                 .then((data) => {
                   const item = data.items?.[0]
@@ -174,12 +177,12 @@ export function useLive(enabled: boolean, needCatalog: boolean) {
       }
       wire = n
     }
-    const stream = new EventSource('/api/v1/live/events')
+    const stream = new EventSource(liveEventsUrl())
     stream.onmessage = (e) => void handler(JSON.parse(e.data))
     stream.onerror = () => connect(false)
     const sync = async () => {
       try {
-        const response = await fetch('/api/v1/live', { signal: AbortSignal.timeout(8000) })
+        const response = await workspaceFetch('/api/v1/live', { signal: AbortSignal.timeout(8000) })
         if (!response.ok) throw Error()
         await handler(await response.json())
       } catch {

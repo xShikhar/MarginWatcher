@@ -1,3 +1,4 @@
+import { workspaceFetch } from './owner'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Sparkles, ArrowUp, ArrowUpRight, ArrowRight, LoaderCircle } from 'lucide-react'
 import { Modal, Select } from './common'
@@ -76,7 +77,7 @@ export default function Analyst({
     load(true)
     show('')
     try {
-      const response = await fetch('/api/v1/analyst', {
+      const response = await workspaceFetch('/api/v1/analyst', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: q, symbol: ticker }),
@@ -103,7 +104,9 @@ export default function Analyst({
           <Sparkles />
           <div>
             <b>
-              {ticker === 'MARKET' || ticker.startsWith('SC:') ? 'Market analyst' : 'Filing analyst'}
+              {ticker === 'MARKET' || ticker.startsWith('SC:')
+                ? 'Market analyst'
+                : 'Filing analyst'}
             </b>
             <small>{result?.model || 'Local MiniLM'} · source-linked answers</small>
           </div>
@@ -218,9 +221,9 @@ export default function Analyst({
           </div>
         )}
         <small>
-          The model matches questions to supported calculations and relevant passages. Amounts come from
-          indexed statements. Verify context in the original document. Only public companies are
-          available here.
+          The model matches questions to supported calculations and relevant passages. Amounts come
+          from indexed statements. Verify context in the original document. Only public companies
+          are available here.
         </small>
       </div>
     </Modal>

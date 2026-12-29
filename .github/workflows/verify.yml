@@ -25,6 +25,8 @@ jobs:
           node research/tour46.mjs
           git diff --exit-code --stat -- docs/tour.html
           node tests/tour-browser.mjs
+      - name: Check private session changes across two tabs
+        run: node tests/session-browser.mjs
       - name: Rehearse a filing and correction in Chrome
         run: node tests/stream-browser.mjs
       - uses: actions/setup-python@v5

@@ -1,3 +1,4 @@
+import { workspaceFetch } from './owner'
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useState, useEffect, useMemo } from 'react'
 import {
@@ -31,7 +32,7 @@ import './desk.css'
 import { MainNav, Tools } from './Navigation'
 import './home.css'
 import './edition.css'
-import { Access } from './Access'
+import { Access, SignOut } from './Access'
 import Analyst from './Analyst'
 import { defaults, sequential, signed, tone, type Company, type Snapshot } from './finance'
 import { Logo, State, Modal, useData } from './common'
@@ -76,7 +77,7 @@ function Directory({
   useEffect(() => {
     if (!live) return
     const c = new AbortController()
-    fetch('/api/v1/directory', { signal: c.signal })
+    workspaceFetch('/api/v1/directory', { signal: c.signal })
       .then((r) => r.json())
       .then((rows) => {
         if (!c.signal.aborted && Array.isArray(rows)) index(rows)
@@ -350,7 +351,13 @@ function App() {
     document.title =
       'MarginWatch — ' + (view === 4 ? labels[tab] || 'Margin risk overview' : views[view].title)
   }, [view, section])
-  if (!state.data) return <State {...state} />
+  if (!state.data)
+    return (
+      <>
+        {state.error && <SignOut />}
+        <State {...state} />
+      </>
+    )
   const data = state.data
   const ask = (value: string) => {
     chooseScope(value)
@@ -552,6 +559,7 @@ function App() {
       {popup === 'tools' && <Tools close={close} go={go} ask={() => ask('MARKET')} />}
       {popup === 'help' && (
         <Modal title="Using MarginWatch" close={close}>
+          <SignOut />
           {data.monitoring && (
             <>
               <h3>Where to start</h3>

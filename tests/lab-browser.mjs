@@ -28,7 +28,11 @@ try {
   }
   const base = publicUrl || (await app.listen({ host: '127.0.0.1', port: 0 }))
   browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const page = await browser.newPage({ viewport: { width: 1380, height: 946 }, reducedMotion: 'reduce' })
+  const context = await browser.newContext({
+    viewport: { width: 1380, height: 946 },
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
   const issues = []
   page.on('pageerror', (e) => issues.push(e.message))
   page.on('response', (r) => {
@@ -119,8 +123,14 @@ try {
     await page.reload()
     await btn('Update rules').waitFor()
     await snap('inbox')
+    const peer = await context.newPage()
+    peer.setDefaultTimeout(12000)
+    await peer.goto(base + '/#alerts')
+    await peer.getByRole('button', { name: 'Update rules', exact: true }).waitFor()
     await btn('Pause').click()
     await btn('Save and scan').waitFor()
+    await peer.getByRole('button', { name: 'Save and scan', exact: true }).waitFor()
+    await peer.close()
     await btn('Sign out').click()
     await btn('Sign in').waitFor()
   }

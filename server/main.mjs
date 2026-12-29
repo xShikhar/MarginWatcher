@@ -1,4 +1,5 @@
 import { buildApp } from './api.mjs'
+import { publicHost } from './vault.mjs'
 import { readFileSync } from 'node:fs'
 const dev = process.argv.includes('--dev')
 function secret(name) {
@@ -24,6 +25,8 @@ async function launch() {
       throw Error('Invalid MW_USERS_JSON')
     }
   }
+  if (publicHost() && !process.env.MW_PUBLIC_ORIGIN)
+    throw Error('Configure MW_PUBLIC_ORIGIN for public deployment')
   return buildApp({
     serve: !dev,
     logger: true,

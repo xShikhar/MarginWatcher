@@ -1,3 +1,4 @@
+import { workspaceFetch } from './owner'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowDownRight,
@@ -19,7 +20,7 @@ export function useData<T>(endpoint: string | null, keepOnError = false) {
   useEffect(() => {
     if (!endpoint) return
     const c = new AbortController()
-    fetch('/api/v1/' + endpoint, {
+    workspaceFetch('/api/v1/' + endpoint, {
       signal: AbortSignal.any([c.signal, AbortSignal.timeout(15000)]),
     })
       .then(async (r) => {

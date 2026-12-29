@@ -9,6 +9,7 @@ export function configuredOrigin(value) {
   if (
     !url ||
     url.protocol !== 'https:' ||
+    !/^https:\/\/[^\s\\/?#@]+\/?$/i.test(value) ||
     url.username ||
     url.password ||
     url.pathname !== '/' ||
@@ -42,7 +43,7 @@ export function allowedRequest(req, { origin, required, secure }) {
 export function requestBudget(clock = Date.now) {
   const users = new Map()
   return (owner, resource) => {
-    const ai = resource === '/api/v1/analyst'
+    const ai = resource === '/api/v1/analyst' || resource === '/api/v1/wire/search'
     const key = owner + (ai ? '/ai' : '/api')
     const capacity = ai ? 12 : 120,
       interval = ai ? 3000 : 200

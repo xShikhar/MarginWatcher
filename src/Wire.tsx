@@ -1,3 +1,4 @@
+import { workspaceFetch } from './owner'
 import { useState, useEffect, useRef } from 'react'
 import { ArrowUpRight, Search, Sparkles, Star, Download, ArrowRight, Radio } from 'lucide-react'
 import { useData, Pagination, State } from './common'
@@ -150,7 +151,7 @@ export function WirePage({
     const c = new AbortController()
     stop.current = c
     try {
-      const res = await fetch('/api/v1/wire/search', {
+      const res = await workspaceFetch('/api/v1/wire/search', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...filters, after, q: typed.trim() }),

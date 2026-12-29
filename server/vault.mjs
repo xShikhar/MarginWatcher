@@ -10,7 +10,7 @@ const encode = (secret, salt) =>
 const digest = (s) => createHash('sha256').update(s).digest('hex')
 const token = (req) =>
   digest((req.headers.cookie || '').match(/(?:^|;\s*)mw_session=([a-f0-9]{64})(?:;|$)/)?.[1] || '')
-const publicHost = () =>
+export const publicHost = () =>
   Boolean(
     process.env.RAILWAY_ENVIRONMENT_ID ||
     process.env.MW_PUBLIC_ORIGIN ||
@@ -115,11 +115,27 @@ export async function mountVault(
     res.header('cache-control', 'private, no-store')
     if (!allowedRequest(req, { origin, required, secure }))
       return res.code(403).send({ message: 'Same origin required' })
-    const s = sessions.get(token(req))
-    req.account = enabled ? (s && s.until > Date.now() ? s.name : null) : 'local'
+    const key = token(req)
+    let s = sessions.get(key)
+    if (s && s.until <= Date.now()) {
+      expire(key)
+      s = null
+    }
+    req.account = enabled ? (s?.name ?? null) : 'local'
+    // This identifier only binds a tab to its login. The HttpOnly cookie
+    // remains the sole credential. EventSource cannot set custom headers.
+    const view =
+      req.headers['x-mw-view'] ?? (path === '/api/v1/live/events' ? req.query?.view : undefined)
+    if (view !== undefined && view !== s?.view)
+      return res.code(401).send({ message: 'Workspace session changed' })
     if (path !== '/api/session' && !req.account)
       return res.code(401).send({ message: 'Sign in required' })
-    if (enabled && req.account && path !== '/api/session' && !budget(req.account, path))
+    if (
+      enabled &&
+      req.account &&
+      path !== '/api/session' &&
+      !budget(req.account, req.routeOptions?.url ?? path)
+    )
       return res
         .header('retry-after', '3')
         .code(429)
@@ -130,7 +146,10 @@ export async function mountVault(
     return body
   })
   const session = (name) => ({ enabled, account: name, authenticated: !!name })
-  app.get('/api/session', async (req) => session(req.account))
+  app.get('/api/session', async (req) => ({
+    ...session(req.account),
+    view: sessions.get(token(req))?.view,
+  }))
   const cookie = (value, seconds) =>
     'mw_session=' +
     value +
@@ -175,8 +194,9 @@ export async function mountVault(
     const existing = [...sessions].filter(([, s]) => s.name === name)
     if (existing.length >= 8) expire(existing[0][0])
     const id = randomBytes(32).toString('hex')
-    sessions.set(digest(id), { name, until: Date.now() + ttl * 1000 })
-    return res.header('set-cookie', cookie(id, ttl)).send(session(name))
+    const view = randomBytes(16).toString('hex')
+    sessions.set(digest(id), { name, view, until: Date.now() + ttl * 1000 })
+    return res.header('set-cookie', cookie(id, ttl)).send({ ...session(name), view })
   })
   app.delete('/api/session', async (req, res) => {
     if (req.headers['x-mw-action'] !== 'session') return res.code(403).send({})
@@ -192,6 +212,12 @@ export async function mountVault(
     const unread = db.prepare('SELECT count(*) n FROM alerts WHERE owner=? AND seen=0').get(owner).n
     return { ...session(owner), items, unread, rules: prefs.get(owner) || null }
   }
+  // A change to a rule or a read receipt can leave max(seq) unchanged.
+  // Track revisions per owner, including when no new alert is inserted.
+  const started = Date.now()
+  const revisions = new Map()
+  const version = (owner) => revisions.get(owner) ?? started
+  const touch = (owner) => revisions.set(owner, Math.max(Date.now(), version(owner) + 1))
   const insert = db.prepare(
     'INSERT OR IGNORE INTO alerts(owner,event,code,title,body,at) VALUES(?,?,?,?,?,?)',
   )
@@ -200,6 +226,7 @@ export async function mountVault(
     db.prepare(
       'DELETE FROM alerts WHERE owner=? AND seq<(SELECT seq FROM alerts WHERE owner=? ORDER BY seq DESC LIMIT 1 OFFSET 999)',
     ).run(owner, owner)
+    touch(owner)
     if (!queued) {
       queued = true
       queueMicrotask(() => {
@@ -216,8 +243,8 @@ export async function mountVault(
     if (r.action === 'read' && Number.isSafeInteger(r.through)) {
       db.prepare('UPDATE alerts SET seen=1 WHERE owner=? AND seq<=?').run(owner, r.through)
     } else if (r.action === 'pause') {
-      prefs.delete(owner)
       db.prepare('DELETE FROM rules WHERE owner=?').run(owner)
+      prefs.delete(owner)
     } else if (
       r.action === 'save' &&
       Array.isArray(r.codes) &&
@@ -241,6 +268,7 @@ export async function mountVault(
       prefs.set(owner, config)
       evaluate()
     } else return res.code(400).send({ message: 'Invalid watchlist or threshold' })
+    touch(owner)
     changed()
     return inbox(owner)
   })
@@ -294,8 +322,7 @@ export async function mountVault(
     watch: () => prefs.get(permitted)?.codes || [],
     allCodes: () => [...new Set([...prefs.values()].flatMap((r) => r.codes))].sort(),
     allows: (name) => name === permitted,
-    version: (name) =>
-      db.prepare('SELECT coalesce(max(seq),0) n FROM alerts WHERE owner=?').get(name).n,
+    version,
     signalUpdates(rows) {
       for (const [owner, rule] of prefs) {
         for (const r of rows) {

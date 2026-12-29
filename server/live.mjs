@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { ledger } from './ledger.mjs'
+import { publicHost } from './vault.mjs'
 import { inference } from './inference.mjs'
 import { collector } from './collector.mjs'
 import { answer } from './analyst.mjs'
@@ -36,7 +37,8 @@ export function mountLive(app, overview, options = {}, vault) {
     token: options.token,
     request: options.request,
     watch: vault.watch,
-    localSecrets: process.env.MW_LOCAL_ONLY === '1' && home === '/data' ? home : null,
+    localSecrets:
+      process.env.MW_LOCAL_ONLY === '1' && !publicHost() && home === '/data' ? home : null,
     onTrades: vault.trades,
     onBulletins: vault.bulletins,
   })

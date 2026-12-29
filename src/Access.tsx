@@ -2,13 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ShieldCheck, BellRing, LogOut, Radio, Inbox, ArrowUpRight } from 'lucide-react'
 import { State, useData } from './common'
 import { clock, type LiveStatus } from './live'
-import { setOwner } from './owner'
-type Session = { enabled: boolean; account: string | null; authenticated: boolean }
+import { setOwner, privateWorkspace, workspaceFetch } from './owner'
+type Session = { enabled: boolean; account: string | null; authenticated: boolean; view?: string }
 type Rule = { codes: string[]; move: number; volume: number; saved: number }
 type Message = { seq: number; title: string; body: string; at: number; seen: number; code: string }
 type Mail = Session & { rules: Rule | null; unread: number; items: Message[] }
 const api = (url: string, action: string, body?: unknown, method = 'POST') =>
-  fetch('/api/' + url, {
+  workspaceFetch('/api/' + url, {
     method,
     headers: { 'Content-Type': 'application/json', 'x-mw-action': action },
     body: JSON.stringify(body ?? {}),
@@ -19,19 +19,28 @@ export function Access({ children }: { children: ReactNode }) {
     [message, note] = useState(''),
     [busy, lock] = useState(false)
   function apply(s: Session) {
-    setOwner(s.enabled ? s.account : null)
+    setOwner(s.enabled ? s.account : null, s.view)
     set(s)
   }
   useEffect(() => {
     let active = true
+    const refresh = () => {
+      if (!active) return
+      active = false
+      document.documentElement.style.visibility = 'hidden'
+      location.reload()
+    }
     const read = async () => {
       try {
-        const r = await fetch('/api/session', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
+        const r = await fetch('/api/session', {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10000),
+        })
         if (!r.ok) throw Error()
         const s: Session = await r.json()
         if (!active) return
-        if (state?.authenticated && s.account !== state.account) {
-          location.reload()
+        if (state?.authenticated && (s.account !== state.account || s.view !== state.view)) {
+          refresh()
           return
         }
         apply(s)
@@ -44,14 +53,24 @@ export function Access({ children }: { children: ReactNode }) {
       return () => {
         active = false
       }
+    const channel = sessionChannel()
+    if (channel) channel.onmessage = () => void read()
+    const restored = (e: PageTransitionEvent) => {
+      if (e.persisted) void read()
+    }
+    window.addEventListener('pageshow', restored)
+    window.addEventListener('mw-session-ended', refresh)
     const timer = setInterval(read, 30000)
     window.addEventListener('focus', read)
     return () => {
       active = false
+      channel?.close()
+      window.removeEventListener('pageshow', restored)
+      window.removeEventListener('mw-session-ended', refresh)
       clearInterval(timer)
       window.removeEventListener('focus', read)
     }
-  }, [state?.account, state?.enabled])
+  }, [state?.account, state?.enabled, state?.view])
   if (state?.authenticated) return children
   return (
     <main className="gate panel">
@@ -77,8 +96,10 @@ export function Access({ children }: { children: ReactNode }) {
                 name: data.get('name'),
                 password: data.get('password'),
               })
-              if (r.ok) apply(await r.json())
-              else
+              if (r.ok) {
+                apply(await r.json())
+                announceSessionChange()
+              } else
                 note(
                   r.status === 429
                     ? 'Please wait a minute before trying again.'
@@ -91,7 +112,10 @@ export function Access({ children }: { children: ReactNode }) {
             }
           }}
         >
-          <p>Find Indian companies at risk of a drop in operating margin. Sign in to review the rankings and filings.</p>
+          <p>
+            Find Indian companies at risk of a drop in operating margin. Sign in to review the
+            rankings and filings.
+          </p>
           <label>
             Username
             <input name="name" autoComplete="username" required maxLength={64} />
@@ -115,6 +139,43 @@ export function Access({ children }: { children: ReactNode }) {
     </main>
   )
 }
+function sessionChannel() {
+  try {
+    return new BroadcastChannel('mw-session')
+  } catch {
+    return null
+  }
+}
+function announceSessionChange() {
+  const channel = sessionChannel()
+  channel?.postMessage('changed')
+  channel?.close()
+}
+export function SignOut() {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  if (!privateWorkspace()) return null
+  async function logout() {
+    setBusy(true)
+    try {
+      const result = await api('session', 'session', {}, 'DELETE')
+      if (!result.ok) throw Error()
+      announceSessionChange()
+      window.dispatchEvent(new Event('mw-session-ended'))
+    } catch {
+      setFailed(true)
+      setBusy(false)
+    }
+  }
+  return (
+    <div>
+      <button className="button" disabled={busy} onClick={logout}>
+        <LogOut /> Sign out
+      </button>
+      {failed && <p role="alert">Sign-out failed. Check your connection and try again.</p>}
+    </div>
+  )
+}
 export function Alerts({
   codes,
   settings,
@@ -132,24 +193,23 @@ export function Alerts({
   const req = useData<Mail>('inbox?version=' + (live?.inbox || 0) + '&refresh=' + refresh)
   const d = req.data || req.previous
   const b = live?.desk?.broker
-  if (!d) return <State {...req} />
+  if (!d)
+    return (
+      <>
+        <SignOut />
+        <State {...req} />
+      </>
+    )
   async function action(name: string) {
     lock(true)
     note('')
     try {
-      const r =
-        name === 'out'
-          ? await api('session', 'session', {}, 'DELETE')
-          : await api('v1/inbox', 'inbox', {
-              action: name,
-              ...(name === 'save' ? { codes, ...settings } : {}),
-              through: d?.items[0]?.seq,
-            })
+      const r = await api('v1/inbox', 'inbox', {
+        action: name,
+        ...(name === 'save' ? { codes, ...settings } : {}),
+        through: d?.items[0]?.seq,
+      })
       if (!r.ok) throw Error()
-      if (name === 'out') {
-        location.reload()
-        return
-      }
       note(
         name === 'save'
           ? 'Rules saved. The latest close has been checked.'
@@ -178,11 +238,7 @@ export function Alerts({
             {d.enabled ? d.account : 'Local workspace'} · {d.unread} unread · latest 100 shown
           </p>
         </div>
-        {d.enabled && (
-          <button className="button" disabled={busy} onClick={() => action('out')}>
-            <LogOut /> Sign out
-          </button>
-        )}
+        <SignOut />
       </div>
       <div className="labGrid">
         <section className="panel labSettings">
@@ -207,8 +263,8 @@ export function Alerts({
             <span>{settings.volume}× volume</span>
           </div>
           <p>
-            Save your stock codes and thresholds to this server. Holdings and trade costs stay in this
-            browser. <a href="#desk">Edit watchlist and signals</a>
+            Save your stock codes and thresholds to this server. Holdings and trade costs stay in
+            this browser. <a href="#desk">Edit watchlist and signals</a>
           </p>
           <div className="row wrap">
             <button
@@ -271,14 +327,18 @@ export function Alerts({
           <h2>
             <Inbox /> Activity
           </h2>
-          <button className="button small" disabled={busy || !d.unread} onClick={() => action('read')}>
+          <button
+            className="button small"
+            disabled={busy || !d.unread}
+            onClick={() => action('read')}
+          >
             Mark all read
           </button>
         </div>
         <p>
           New BSE notices and validated results, closing moves and volume spikes, plus the first
-          qualifying trade in each direction per day when enabled. Close alerts require ₹1 crore turnover
-          and 100 trades. Alerts stay in this inbox.
+          qualifying trade in each direction per day when enabled. Close alerts require ₹1 crore
+          turnover and 100 trades. Alerts stay in this inbox.
         </p>
         {d.items.map((m) => (
           <a key={m.seq} className="labMessage" href={'#desk/' + m.code}>

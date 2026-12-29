@@ -11,6 +11,8 @@ test('Deployment accepts only an HTTPS origin and isolates per-account budgets',
     'https://desk.example/other',
     'https://desk.example/?token=test',
     'https://me@desk.example',
+    'https://desk.example/path/..',
+    'https://desk.example/?',
     'invalid',
   ])
     assert.throws(() => configuredOrigin(invalid))
@@ -19,6 +21,7 @@ test('Deployment accepts only an HTTPS origin and isolates per-account budgets',
   const ai = '/api/v1/analyst'
   for (let i = 0; i < 12; i++) assert.ok(allow('one', ai))
   assert.equal(allow('one', ai), false)
+  assert.equal(allow('one', '/api/v1/wire/search'), false)
   assert.equal(allow('two', ai), true)
   assert.equal(allow('one', '/api/v1/history'), true)
   t += 3000
@@ -65,8 +68,14 @@ test('Signing out closes an active private event stream', async () => {
     })
     assert.equal(login.status, 200)
     const cookie = login.headers.get('set-cookie').split(';')[0]
-    await login.json()
-    const events = await fetch(url + '/api/v1/live/events', {
+    const { view } = await login.json()
+    const denied = await fetch(url + '/api/v1/live/events?view=stale', {
+      headers: { cookie },
+      signal: AbortSignal.timeout(5000),
+    })
+    assert.equal(denied.status, 401)
+    await denied.json()
+    const events = await fetch(url + '/api/v1/live/events?view=' + view, {
       headers: { cookie },
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
     })
@@ -123,6 +132,58 @@ test('A pinned public origin requires a secure sign-in and never caches private 
     })
     assert.equal(logout.statusCode, 200)
     assert.equal((await get({ cookie })).statusCode, 401)
+  } finally {
+    await app.close()
+  }
+})
+
+test('A stale tab cannot change or read another login, and a view alone grants no access', async () => {
+  const users = { casey: randomBytes(22).toString('hex'), cam: randomBytes(22).toString('hex') }
+  const app = await buildApp({
+    serve: false,
+    auth: { users, required: true, secure: false },
+  })
+  const login = async (name, cookie = '') => {
+    const r = await app.inject({
+      method: 'POST',
+      url: '/api/session',
+      headers: { cookie, 'x-mw-action': 'session' },
+      payload: { name, password: users[name] },
+    })
+    assert.equal(r.statusCode, 200)
+    return { cookie: r.headers['set-cookie'].split(';')[0], view: r.json().view }
+  }
+  try {
+    const first = await login('casey')
+    const second = await login('cam', first.cookie)
+    assert.match(second.view, /^[a-f0-9]{32}$/)
+    assert.notEqual(first.view, second.view)
+    const stale = { cookie: second.cookie, 'x-mw-view': first.view }
+    const inbox = '/api/v1/inbox'
+    const read = (headers) => app.inject({ url: inbox, headers })
+    assert.equal((await read(stale)).statusCode, 401)
+    assert.equal((await read({ cookie: first.cookie })).statusCode, 401)
+    assert.equal((await read({ 'x-mw-view': second.view })).statusCode, 401)
+    const save = await app.inject({
+      method: 'POST',
+      url: inbox,
+      headers: { ...stale, 'x-mw-action': 'inbox' },
+      payload: { action: 'save', codes: ['500011'], move: 2, volume: 2 },
+    })
+    assert.equal(save.statusCode, 401)
+    const logout = await app.inject({
+      method: 'DELETE',
+      url: '/api/session',
+      headers: { ...stale, 'x-mw-action': 'session' },
+    })
+    assert.equal(logout.statusCode, 401)
+    const result = await read({ cookie: second.cookie, 'x-mw-view': second.view })
+    assert.equal(result.statusCode, 200)
+    assert.equal(result.json().account, 'cam')
+    assert.equal(result.json().rules, null)
+    const session = await app.inject({ url: '/api/session', headers: { cookie: second.cookie } })
+    assert.equal(session.json().view, second.view)
+    assert.match(session.headers['cache-control'], /private, no-store/)
   } finally {
     await app.close()
   }
