@@ -43,9 +43,13 @@ export type Wire = { items: Bulletin[]; page: number; total: number; size: numbe
 export type Holding = { qty: number; cost: number; isin: string }
 export type Book = Record<string, Holding>
 export type Detail = { prices: (Price & { day: string })[]; news: Wire }
-export const price = (x: number) =>
-  '₹' + x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export const number = (x: number) => x.toLocaleString('en-IN', { maximumFractionDigits: 0 })
+const amountFormat = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+const countFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+export const price = (x: number) => '₹' + amountFormat.format(x)
+export const number = (x: number) => countFormat.format(x)
 export const delta = (x: number, u = '%') => (x > 0 ? '+' : '') + x.toFixed(2) + u
 export const shade = (x: number) => (x > 0 ? 'up' : x < 0 ? 'down' : '')
 export const dayLabel = (v?: string) =>

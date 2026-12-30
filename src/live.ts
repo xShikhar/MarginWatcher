@@ -178,6 +178,10 @@ export function useLive(enabled: boolean, needCatalog: boolean) {
       wire = n
     }
     const stream = new EventSource(liveEventsUrl())
+    stream.addEventListener?.('terminal', (e: MessageEvent) => {
+      if (!disposed && !document.hidden && location.hash.startsWith('#terminal'))
+        window.dispatchEvent(new CustomEvent('mw-terminal', { detail: JSON.parse(e.data) }))
+    })
     stream.onmessage = (e) => void handler(JSON.parse(e.data))
     stream.onerror = () => connect(false)
     const sync = async () => {

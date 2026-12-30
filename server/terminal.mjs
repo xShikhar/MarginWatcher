@@ -1,7 +1,7 @@
 // Private, read-only price workspace. The client selects BSE codes, never URLs or credentials.
 const day = 86400000
 export const dateIST = (ms) => new Date(ms + 19800000).toISOString().slice(0, 10)
-const indices = new Map([
+export const indices = new Map([
   ['NSE_INDEX|Nifty 50', 'NIFTY 50'],
   ['BSE_INDEX|SENSEX', 'SENSEX'],
   ['NSE_INDEX|Nifty Bank', 'BANK NIFTY'],
@@ -137,33 +137,29 @@ export function createTerminal({ credential, lookup, focus, http = fetch, now = 
       ready()
       const selected = instrument(code)
       if (!selected) throw Error('Unknown instrument')
-      focus(code)
+      focus(code, list)
       const keys = new Map()
       for (const id of new Set([code, ...list])) {
         const key = instrument(id)
         if (key) keys.set(key, id)
       }
-      const status = await get('v2/market/status/BSE', 30000, (d) =>
+      const statusRequest = get('v2/market/status/BSE', 30000, (d) =>
         d.exchange === 'BSE' && typeof d.status === 'string' ? d.status : 'UNKNOWN',
       ).catch(() => 'UNKNOWN')
-      const open = status === 'NORMAL_OPEN'
       const query = [...keys.keys(), ...indices.keys()].sort().map(encodeURIComponent).join(',')
-      const data = await get(
-        'v2/market-quote/quotes?instrument_key=' + query,
-        open || status === 'UNKNOWN' ? 4200 : 30000,
-        (d) => {
-          const quotes = {},
-            benchmarks = {}
-          for (const row of Object.values(d)) {
-            const q = terminalQuote(row)
-            if (!q) continue
-            const key = row.instrument_token
-            if (indices.has(key)) benchmarks[indices.get(key)] = { last: q.last, change: q.change }
-            if (keys.has(key)) quotes[keys.get(key)] = q
-          }
-          return { quotes, benchmarks, at: now() }
-        },
-      )
+      const quoteRequest = get('v2/market-quote/quotes?instrument_key=' + query, 4200, (d) => {
+        const quotes = {},
+          benchmarks = {}
+        for (const row of Object.values(d)) {
+          const q = terminalQuote(row)
+          if (!q) continue
+          const key = row.instrument_token
+          if (indices.has(key)) benchmarks[indices.get(key)] = { last: q.last, change: q.change }
+          if (keys.has(key)) quotes[keys.get(key)] = q
+        }
+        return { quotes, benchmarks, at: now() }
+      })
+      const [status, data] = await Promise.all([statusRequest, quoteRequest])
       return {
         status,
         at: data.at,
@@ -178,6 +174,60 @@ export function createTerminal({ credential, lookup, focus, http = fetch, now = 
           at: q.at,
         })),
       }
+    },
+    async research(code) {
+      const key = instrument(code)
+      if (!key) throw Error('Unknown instrument')
+      const [news, ratios] = await Promise.allSettled([
+        get(
+          'v2/news?category=instrument_keys&instrument_keys=' + encodeURIComponent(key),
+          90000,
+          (d) => {
+            const articles = []
+            for (const item of Array.isArray(d[key]) ? d[key] : []) {
+              if (
+                typeof item?.heading !== 'string' ||
+                !item.heading.trim() ||
+                !Number.isSafeInteger(item.published_time) ||
+                item.published_time < 1 ||
+                item.published_time > now() + 60000
+              )
+                continue
+              let url
+              try {
+                url = new URL(item.article_link)
+              } catch {
+                continue
+              }
+              if (
+                url.origin !== 'https://upstox.com' ||
+                url.username ||
+                url.password ||
+                !url.pathname.startsWith('/news/')
+              )
+                continue
+              articles.push({
+                headline: item.heading.trim().slice(0, 300),
+                url: url.origin + url.pathname,
+                at: item.published_time,
+              })
+            }
+            return articles.sort((a, b) => b.at - a.at).slice(0, 6)
+          },
+        ),
+        get('v2/fundamentals/' + key.split('|')[1] + '/key-ratios', 3600000, (d) => {
+          if (!Array.isArray(d)) throw Error('Invalid ratios')
+          return d
+            .filter((x) =>
+              [x?.name, x?.company_value, x?.sector_value].every(
+                (v) => typeof v === 'string' && v.length <= 48,
+              ),
+            )
+            .slice(0, 12)
+            .map((x) => ({ name: x.name, value: x.company_value, sector: x.sector_value }))
+        }),
+      ])
+      return { news: news.value ?? null, ratios: ratios.value ?? null }
     },
     async chart(code, range) {
       const key = instrument(code)
@@ -266,6 +316,9 @@ export function mountTerminal(app, desk, vault) {
   }
   route('board', 'watch', { type: 'string', pattern: '^(?:[0-9]{6}(?:,[0-9]{6}){0,199})?$' }, (q) =>
     desk.terminal.board(q.code, q.watch ? q.watch.split(',') : []),
+  )
+  route('research', 'view', { type: 'string', enum: ['company'] }, (q) =>
+    desk.terminal.research(q.code),
   )
   route('chart', 'interval', { type: 'string', enum: [...periods.keys()] }, (q) =>
     desk.terminal.chart(q.code, q.interval),

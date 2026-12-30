@@ -1,0 +1,75 @@
+.coMark {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e0ebff;
+  color: #294f9e;
+  font: 700 10px/1 var(--display);
+  letter-spacing: -0.025em;
+  flex: none;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 0 0 1px #8293b526;
+}
+.cm1 {
+  background: #ffebd3;
+  color: #923a0d;
+}
+.cm2 {
+  background: #d9f4ea;
+  color: #086157;
+}
+.cm3 {
+  background: #e9e5ff;
+  color: #5140a5;
+}
+.cm4 {
+  background: #ffdee5;
+  color: #973957;
+}
+.cm5 {
+  background: #d2f0fa;
+  color: #165673;
+}
+.cm6 {
+  background: #f6efcb;
+  color: #77572a;
+}
+.cmHero {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+.coMark img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  object-fit: contain;
+  background: #fff;
+  pointer-events: none;
+}
+.coMark img.ready {
+  opacity: 1;
+}
+.coMark img[hidden] {
+  display: none;
+}
+.stockName .coMark {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 490px) {
+  .cmHero {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+}

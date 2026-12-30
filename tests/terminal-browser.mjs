@@ -18,9 +18,22 @@ try {
   })
   const button = (name) => page.getByRole('button', { name, exact: true })
   const graph = page.locator('.ttCanvas canvas').first()
+  await page.addInitScript(() => {
+    window.terminalMetrics = { packets: 0, books: 0, indices: 0 }
+    window.addEventListener('mw-terminal', ({ detail }) => {
+      const m = window.terminalMetrics
+      m.packets++
+      m.books += detail.books.length
+      m.indices += detail.points.filter((x) => x.code.startsWith('@')).length
+    })
+  })
   await page.goto(base + '/#terminal')
   await graph.waitFor()
   await page.locator('.ttTape').waitFor()
+  await page
+    .locator('.ttBottom')
+    .getByText(/5m bars/)
+    .waitFor()
   const watch = page.locator('.ttSelect')
   assert.ok((await watch.count()) > 0)
   assert.ok((await page.locator('.ttTape strong').count()) > 0)
@@ -42,6 +55,39 @@ try {
     first,
   )
   await graph.waitFor()
+  await page
+    .locator('.ttBottom')
+    .getByText(/5m bars/)
+    .waitFor()
+  await button('Plan').click()
+  const fields = page.locator('.ttFields input')
+  for (const [i, value] of ['100', '95', '110', '350', '10000'].entries())
+    await fields.nth(i).fill(value)
+  assert.match(await page.locator('.ttSizing').innerText(), /70 shares/)
+  await button('Short').click()
+  assert.equal(await page.locator('.ttSizing').count(), 0)
+  await button('Close planner').click()
+  await button('Trades').click()
+  await page.locator('.ttPrints').waitFor()
+  await button('Depth').click()
+  const company = page.waitForResponse((r) => r.url().includes('/terminal/research?') && r.ok())
+  await button('Ratios').click()
+  await company
+  await button('News').click()
+  await button('Filings').click()
+  assert.ok(await page.locator('.ttCompany .coMark').count())
+  if (process.env.TEST_OPEN_SESSION === '1') {
+    await page.waitForFunction(
+      () => window.terminalMetrics.books > 0 && window.terminalMetrics.indices > 0,
+    )
+    assert.ok(await page.locator('.coMark img.ready').count())
+    console.log('PASS trading session · received private depth and index updates')
+  }
+  await page.keyboard.press('/')
+  await page.waitForFunction(
+    () => document.activeElement === document.querySelector('.ttSearch input'),
+  )
+  await search.blur()
   await button('Remove from watchlist').click()
   await button('Add to watchlist').click()
   await button('EMA 20').click()
@@ -88,7 +134,7 @@ try {
   await page.locator('.ttRoot').waitFor({ state: 'detached' })
   assert.deepEqual(errors, [])
   console.log(
-    'PASS terminal · chart, intervals, symbol changes, search, watchlist, zoom, overlays, focus, CSV, dark mode and responsive layouts',
+    'PASS terminal · chart, intervals, symbol changes, search, watchlist, zoom, overlays, focus, CSV, planning, research, trades, icons, dark mode and responsive layouts',
   )
 } finally {
   await browser.close()

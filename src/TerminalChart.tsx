@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AreaSeries,
   CandlestickSeries,
@@ -31,8 +31,8 @@ const calendar = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
   timeZone: 'Asia/Kolkata',
 })
-const val = (n: number) =>
-  n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const val = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  .format
 const up = '#07977e',
   down = '#df5061'
 function indicators(bars: Bar[]) {
@@ -60,7 +60,8 @@ function indicators(bars: Bar[]) {
   }
   return { ema, vwap }
 }
-export function Chart({
+export type Levels = { entry: number; stop: number; target: number }
+export const Chart = memo(function Chart({
   bars,
   span,
   dark,
@@ -69,6 +70,7 @@ export function Chart({
   vwap,
   reference,
   identity,
+  plan,
 }: {
   bars: Bar[]
   span: Span
@@ -77,13 +79,18 @@ export function Chart({
   ema: boolean
   vwap: boolean
   reference: number | null
+  plan?: Levels
   identity: string
 }) {
   const host = useRef<HTMLDivElement>(null),
     chartRef = useRef<IChartApi | null>(null)
   const [cursor, select] = useState<number>()
   const intraday = !span.endsWith('D') && !span.endsWith('W')
-  const points = useMemo(() => indicators(bars), [bars])
+  const points = useMemo(
+    () => (ema || (intraday && vwap) ? indicators(bars) : { ema: [], vwap: [] }),
+    [bars, ema, intraday, vwap],
+  )
+  const overlayPlan = useRef<((plan?: Levels) => void) | null>(null)
   const latest = bars.at(-1)!
   const row = cursor === undefined ? latest : (bars.find((b) => toTime(b[0]) === cursor) ?? latest)
   const paint = useRef<((rows: Bar[], data: typeof points, prev: number | null) => void) | null>(
@@ -167,27 +174,68 @@ export function Chart({
     let previous: number | null = null,
       guide: ReturnType<typeof series.createPriceLine> | undefined,
       first = true
+    let prior: Bar[] | undefined
+    const guides: ReturnType<typeof series.createPriceLine>[] = []
+    overlayPlan.current = (plan) => {
+      for (const g of guides) series.removePriceLine(g)
+      guides.length = 0
+      if (!plan) return
+      for (const [title, value, color] of [
+        ['Entry', plan.entry, blue],
+        ['Stop', plan.stop, down],
+        ['Target', plan.target, up],
+      ] as const)
+        guides.push(
+          series.createPriceLine({
+            title,
+            price: value,
+            color,
+            lineWidth: 1,
+            lineStyle: LineStyle.Dashed,
+            axisLabelVisible: true,
+          }),
+        )
+    }
     chartRef.current = chart
     chart.subscribeCrosshairMove((p) => select(p.time == null ? undefined : Number(p.time)))
     paint.current = (rows, levels, prev) => {
       const time = chart.timeScale(),
         range = time.getVisibleLogicalRange()
-      const numeric = rows.map(([t, open, high, low, close]) => ({
+      const n = rows.length
+      // Live ticks share the history prefix. Refresh all series only on a new history response.
+      const incremental =
+        !!prior &&
+        (n === prior.length || n === prior.length + 1) &&
+        rows[0] === prior[0] &&
+        rows[n - 2] === prior[n - 2] &&
+        rows[n - 1][0] >= prior[prior.length - 1][0]
+      const numeric = ([t, open, high, low, close]: Bar) => ({
         time: toTime(t),
         open,
         high,
         low,
         close,
         value: close,
-      }))
-      series.setData(numeric)
-      volume.setData(
-        rows.flatMap(([t, o, , , c, v]) =>
-          v == null ? [] : [{ time: toTime(t), value: v, color: (c >= o ? up : down) + '70' }],
-        ),
-      )
-      m?.setData(levels.ema)
-      w?.setData(levels.vwap)
+      })
+      const histogram = ([t, o, , , c, v]: Bar) => ({
+        time: toTime(t),
+        value: v ?? 0,
+        color: (c >= o ? up : down) + '70',
+      })
+      if (incremental) {
+        const last = rows[n - 1],
+          time = toTime(last[0])
+        series.update(numeric(last))
+        if (last[5] != null) volume.update(histogram(last))
+        if (m && levels.ema.at(-1)?.time === time) m.update(levels.ema.at(-1)!)
+        if (w && levels.vwap.at(-1)?.time === time) w.update(levels.vwap.at(-1)!)
+      } else {
+        series.setData(rows.map(numeric))
+        volume.setData(rows.filter((row) => row[5] != null).map(histogram))
+        m?.setData(levels.ema)
+        w?.setData(levels.vwap)
+      }
+      prior = rows
       if (prev !== previous) {
         if (guide) series.removePriceLine(guide)
         guide =
@@ -219,14 +267,19 @@ export function Chart({
       if (first) {
         first = false
         reset.current()
-      } else if (range && range.to < rows.length - 3) time.setVisibleLogicalRange(range)
+      } else if (!incremental && range && range.to < rows.length - 3)
+        time.setVisibleLogicalRange(range)
     }
     return () => {
+      overlayPlan.current = null
       paint.current = null
       chartRef.current = null
       chart.remove()
     }
   }, [identity, dark, span, area, ema, vwap, intraday])
+  useEffect(() => {
+    overlayPlan.current?.(plan)
+  }, [plan, identity, dark, span, area, ema, vwap])
   useEffect(() => {
     paint.current?.(bars, points, reference)
   }, [bars, points, reference, identity, dark, span, area, ema, vwap])
@@ -268,4 +321,4 @@ export function Chart({
       </div>
     </>
   )
-}
+})

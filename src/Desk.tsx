@@ -1,3 +1,4 @@
+import { CompanyMark } from './CompanyMark'
 import { useState, useEffect, useMemo, lazy } from 'react'
 import {
   Activity,
@@ -16,7 +17,7 @@ import {
   TrendingDown,
   ArrowUpRight,
 } from 'lucide-react'
-import { useData, State, Pagination, Logo } from './common'
+import { useData, State, Pagination } from './common'
 import { type Company } from './finance'
 import { clock, type LinkState } from './live'
 import {
@@ -757,11 +758,7 @@ export default function Desk(props: Props) {
                         </button>
                         <button onClick={() => open(s.code)} className="scanCols scanStock">
                           <div className="row stockName">
-                            {c ? (
-                              <Logo r={c} />
-                            ) : (
-                              <span className="monogram">{s.symbol.slice(0, 2)}</span>
-                            )}
+                            <CompanyMark isin={s.isin} symbol={s.symbol} />
                             <div>
                               <b>{s.symbol}</b>
                               <small>{c?.company || s.name}</small>

@@ -1,3 +1,4 @@
+import { mountMarks } from './marks.mjs'
 import { mountTerminal } from './terminal.mjs'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -41,6 +42,18 @@ export function mountLive(app, overview, options = {}, vault) {
     localSecrets:
       process.env.MW_LOCAL_ONLY === '1' && !publicHost() && home === '/data' ? home : null,
     onTrades: vault.trades,
+    onTerminal: (packet) => {
+      const event = 'event: terminal\ndata: ' + JSON.stringify(packet) + '\n\n'
+      for (const target of listeners) {
+        if (
+          vault.allows(target.owner) &&
+          !target.destroyed &&
+          !target.writableEnded &&
+          !target.writableNeedDrain
+        )
+          target.write(event)
+      }
+    },
     onBulletins: vault.bulletins,
   })
   const historyEnabled = options.history ?? options.start !== false
@@ -58,6 +71,7 @@ export function mountLive(app, overview, options = {}, vault) {
   let rankKey = desk.status().session + '|' + vault.allCodes().join()
   mountWire(app, desk, brain)
   mountTerminal(app, desk, vault)
+  mountMarks(app, home)
   mountBriefing(app, panel, historyEnabled && home !== ':memory:' ? store : undefined)
   const status = (owner) => ({
     desk: vault.allows(owner)

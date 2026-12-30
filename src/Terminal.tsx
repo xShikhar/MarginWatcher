@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { CompanyMark } from './CompanyMark'
+import { memo, useState, useEffect, useMemo, useRef } from 'react'
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -13,6 +14,7 @@ import {
   ChevronRight,
   ArrowRight,
   Activity,
+  Calculator,
   Radio,
   Newspaper,
   SlidersHorizontal,
@@ -37,7 +39,7 @@ import {
   dayLabel,
 } from './desk-data'
 import { type LiveStatus, clock } from './live'
-import { Chart, type Bar, type Span, spans, ist } from './TerminalChart'
+import { Chart, type Levels, type Bar, type Span, spans, ist } from './TerminalChart'
 import {
   type Board,
   type Candles,
@@ -45,14 +47,18 @@ import {
   type Level,
   type Tick,
   useFeed,
+  useStream,
+  sizePlan,
+  type Print,
   priceBar,
 } from './terminal-data'
 import './terminal.css'
 
-const format = (x?: number | null) =>
-  x == null
-    ? '—'
-    : x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const rupees = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+const format = (x?: number | null) => (x == null ? '—' : rupees.format(x))
 const compact = (x?: number | null) =>
   x == null
     ? '—'
@@ -68,16 +74,16 @@ const pct = (x?: number | null) => (x == null ? '—' : delta(x))
 const recent = (t: number | null | undefined, now: number) =>
   !!t && t <= now + 5000 && now - t <= 120000
 const timeOnly = (t: number) => new Date(t + 19800000).toISOString().slice(11, 19)
-const sessionDate = (t: number) =>
-  new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'Asia/Kolkata',
-  }).format(t)
+const sessionFormatter = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Kolkata',
+})
+const sessionDate = (t: number) => sessionFormatter.format(t)
 const go = (code: string) => {
   location.hash = 'terminal/' + code
 }
-function Trace({ stock }: { stock: Stock }) {
+const Trace = memo(function Trace({ stock }: { stock: Stock }) {
   const data = stock.spark
   if (!data?.length) return null
   const min = Math.min(...data),
@@ -105,7 +111,31 @@ function Trace({ stock }: { stock: Stock }) {
       />
     </svg>
   )
-}
+})
+
+const WatchPrice = memo(function WatchPrice({
+  stock,
+  price,
+  move,
+  search,
+}: {
+  stock: Stock
+  price: number
+  move: number
+  search: boolean
+}) {
+  return (
+    <>
+      <span className="ttCompany">
+        <CompanyMark isin={stock.isin} symbol={stock.symbol} />
+        <strong>{stock.symbol}</strong>
+      </span>
+      {search ? <small>{stock.code}</small> : <Trace stock={stock} />}
+      <span>{format(price)}</span>
+      <b className={color(move)}>{pct(move)}</b>
+    </>
+  )
+})
 
 function Watch({
   stocks,
@@ -154,8 +184,13 @@ function Watch({
   }, [query, order])
   useEffect(() => {
     const el = scroll.current?.querySelector<HTMLElement>('[aria-current="true"]')
-    if (el && scroll.current)
-      scroll.current.scrollTop = Math.max(0, el.offsetTop - scroll.current.clientHeight / 2 + 24)
+    if (el && scroll.current) {
+      const row = el.offsetHeight || 47
+      scroll.current.scrollTop = Math.max(
+        0,
+        el.offsetTop - Math.floor(scroll.current.clientHeight / row / 2) * row,
+      )
+    }
   }, [active, q])
   return (
     <section className="ttCard ttWatch">
@@ -209,10 +244,7 @@ function Watch({
                 }}
                 title={s.name}
               >
-                <span>{s.symbol}</span>
-                {q ? <small>{s.code}</small> : <Trace stock={s} />}
-                <span>{format(v?.price ?? s.close)}</span>
-                <b className={color(move)}>{pct(move)}</b>
+                <WatchPrice stock={s} price={v?.price ?? s.close} move={move} search={!!q} />
               </button>
               {q && (
                 <button
@@ -234,9 +266,11 @@ function Watch({
           </p>
         )}
       </div>
-      <div className="ttWatchFoot">
+      <div className={'ttWatchFoot' + (!issue && !q ? ' ttHint' : '')}>
         {issue ||
-          (q ? 'Choose a stock or use ★ to follow it.' : 'Trends show up to 10 BSE closes.')}
+          (q
+            ? 'Choose a stock or use ★ to follow it.'
+            : '↑ ↓ Switch stock · / Search · Trends use BSE closes.')}
       </div>
     </section>
   )
@@ -246,11 +280,16 @@ function Depth({
   quote,
   stamp,
   active,
+  streamed,
+  tape,
 }: {
+  streamed: boolean
+  tape: Print[]
   quote?: Quote | null
   stamp?: number
   active: boolean
 }) {
+  const [prints, show] = useState(false)
   const bids = quote?.bids ?? [],
     asks = quote?.asks ?? []
   const max = Math.max(1, ...[...bids, ...asks].map((x) => x.quantity))
@@ -271,53 +310,108 @@ function Depth({
   return (
     <section className="ttCard ttDepth">
       <div className="ttSection">
-        <h2>Market depth</h2>
-        <span>{active ? 'Snapshot · 6 s' : 'Last snapshot'}</span>
+        <div className="ttSwitch">
+          <button aria-pressed={!prints} onClick={() => show(false)}>
+            Depth
+          </button>
+          <button aria-pressed={prints} onClick={() => show(true)}>
+            Trades
+          </button>
+        </div>
+        <span className={streamed ? 'streaming' : ''}>
+          {streamed ? 'Streaming' : active ? 'Snapshot · 6 s' : 'Last snapshot'}
+        </span>
       </div>
-      {bids.length || asks.length ? (
+      {prints ? (
         <>
-          <div className="ttSideLabels">
-            <span>Qty</span>
-            <b className="tUp">Bid</b>
-            <b className="tDown">Ask</b>
-            <span>Qty</span>
-          </div>
-          {Array.from({ length: Math.max(bids.length, asks.length) }, (_, i) => (
-            <div className="ttLevelRow" key={i}>
-              {level(bids[i], 'tUp')}
-              {level(asks[i], 'tDown')}
+          <div className="ttPrints">
+            <div>
+              <span>Time IST</span>
+              <span>Price ₹</span>
+              <span>Qty</span>
             </div>
-          ))}
-          {Math.min(bids.length, asks.length) < 5 && (
-            <p className="ttThin">
-              {!active ? 'Last reported book. ' : ''}Only {bids.length} bid and {asks.length} ask
-              levels were reported.
-            </p>
-          )}
-          <div className="ttSpread">
-            <span>Spread</span>
-            <b>{spread != null && spread >= 0 ? price(spread) : '—'}</b>
+            {tape.map((p, i) => (
+              <div key={p.at + '-' + i}>
+                <time>{timeOnly(p.at)}</time>
+                <b className={color(p.price - (tape[i + 1]?.price ?? p.price))}>
+                  {format(p.price)}
+                </b>
+                <span>{number(p.quantity)}</span>
+              </div>
+            ))}
+            {!tape.length && (
+              <p>
+                {active
+                  ? 'Waiting for the next trade in this stock.'
+                  : 'Trade samples appear here during the session.'}
+              </p>
+            )}
           </div>
+          <small>
+            Recent samples from the price feed. Multiple executions can share one update.
+          </small>
         </>
       ) : (
-        <p className="ttNotice">No standing bid or ask levels were supplied for this instrument.</p>
+        <>
+          {bids.length || asks.length ? (
+            <>
+              <div className="ttSideLabels">
+                <span>Qty</span>
+                <b className="tUp">Bid</b>
+                <b className="tDown">Ask</b>
+                <span>Qty</span>
+              </div>
+              {Array.from({ length: Math.max(bids.length, asks.length) }, (_, i) => (
+                <div className="ttLevelRow" key={i}>
+                  {level(bids[i], 'tUp')}
+                  {level(asks[i], 'tDown')}
+                </div>
+              ))}
+              {Math.min(bids.length, asks.length) < 5 && (
+                <p className="ttThin">
+                  {!active ? 'Last reported book. ' : ''}Only {bids.length} bid and {asks.length}{' '}
+                  ask levels were reported.
+                </p>
+              )}
+              <div className="ttSpread">
+                <span>Spread</span>
+                <b>
+                  {spread != null && spread >= 0
+                    ? price(spread) +
+                      ' · ' +
+                      ((10000 * spread) / ((asks[0].price + bids[0].price) / 2)).toFixed(1) +
+                      ' bp'
+                    : '—'}
+                </b>
+              </div>
+            </>
+          ) : (
+            <p className="ttNotice">
+              No standing bid or ask levels were supplied for this instrument.
+            </p>
+          )}
+          {ratio != null && (
+            <div className="ttFlow">
+              <div>
+                <b className="tUp">Buy {ratio.toFixed(1)}%</b>
+                <b className="tDown">Sell {(100 - ratio).toFixed(1)}%</b>
+              </div>
+              <div className="ttBar">
+                <i style={{ width: ratio + '%' }} />
+              </div>
+              <div>
+                <span>{compact(buy)} shares</span>
+                <span>{compact(sell)} shares</span>
+              </div>
+            </div>
+          )}
+          <small>
+            {stamp
+              ? (streamed ? 'Updated ' : 'Retrieved ') + clock(stamp)
+              : 'Waiting for a quote snapshot'}
+          </small>
+        </>
       )}
-      {ratio != null && (
-        <div className="ttFlow">
-          <div>
-            <b className="tUp">Buy {ratio.toFixed(1)}%</b>
-            <b className="tDown">Sell {(100 - ratio).toFixed(1)}%</b>
-          </div>
-          <div className="ttBar">
-            <i style={{ width: ratio + '%' }} />
-          </div>
-          <div>
-            <span>{compact(buy)} shares</span>
-            <span>{compact(sell)} shares</span>
-          </div>
-        </div>
-      )}
-      <small>{stamp ? 'Retrieved ' + clock(stamp) : 'Waiting for a quote snapshot'}</small>
     </section>
   )
 }
@@ -392,6 +486,211 @@ function Stats({
     </section>
   )
 }
+type Research = {
+  news: { headline: string; at: number; url: string }[] | null
+  ratios: { name: string; value: string; sector: string }[] | null
+}
+
+function Context({
+  code,
+  enabled,
+  notices,
+  error,
+}: {
+  code: string
+  enabled: boolean
+  notices?: Detail['news']['items']
+  error?: boolean
+}) {
+  const [view, select] = useState('Filings')
+  const tab = enabled ? view : 'Filings'
+  const research = useFeed<Research>(
+    tab !== 'Filings' ? 'research?code=' + code + '&view=company' : null,
+    120,
+    0,
+  )
+  const news = research?.data?.news,
+    ratios = research?.data?.ratios
+  return (
+    <section className="ttCard ttNews">
+      <div className="ttSection">
+        <h2>
+          <Newspaper />
+          Company
+        </h2>
+        <div className="ttSwitch">
+          {(enabled ? ['Filings', 'News', 'Ratios'] : ['Filings']).map((t) => (
+            <button key={t} aria-pressed={t === tab} onClick={() => select(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      {tab === 'Filings' ? (
+        <>
+          {notices?.slice(0, 3).map((n) => (
+            <a href={n.link} key={n.id} target="_blank" rel="noreferrer">
+              <time>{sessionDate(Date.parse(n.published || n.seen))}</time>
+              <span title={n.description}>{n.description}</span>
+              <ArrowUpRight />
+            </a>
+          ))}
+          {!notices?.length && (
+            <p>
+              {error
+                ? 'Could not load filings.'
+                : notices
+                  ? 'No recent announcements for this company.'
+                  : 'Checking announcements…'}
+            </p>
+          )}
+          <a href={'#desk/' + code}>
+            All filings <ChevronRight />
+          </a>
+        </>
+      ) : !research ? (
+        <p>Loading company data…</p>
+      ) : research.failed ? (
+        <p>Company data is temporarily unavailable.</p>
+      ) : tab === 'News' ? (
+        <>
+          {news?.map((n, i) => (
+            <a key={n.url + i} href={n.url} target="_blank" rel="noreferrer">
+              <time title={clock(n.at)}>{sessionDate(n.at)}</time>
+              <span title={n.headline}>{n.headline}</span>
+              <ArrowUpRight />
+            </a>
+          ))}
+          {!news?.length && (
+            <p>
+              {news ? 'No recent stories for this listing.' : 'News is temporarily unavailable.'}
+            </p>
+          )}
+        </>
+      ) : ratios?.length ? (
+        <table className="ttRatios">
+          <thead>
+            <tr>
+              <th>Ratio</th>
+              <th>Company</th>
+              <th>Sector</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ratios.map((r) => (
+              <tr key={r.name}>
+                <th>{r.name}</th>
+                <td>{r.value || '—'}</td>
+                <td>{r.sector || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>
+          {ratios
+            ? 'No comparisons for this listing.'
+            : 'Sector comparisons are temporarily unavailable.'}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Planner({
+  current,
+  update,
+  close,
+}: {
+  current: number
+  update: (v?: Levels) => void
+  close: () => void
+}) {
+  const [short, direction] = useState(false)
+  const [fields, set] = useState({
+    entry: current.toFixed(2),
+    stop: '',
+    target: '',
+    budget: '',
+    capital: '',
+  })
+  const { entry, stop, target, budget, capital } = fields
+  const sizing = sizePlan(+entry, +stop, +target, +budget, +capital, short)
+  const valid = !!sizing
+  useEffect(() => {
+    if (window.innerWidth <= 730)
+      document.querySelector('.ttPlan')?.scrollIntoView({ block: 'nearest' })
+  }, [])
+  useEffect(() => {
+    update(valid ? { entry: +entry, stop: +stop, target: +target } : undefined)
+  }, [valid, entry, stop, target, update])
+  return (
+    <section className="ttPlan">
+      <div className="ttSection">
+        <h2>Position size</h2>
+        <div className="ttSwitch">
+          {['Long', 'Short'].map((s, i) => (
+            <button key={s} onClick={() => direction(!!i)} aria-pressed={short === !!i}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <button className="ttIcon" aria-label="Close planner" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="ttFields">
+        {(
+          [
+            ['entry', 'Entry'],
+            ['stop', 'Stop'],
+            ['target', 'Target'],
+            ['budget', 'Max risk'],
+            ['capital', 'Cash limit'],
+          ] as const
+        ).map(([key, name]) => (
+          <label key={key}>
+            {name} ₹
+            <input
+              inputMode="decimal"
+              placeholder="0.00"
+              value={fields[key]}
+              onChange={(e) => {
+                const val = e.currentTarget.value
+                if (/^\d{0,10}(?:\.\d{0,2})?$/.test(val)) set({ ...fields, [key]: val })
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      <button className="ttUse" onClick={() => set({ ...fields, entry: current.toFixed(2) })}>
+        Use last price · {price(current)}
+      </button>
+      {sizing ? (
+        <div className="ttSizing">
+          <strong>{number(sizing.quantity)} shares</strong>
+          <span>Value {price(sizing.outlay)}</span>
+          <span className="tDown">Risk {price(sizing.risk)}</span>
+          <span className="tUp">Reward {price(sizing.reward)}</span>
+          <b>{sizing.multiple.toFixed(2)}R</b>
+        </div>
+      ) : (
+        <p>
+          {[entry, stop, target].every((x) => +x > 0) &&
+          !(short ? +stop > +entry && +entry > +target : +stop < +entry && +entry < +target)
+            ? short
+              ? 'For a short, enter a stop above entry and a target below it.'
+              : 'For a long, enter a stop below entry and a target above it.'
+            : 'Enter all five amounts to size a position and mark the chart.'}
+        </p>
+      )}
+      <small>
+        Hypothetical fills at your levels. Excludes fees, slippage and leverage. No orders are sent.
+      </small>
+    </section>
+  )
+}
+
 type Props = { live?: LiveStatus; code?: string; dark: boolean; ask: (symbol: string) => void }
 export default function Terminal(props: Props) {
   const result = useData<Market>('market?set=' + (props.live?.desk.version || ''), true)
@@ -476,6 +775,8 @@ function Workspace({
     [ema, setEma] = useState(false),
     [vw, setVw] = useState(false),
     [expand, focus] = useState(false)
+  const [planner, openPlan] = useState('')
+  const [levels, mark] = useState<Levels>()
   const [revision, refresh] = useState(0),
     [now, tick] = useState(Date.now)
   const [holdings] = useSaved<Book>('mw-holdings', {})
@@ -486,14 +787,48 @@ function Workspace({
       if (!document.hidden) tick(Date.now())
     }, 5000)
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') focus(false)
+      if (e.key === 'Escape') {
+        focus(false)
+        openPlan('')
+        mark(undefined)
+      }
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        document.querySelector('[role="dialog"],dialog[open]') ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest('input,textarea,select,[contenteditable]'))
+      )
+        return
+      if (e.key === '/') {
+        e.preventDefault()
+        focus(false)
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLInputElement>('.ttSearch input')?.focus(),
+        )
+      }
+      if (['ArrowUp', 'ArrowDown'].includes(e.key) && watch.length) {
+        e.preventDefault()
+        const index = watch.indexOf(code)
+        go(
+          watch[
+            index < 0 ? 0 : (index + (e.key === 'ArrowDown' ? 1 : -1) + watch.length) % watch.length
+          ],
+        )
+      }
     }
     window.addEventListener('keydown', key)
     return () => {
       clearInterval(timer)
       window.removeEventListener('keydown', key)
     }
-  }, [])
+  }, [code, watch])
+  useEffect(() => {
+    openPlan('')
+    mark(undefined)
+  }, [code])
   const today = ist(now)
   const detail = useData<Detail>(
     'market/' + code + '?session=' + closeDay + '&version=' + (live?.desk.wire || 0),
@@ -519,17 +854,60 @@ function Workspace({
     revision,
   )
   const hasBars = !!report?.data?.bars.length
-  const fallback = !enabled || (!hasBars && report?.failed)
+  const pending = enabled && !report?.data && !report?.failed
+  const [slow, waitForHistory] = useState('')
+  useEffect(() => {
+    if (!pending) {
+      waitForHistory('')
+      return
+    }
+    const timer = window.setTimeout(() => waitForHistory(code + span), 300)
+    return () => window.clearTimeout(timer)
+  }, [pending, code, span])
+  // During a slow upstream request, keep the local series visibly separate.
+  const preview =
+    pending && slow === code + span && !!detail.data?.prices.some((p) => p.isin === stock.isin)
+  const fallback = preview || !enabled || (!hasBars && report?.failed)
   const interval = fallback ? '1D' : span
+  const stream = useStream(code, enabled)
+  const book =
+    marketOpen &&
+    stream?.code === code &&
+    stream.book &&
+    Date.now() - stream.book.at < 15000 &&
+    stream.book.at >= (boardData?.at ?? 0) - 1000
+      ? stream.book
+      : undefined
+  const tape = stream?.code === code ? stream.tape : []
   const quotes = useMemo(() => {
     const data = new Map<string, Tick>()
     for (const item of boardData?.list || []) data.set(item.code, item)
     for (const item of broker?.points || [])
-      if (recent(item.at, now) && item.at >= (data.get(item.code)?.at ?? 0))
+      if (recent(item.at, Date.now()) && item.at >= (data.get(item.code)?.at ?? 0))
         data.set(item.code, item)
+    if (marketOpen)
+      for (const item of stream?.prices.values() ?? []) {
+        if (item.at && recent(item.at, Date.now()) && item.at >= (data.get(item.code)?.at ?? 0))
+          data.set(item.code, item)
+      }
     return data
-  }, [boardData, broker?.points, now])
-  const q = boardData?.quote
+  }, [boardData, broker?.points, now, stream?.prices, marketOpen])
+  const snapshot = boardData?.quote
+  const q = book
+    ? ({
+        ...snapshot,
+        bids: book.bids,
+        asks: book.asks,
+        buy: book.buy,
+        sell: book.sell,
+        avg: book.avg ?? snapshot?.avg,
+        volume: book.volume ?? snapshot?.volume,
+        open: book.day?.[1] ?? snapshot?.open,
+        high: book.day?.[2] ?? snapshot?.high,
+        low: book.day?.[3] ?? snapshot?.low,
+        previous: book.previous ?? snapshot?.previous,
+      } as Quote)
+    : snapshot
   const shown = quotes.get(code)
   const current = shown?.price ?? stock.close
   const prev =
@@ -537,11 +915,11 @@ function Workspace({
     (shown?.move != null && shown.move > -100 ? current / (1 + shown.move / 100) : stock.prev)
   const diff = prev ? current - prev : 0,
     move = prev ? (diff / prev) * 100 : 0
-  const isLive = !!(recent(shown?.at, now) && marketOpen && !delayed)
+  const isLive = !!(recent(shown?.at, Date.now()) && marketOpen && (!delayed || book))
   const exactClose = !q || !!(q.at && ist(q.at) === closeDay)
   const liveLabel = !enabled
     ? 'Daily closes'
-    : delayed
+    : delayed && !book
       ? 'Last snapshot'
       : !boardData
         ? 'Connecting'
@@ -584,11 +962,12 @@ function Workspace({
   const [painted, draw] = useState<{ source: Bar[]; bars: Bar[] }>()
   useEffect(() => {
     if (!isLive || !shown?.at || !raw.length || fallback) return
-    draw((old) => ({
-      source: raw,
-      bars: priceBar(old?.source === raw ? old.bars : raw, interval, shown.at!, shown.price),
-    }))
-  }, [raw, interval, shown?.price, shown?.at, isLive, fallback])
+    draw((old) => {
+      const source = old?.source === raw ? old.bars : raw
+      const next = priceBar(source, interval, shown.at!, shown.price, book)
+      return next === source && old?.source === raw ? old : { source: raw, bars: next }
+    })
+  }, [raw, interval, shown?.price, shown?.at, isLive, fallback, book])
   const bars = painted?.source === raw ? painted.bars : raw
   const intraday = interval !== '1D' && interval !== '1W'
   const official = !!(
@@ -598,7 +977,13 @@ function Workspace({
     Math.abs(stock.close - current) < 0.005
   )
   const quoteTime = official ? dayLabel(closeDay) : shown?.at ? clock(shown.at) : dayLabel(closeDay)
-  const coverage = boardData?.indices ?? []
+  const coverage = (boardData?.indices ?? []).map((x) => {
+    const current = quotes.get('@' + x.name)
+    return current && current.at && current.at >= boardData!.at - 1000
+      ? { name: x.name, last: current.price, change: current.move }
+      : x
+  })
+  const updated = book?.at ?? boardData?.at
   const title = stock.symbol
   const list = useMemo(() => {
     const ids = new Set(watch)
@@ -628,8 +1013,8 @@ function Workspace({
         </div>
         <div className="ttTime">
           <span title={boardData ? 'Last feed retrieval' : 'BSE closing file'}>
-            {boardData
-              ? sessionDate(boardData.at) + ' · ' + timeOnly(boardData.at) + ' IST'
+            {updated
+              ? sessionDate(updated) + ' · ' + timeOnly(updated) + ' IST'
               : dayLabel(closeDay)}
           </span>
           <button
@@ -658,7 +1043,9 @@ function Workspace({
           {!enabled
             ? 'Daily mode. The private price feed is unavailable for this workspace.'
             : delayed
-              ? 'Quote refresh delayed. Prices may be stale.'
+              ? book
+                ? 'Snapshots delayed. Depth is streaming.'
+                : 'Quote refresh delayed. Prices may be stale.'
               : hasBars
                 ? 'Chart update delayed. Showing the last fetched bars.'
                 : 'Intraday chart unavailable. Showing official BSE daily bars.'}
@@ -691,7 +1078,7 @@ function Workspace({
         <div className="ttCard ttMain">
           <div className="ttHero">
             <div className="ttName">
-              <span className="ttMark">{title.slice(0, 2)}</span>
+              <CompanyMark large isin={stock.isin} symbol={title} />
               <div>
                 <div>
                   <h2>
@@ -733,7 +1120,7 @@ function Workspace({
               {spans.map((x) => (
                 <button
                   key={x}
-                  aria-pressed={interval === x}
+                  aria-pressed={(preview ? span : interval) === x}
                   disabled={!enabled && x !== '1D'}
                   onClick={() => {
                     change(x)
@@ -766,7 +1153,7 @@ function Workspace({
               <button
                 title="Export chart as CSV"
                 aria-label="Export chart as CSV"
-                disabled={!bars.length}
+                disabled={!bars.length || preview}
                 onClick={exportData}
               >
                 <Download />
@@ -780,20 +1167,26 @@ function Workspace({
               </button>
             </div>
           </div>
+          {preview && (
+            <div role="status" className="ttPreview">
+              BSE daily history · Loading {span} candles…
+            </div>
+          )}
           {bars.length ? (
             <Chart
-              identity={code}
+              identity={code + (preview ? '-daily' : '')}
               bars={bars}
               span={interval}
               dark={dark}
               area={area}
               ema={ema}
               vwap={vw}
+              plan={planner === code ? levels : undefined}
               reference={prev}
             />
           ) : (
             <div className="ttEmpty">
-              {report?.failed || detail.error
+              {report?.failed || (!enabled && detail.error)
                 ? 'No price history available for this symbol.'
                 : 'Loading price history…'}
             </div>
@@ -808,7 +1201,7 @@ function Workspace({
               <i />
               EMA 20
             </button>
-            {intraday && (
+            {(intraday || (preview && span !== '1D' && span !== '1W')) && (
               <button
                 className="ttToggle violet"
                 aria-pressed={vw}
@@ -819,11 +1212,34 @@ function Workspace({
                 VWAP
               </button>
             )}
+            <button
+              className="ttToggle ttPlanButton"
+              title="Plan a position"
+              aria-pressed={planner === code}
+              onClick={() => {
+                mark(undefined)
+                openPlan(planner === code ? '' : code)
+              }}
+            >
+              <Calculator />
+              Plan
+            </button>
             <span>
               {bars.length ? sessionDate(bars.at(-1)![0]) + ' · ' + interval + ' bars' : ''}
               {report?.data?.partial ? ' · partial' : ''} · IST
             </span>
           </div>
+          {planner === code && (
+            <Planner
+              key={code}
+              current={current}
+              update={mark}
+              close={() => {
+                openPlan('')
+                mark(undefined)
+              }}
+            />
+          )}
           <div className="ttActions">
             <div>
               <span className={isLive ? 'streaming' : ''}>
@@ -844,7 +1260,13 @@ function Workspace({
           </div>
         </div>
         <div className="ttRight">
-          <Depth quote={q} stamp={boardData?.at} active={marketOpen && !delayed} />
+          <Depth
+            quote={q}
+            stamp={updated}
+            active={marketOpen && !delayed}
+            streamed={!!book}
+            tape={tape}
+          />
           <Stats stock={stock} quote={q} value={current} prev={prev} allowClose={exactClose} />
         </div>
       </div>
@@ -873,33 +1295,7 @@ function Workspace({
             Manage price alerts <ArrowRight />
           </a>
         </section>
-        <section className="ttCard ttNews">
-          <div className="ttSection">
-            <h2>
-              <Newspaper />
-              Company disclosures
-            </h2>
-            <a href={'#desk/' + code}>
-              All filings <ChevronRight />
-            </a>
-          </div>
-          {notices?.slice(0, 3).map((n) => (
-            <a href={n.link} key={n.id} target="_blank" rel="noreferrer">
-              <time>{sessionDate(Date.parse(n.published || n.seen))}</time>
-              <span title={n.description}>{n.description}</span>
-              <ArrowUpRight />
-            </a>
-          ))}
-          {!notices?.length && (
-            <p>
-              {detail.error
-                ? 'Could not load filings.'
-                : notices
-                  ? 'No recent announcements for this company.'
-                  : 'Checking announcements…'}
-            </p>
-          )}
-        </section>
+        <Context enabled={enabled} code={code} notices={notices} error={!!detail.error} />
         <section className="ttCard ttMore">
           <div className="ttSection">
             <h2>{h ? 'Your position' : 'Research'}</h2>

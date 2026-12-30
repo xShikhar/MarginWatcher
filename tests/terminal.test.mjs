@@ -149,3 +149,183 @@ test('IST ticks update the right candle, retain extrema and never invent volume'
   assert.equal(priceBar(original, '1h', start + 60 * 60000, 105).length, 2)
   assert.equal(original[0][4], 101)
 })
+
+test('One socket changes modes in place, drops removed instruments and retains reconnect protection', async () => {
+  const { streamFeed } = await import('../server/stream.mjs')
+  let opens = 0,
+    ws
+  const sent = []
+  const a = 'BSE_EQ|INE123A01011',
+    b = 'BSE_EQ|INE123A01012',
+    c = 'BSE_EQ|INE123A01013'
+  const feed = streamFeed({
+    token: 'test',
+    now: () => now,
+    update() {},
+    http: async () =>
+      Response.json({ data: { authorized_redirect_uri: 'wss://ws.upstox.com/v3/test' } }),
+    socket: () => {
+      opens++
+      return (ws = {
+        close() {},
+        send(bytes) {
+          assert.ok(Buffer.isBuffer(bytes))
+          const { method, data } = JSON.parse(bytes)
+          sent.push([method, data.mode, ...data.instrumentKeys])
+        },
+      })
+    },
+  })
+  await feed.ensure(
+    new Map([
+      [a, '500001'],
+      [b, '500002'],
+    ]),
+    new Set([a]),
+  )
+  ws.onopen()
+  assert.deepEqual(sent.splice(0), [
+    ['sub', 'ltpc', b],
+    ['sub', 'full', a],
+  ])
+  const next = new Map([
+    [a, '500001'],
+    [b, '500002'],
+    [c, '500003'],
+  ])
+  await feed.ensure(next, new Set([b]))
+  assert.deepEqual(sent.splice(0), [
+    ['change_mode', 'ltpc', a],
+    ['sub', 'ltpc', c],
+    ['change_mode', 'full', b],
+  ])
+  await feed.ensure(next, new Set([b]))
+  assert.equal(sent.length, 0)
+  next.delete(c)
+  await feed.ensure(next, new Set([b]))
+  assert.deepEqual(sent, [['unsub', 'ltpc', c]])
+  assert.equal(opens, 1)
+  assert.equal(feed.status().subscribed, 2)
+  feed.close()
+})
+
+test('Full depth, completed bars and sampled trades stay bound to the right stock and time', async () => {
+  const { decodeFrame, feedType } = await import('../server/stream.mjs')
+  const { priceBar, applyPacket } = await import('../src/terminal-data.ts')
+  const id = sample.instrument_token,
+    keys = new Map([
+      [id, '500001'],
+      ['NSE_INDEX|Nifty 50', '@NIFTY 50'],
+    ])
+  const minute = now - 40000
+  const m = {
+    ltpc: { ltp: 110, ltt: now, ltq: 30, cp: 100 },
+    marketLevel: {
+      bidAskQuote: [
+        { bidQ: 6, bidP: 109.9, askQ: 13, askP: 110.1 },
+        { bidP: 10, bidQ: -5, askQ: 0, askP: 1 },
+      ],
+    },
+    marketOHLC: {
+      ohlc: [
+        { interval: 'I1', ts: minute - 60000, open: 100, high: 112, low: 98, close: 109, vol: 800 },
+      ],
+    },
+    atp: 108,
+    vtt: 5000,
+    tbq: 240,
+    tsq: 600,
+  }
+  const msg = feedType
+    .encode({
+      currentTs: now,
+      feeds: {
+        [id]: { fullFeed: { marketFF: m } },
+        other: { fullFeed: { marketFF: m } },
+        'NSE_INDEX|Nifty 50': { ltpc: { ltp: 120, cp: 100 } },
+      },
+    })
+    .finish()
+  const packet = { ...decodeFrame(msg, keys, now), at: now }
+  assert.equal(packet.points.length, 2)
+  assert.equal(packet.books.length, 1)
+  const [book] = packet.books
+  assert.deepEqual(book.bids, [{ price: 109.9, quantity: 6, orders: null }])
+  assert.deepEqual(book.asks, [{ price: 110.1, quantity: 13, orders: null }])
+  assert.equal(book.volume, 5000)
+  assert.equal(book.quantity, 30)
+  assert.equal(book.minute[5], 800)
+  assert.deepEqual(decodeFrame(msg, keys, now + 121000), { points: [], books: [] })
+  assert.equal(decodeFrame(msg, keys, now + 16000).books.length, 0)
+  const first = applyPacket(undefined, packet, '500001')
+  const repeat = applyPacket(first, packet, '500001')
+  assert.equal(repeat.tape.length, 1)
+  assert.equal(repeat.tape[0].quantity, 30)
+  const other = applyPacket(repeat, packet, '500002')
+  assert.equal(other.tape.length, 0)
+  assert.equal(other.book, undefined)
+  const initial = [[minute - 60000, 100, 110, 100, 109, 350]]
+  const next = priceBar(initial, '1m', now, 110, book)
+  assert.deepEqual(next[0], book.minute)
+  assert.deepEqual(next[1], [minute, 110, 110, 110, 110, null])
+  assert.equal(initial[0][5], 350)
+  const update = priceBar(next, '1m', now, 111, {
+    ...book,
+    minute: [minute, 109, 110, 108, 109, 32],
+  })
+  assert.deepEqual(update[1], [minute, 109, 111, 108, 111, 32])
+})
+
+test('Position planner uses integer paise and limits size by both cash and per-share risk', async () => {
+  const { sizePlan } = await import('../src/terminal-data.ts')
+  assert.deepEqual(sizePlan(100, 95, 110, 350, 10000, false), {
+    quantity: 70,
+    risk: 350,
+    reward: 700,
+    outlay: 7000,
+    multiple: 2,
+  })
+  assert.equal(sizePlan(100, 105, 95, 350, 1000, true).quantity, 10)
+  assert.equal(sizePlan(100, 99.95, 100.15, 1, 5000, false).quantity, 20)
+  assert.equal(sizePlan(100, 95, 110, 50, 50, false).quantity, 0)
+  assert.equal(sizePlan(100, 95, 110, 50, 500, true), null)
+  assert.equal(sizePlan(100, 100, 110, 50, 500, false), null)
+  assert.equal(sizePlan(100, 95, Infinity, 50, 500, false), null)
+})
+
+test('Research accepts only relevant news links and sector values, with independent failures', async () => {
+  const key = sample.instrument_token
+  const terminal = createTerminal({
+    credential: () => 'test',
+    lookup: () => key.split('|')[1],
+    now: () => now,
+    focus() {},
+    http: async (url) => {
+      if (url.includes('fundamentals'))
+        return Response.json({
+          data: [{ name: 'ROE', company_value: '14%', sector_value: '11%', extra: 'private' }],
+        })
+      const news = [
+        'https://upstox.com/news/topic/story/?x=1',
+        'https://upstox.com.example.org/news/fake',
+        'javascript:alert(1)',
+        'https://upstox.com/login',
+      ].map((article_link) => ({ heading: 'Story', article_link, published_time: now - 10 }))
+      return Response.json({ data: { [key]: news } })
+    },
+  })
+  const out = await terminal.research('500001')
+  assert.deepEqual(out.news, [
+    { headline: 'Story', url: 'https://upstox.com/news/topic/story/', at: now - 10 },
+  ])
+  assert.deepEqual(out.ratios, [{ name: 'ROE', value: '14%', sector: '11%' }])
+  const partial = createTerminal({
+    credential: () => 'test',
+    lookup: () => key.split('|')[1],
+    now: () => now,
+    focus() {},
+    http: async (url) =>
+      url.includes('news?') ? new Response(null, { status: 503 }) : Response.json({ data: [] }),
+  })
+  assert.deepEqual(await partial.research('500001'), { news: null, ratios: [] })
+})

@@ -32,3 +32,5 @@ docs
 **/playwright-report/
 **/test-results/
 **/.railway/
+issuer-marks.pack*
+**/issuer-marks.pack*

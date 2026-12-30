@@ -1,6 +1,6 @@
 {
   "name": "marginwatch",
-  "version": "4.9.0",
+  "version": "4.10.0",
   "description": "Filing-based cost analysis and dated earnings research",
   "private": true,
   "type": "module",
@@ -23,7 +23,9 @@
     "test:desk": "node tests/desk-browser.mjs",
     "test:interface": "node tests/interface-audit.mjs",
     "test:performance": "node tests/home-performance.mjs",
-    "test:cache": "node tests/home-cache-browser.mjs"
+    "test:cache": "node tests/home-cache-browser.mjs",
+    "icons": "python -B tools/install-marks.py",
+    "test:terminal": "node tests/terminal-browser.mjs"
   },
   "dependencies": {
     "@fastify/compress": "^9.4.3",

@@ -1,33 +1,97 @@
 import protobuf from 'protobufjs'
 import { randomUUID } from 'node:crypto'
-// Wire-compatible subset of Upstox MarketDataFeed V3 for LTPC subscriptions.
-const { root } = protobuf.parse(
-  'syntax="proto3"; message LTPC {double ltp=1; int64 ltt=2; int64 ltq=3; double cp=4;} message Feed { LTPC ltpc=1; } message Response { map<string,Feed> feeds=2; int64 currentTs=3; }',
-)
+// Wire-compatible V3 subset. Only the focused equities need depth.
+const { root } = protobuf.parse(`
+syntax="proto3";
+message LTPC {double ltp=1;int64 ltt=2;int64 ltq=3;double cp=4;}
+message Quote {int64 bidQ=1;double bidP=2;int64 askQ=3;double askP=4;}
+message MarketLevel {repeated Quote bidAskQuote=1;}
+message OHLC {string interval=1;double open=2;double high=3;double low=4;double close=5;int64 vol=6;int64 ts=7;}
+message MarketOHLC {repeated OHLC ohlc=1;}
+message MarketFullFeed {LTPC ltpc=1;MarketLevel marketLevel=2;MarketOHLC marketOHLC=4;double atp=5;int64 vtt=6;double tbq=9;double tsq=10;}
+message IndexFullFeed {LTPC ltpc=1;MarketOHLC marketOHLC=2;}
+message FullFeed {MarketFullFeed marketFF=1;IndexFullFeed indexFF=2;}
+message Feed {LTPC ltpc=1;FullFeed fullFeed=2;}
+message Response {int32 type=1;map<string,Feed> feeds=2;int64 currentTs=3;}
+`)
 export const feedType = root.lookupType('Response')
-export function trades(bytes, keys, now = Date.now()) {
-  if (!bytes.byteLength || bytes.byteLength > 2e6) throw Error('Invalid quote frame')
-  const { feeds } = feedType.decode(new Uint8Array(bytes))
-  const out = []
-  for (const [id, v] of Object.entries(feeds || {})) {
-    const q = v.ltpc,
-      code = keys.get(id),
-      at = Number(q?.ltt)
+const positive = (x) => Number.isFinite(x) && x > 0
+const qty = (x) => (Number.isSafeInteger(Number(x)) && Number(x) >= 0 ? Number(x) : null)
+function details(m, code, at) {
+  const levels = m.marketLevel?.bidAskQuote?.slice(0, 5) ?? []
+  const side = (prefix) =>
+    levels.flatMap((r) => {
+      const price = r[prefix + 'P'],
+        quantity = qty(r[prefix + 'Q'])
+      return positive(price) && quantity ? [{ price, quantity, orders: null }] : []
+    })
+  const candle = (id) => {
+    const row = m.marketOHLC?.ohlc.find((x) => x.interval === id)
+    if (!row) return null
+    const { open: o, high: h, low: l, close: c } = row,
+      t = Number(row.ts)
     if (
-      !code ||
-      !Number.isFinite(q?.ltp) ||
-      q.ltp <= 0 ||
-      !Number.isFinite(q.cp) ||
-      q.cp <= 0 ||
-      !Number.isSafeInteger(at) ||
-      at < now - 120000 ||
-      at > now + 5000
+      ![o, h, l, c].every(positive) ||
+      l > Math.min(o, c) ||
+      h < Math.max(o, c) ||
+      !Number.isSafeInteger(t) ||
+      t <= 0 ||
+      t > at + 5000
+    )
+      return null
+    return [t, o, h, l, c, qty(row.vol)]
+  }
+  return {
+    code,
+    at,
+    bids: side('bid'),
+    asks: side('ask'),
+    buy: qty(m.tbq),
+    sell: qty(m.tsq),
+    avg: positive(m.atp) ? m.atp : null,
+    volume: qty(m.vtt),
+    day: candle('1d'),
+    minute: candle('I1'),
+    tradeAt: qty(m.ltpc?.ltt),
+    quantity: qty(m.ltpc?.ltq),
+    previous: positive(m.ltpc?.cp) ? m.ltpc.cp : null,
+  }
+}
+export function decodeFrame(bytes, keys, now = Date.now()) {
+  if (!bytes.byteLength || bytes.byteLength > 2e6) throw Error('Invalid quote frame')
+  const { feeds, currentTs } = feedType.decode(new Uint8Array(bytes))
+  const points = [],
+    books = [],
+    stamp = Number(currentTs)
+  for (const [id, v] of Object.entries(feeds || {})) {
+    const code = keys.get(id)
+    if (!code) continue
+    const m = v.fullFeed?.marketFF,
+      q = v.ltpc ?? m?.ltpc ?? v.fullFeed?.indexFF?.ltpc,
+      at = Number(q?.ltt)
+    if (m?.marketLevel && Number.isSafeInteger(stamp) && stamp > now - 15000 && stamp <= now + 5000)
+      books.push(details(m, code, stamp))
+    // Index feeds may have no last-trade clock. Never use that fallback for stocks.
+    const time = code.startsWith('@') && !at ? stamp : at
+    if (
+      !positive(q?.ltp) ||
+      !positive(q.cp) ||
+      !Number.isSafeInteger(time) ||
+      time < now - 120000 ||
+      time > now + 5000
     )
       continue
-    out.push({ code, at, price: q.ltp, move: Math.round(10000 * (q.ltp / q.cp - 1)) / 100 })
+    points.push({
+      code,
+      at: time,
+      price: q.ltp,
+      move: Math.round(10000 * (q.ltp / q.cp - 1)) / 100,
+    })
   }
-  return out
+  return { points, books }
 }
+export const trades = (bytes, keys, now) => decodeFrame(bytes, keys, now).points
+
 export function streamFeed({
   token,
   update,
@@ -37,7 +101,7 @@ export function streamFeed({
 }) {
   let conn,
     keys = new Map(),
-    signature = '',
+    full = new Set(),
     attempt = 0,
     after = 0,
     seen = 0,
@@ -64,17 +128,54 @@ export function streamFeed({
     after = now() + Math.min(300000, 5000 * 2 ** Math.min(attempt++, 6))
     if (/401|403|429/.test(message)) after = now() + 300000
   }
-  async function ensure(selected) {
-    const choice = [...selected].sort().join(';')
-    if (choice !== signature) {
-      reset()
-      signature = choice
-      keys = new Map(selected)
-      after = 0
-      attempt = 0
-      error = null
+  function reconcile(oldKeys, oldFull) {
+    const send = (method, mode, instrumentKeys) => {
+      if (instrumentKeys.length)
+        conn.send(
+          Buffer.from(
+            JSON.stringify({ guid: randomUUID(), method, data: { mode, instrumentKeys } }),
+          ),
+        )
     }
-    if (!token || !keys.size) return
+    for (const mode of ['ltpc', 'full']) {
+      const match = mode === 'full'
+      send(
+        'unsub',
+        mode,
+        [...oldKeys.keys()].filter((k) => !keys.has(k) && oldFull.has(k) === match),
+      )
+    }
+    for (const mode of ['ltpc', 'full']) {
+      const match = mode === 'full'
+      const ids = [...keys.keys()].filter((k) => full.has(k) === match)
+      send(
+        'change_mode',
+        mode,
+        ids.filter((k) => oldKeys.has(k) && oldFull.has(k) !== match),
+      )
+      send(
+        'sub',
+        mode,
+        ids.filter((k) => !oldKeys.has(k)),
+      )
+    }
+  }
+  async function ensure(selected, detailed = new Set()) {
+    const oldKeys = keys,
+      oldFull = full
+    keys = new Map(selected)
+    full = new Set(detailed)
+    if (!token || !keys.size) {
+      if (conn || busy) reset()
+      return
+    }
+    if (connected) {
+      try {
+        reconcile(oldKeys, oldFull)
+      } catch {
+        return fail(serial, 'Subscription unavailable')
+      }
+    }
     if (conn && now() - seen > 90000) fail(serial, 'Feed quiet · reconnecting')
     if (conn || busy || now() < after) return
     busy = true
@@ -106,15 +207,7 @@ export function streamFeed({
       ws.onopen = () => {
         if (id !== serial) return
         try {
-          ws.send(
-            Buffer.from(
-              JSON.stringify({
-                guid: randomUUID(),
-                method: 'sub',
-                data: { mode: 'ltpc', instrumentKeys: [...keys.keys()] },
-              }),
-            ),
-          )
+          reconcile(new Map(), new Set())
           connected = true
           error = null
           seen = now()
@@ -125,10 +218,10 @@ export function streamFeed({
       ws.onmessage = (e) => {
         if (id !== serial) return
         try {
-          const rows = trades(e.data, keys, now())
+          const { points, books } = decodeFrame(e.data, keys, now())
           seen = now()
           attempt = 0
-          if (rows.length) update(rows)
+          if (points.length || books.length) update(points, books)
         } catch {
           fail(id, 'Invalid quote frame')
         }
@@ -151,7 +244,7 @@ export function streamFeed({
     close() {
       reset()
       keys.clear()
-      signature = ''
+      full.clear()
       error = null
       after = 0
     },

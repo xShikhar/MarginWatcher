@@ -11,7 +11,7 @@ body:has(.ttRoot) .layout {
   --negative: #cd3c53;
   --fillup: #e0f6f0;
   --filldown: #fff0f1;
-  --rail: clamp(267px, 21.3vw, 326px);
+  --rail: clamp(292px, 22.8vw, 350px);
   --book: clamp(268px, 21vw, 315px);
   --gap: 14px;
   color: var(--text);
@@ -443,20 +443,7 @@ body:has(.ttRoot) .layout {
   gap: 13px;
   min-width: 0;
 }
-.ttMark {
-  display: grid;
-  place-items: center;
-  width: 45px;
-  height: 45px;
-  flex: none;
-  background: linear-gradient(150deg, #4c79fe, #234de3);
-  color: white;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  font-size: 16px;
-  border-radius: 13px;
-  box-shadow: inset 0 1px 0 #fff5;
-}
+
 .ttName > div {
   min-width: 0;
 }
@@ -904,6 +891,14 @@ body:has(.ttRoot) .layout {
     transform: rotate(-180deg);
   }
 }
+.ttRoot .ttPreview {
+  padding: 8px 16px;
+  font-weight: 550;
+  font-size: 12px;
+  background: var(--wash);
+  color: var(--violetText);
+  border-bottom: 1px solid var(--line);
+}
 @media (min-width: 731px) {
   .ttGrid .ttWatch {
     contain: size;
@@ -1040,8 +1035,10 @@ body:has(.ttRoot) .layout {
   .ttTrace {
     display: none;
   }
-  .ttMark {
-    display: none;
+  .ttName .cmHero {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
   .ttTape > div {
     padding-inline: 9px;
@@ -1248,5 +1245,300 @@ body:has(.ttRoot) .layout {
   .ttRoot .ttLevel span,
   .ttRoot .ttLevel b {
     font-size: 12px;
+  }
+}
+.ttRoot .ttSelect .ttCompany {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.ttRoot .ttSelect .ttCompany strong {
+  font-weight: 660;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ttRoot .ttSelect .ttCompany .coMark {
+  font-size: 9px;
+}
+.ttRoot .ttSelect:not(:has(small)),
+.ttLabels {
+  grid-template-columns: minmax(0, 1fr) 37px 68px 53px;
+}
+.ttRoot .ttSelect:not(:has(small)) > span:nth-last-child(2) {
+  grid-column: 3;
+}
+.ttRoot .ttSelect:not(:has(small)) > b {
+  grid-column: 4;
+}
+.ttRoot .ttSwitch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.ttRoot .ttSwitch button {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  border-radius: 7px;
+  font-weight: 570;
+  color: var(--muted);
+  padding: 6px 9px;
+}
+.ttRoot .ttSwitch button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--violetText);
+  box-shadow:
+    0 1px 5px #1d32531a,
+    0 0 0 1px #8593ad26;
+}
+.ttDepth .ttSection {
+  margin-bottom: 12px;
+}
+.ttDepth .ttSection > span {
+  font-size: 10.5px;
+}
+.ttRoot .ttDepth .streaming {
+  color: var(--positive);
+  font-weight: 600;
+}
+.ttDepth .streaming::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: 2px;
+}
+.ttPrints {
+  flex: 1;
+  min-height: 190px;
+  max-height: 372px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin-bottom: 9px;
+}
+.ttPrints > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  text-align: right;
+  padding: 6px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ttPrints > div > :first-child {
+  text-align: left;
+  color: var(--muted);
+}
+.ttPrints > div:first-child {
+  color: var(--muted);
+  font-size: 11px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.ttRoot .ttPrints p {
+  padding: 26px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ttRoot .ttPlanButton {
+  color: var(--violetText);
+}
+.ttRoot .ttPlanButton svg {
+  height: 13px;
+  width: 13px;
+}
+.ttPlan {
+  border-top: 1px solid var(--line);
+  padding: 14px 17px;
+  background: var(--soft);
+  font-size: 12px;
+}
+.ttPlan .ttSection {
+  margin-bottom: 12px;
+}
+.ttPlan .ttSwitch {
+  margin-left: auto;
+  background: var(--track);
+}
+.ttPlan .ttSection h2 {
+  font-size: 14px;
+}
+.ttFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(93px, 100%), 1fr));
+  gap: 8px;
+}
+.ttFields label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  min-width: 0;
+}
+.ttFields input {
+  padding: 8px 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ttFields input:focus {
+  outline: 2px solid var(--violet);
+}
+.ttRoot .ttUse {
+  color: var(--violetText);
+  font-size: 11px;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.ttPlan small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ttSizing {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.ttSizing strong {
+  font-size: 15px;
+}
+.ttRatios {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ttRatios :is(th, td) {
+  text-align: right;
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+.ttRatios tbody td:nth-child(2) {
+  color: var(--text);
+  font-weight: 650;
+}
+.ttRatios th:first-child {
+  text-align: left;
+}
+.ttNews .ttSection {
+  flex-wrap: wrap;
+}
+.ttNews a span {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (min-width: 731px) and (max-width: 1390px), (max-width: 370px) {
+  .ttRoot .ttSelect:not(:has(small)),
+  .ttLabels {
+    grid-template-columns: minmax(0, 1fr) 64px 52px;
+    gap: 4px;
+  }
+  .ttLabels span:first-child {
+    grid-column: span 1;
+  }
+  .ttRoot .ttSelect .ttTrace {
+    display: none;
+  }
+  .ttRoot .ttSelect:not(:has(small)) > span:nth-last-child(2) {
+    grid-column: 2;
+  }
+  .ttRoot .ttSelect:not(:has(small)) > b {
+    grid-column: 3;
+  }
+  .ttRoot .ttSelect .ttCompany {
+    gap: 5px;
+  }
+  .ttRoot .ttSelect .ttCompany .coMark {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 520px) {
+  .ttRoot .ttPlan {
+    padding: 12px;
+  }
+  .ttFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ttFields label:first-child {
+    grid-column: 1/-1;
+  }
+  .ttFields input {
+    font-size: 16px;
+  }
+  .ttRoot .ttSwitch button {
+    font-size: 11px;
+    padding: 7px 8px;
+  }
+  .ttName {
+    gap: 7px;
+  }
+  .ttRoot .ttSelect:not(:has(small)),
+  .ttLabels {
+    gap: 5px;
+  }
+}
+.ttRoot .ttScroll {
+  scroll-snap-type: y proximity;
+}
+.ttRoot .ttWatchItem {
+  scroll-snap-align: start;
+}
+.ttRoot .ttWatchItem:last-child {
+  scroll-snap-align: end;
+}
+.ttPlan,
+.ttSearch {
+  scroll-margin: 90px;
+}
+.ttRoot .ttWatch .ttSelect {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46px;
+}
+.ttDepth .ttPrints {
+  max-height: calc(12 * 29px + 32px);
+}
+.ttRoot .ttLast b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 730px) {
+  .ttRoot .ttWatchFoot {
+    font-size: 0;
+  }
+  .ttRoot .ttWatchFoot:empty {
+    display: none;
+  }
+  .ttRoot .ttWatchFoot:not(.ttHint) {
+    font-size: 11px;
+  }
+  .ttRoot .ttHint:before {
+    content: 'Tap a symbol to open its chart.';
+    font-size: 11px;
+  }
+  .ttRoot .ttPlan input {
+    scroll-margin-block: 120px;
   }
 }

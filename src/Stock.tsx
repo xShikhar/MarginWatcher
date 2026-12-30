@@ -1,3 +1,4 @@
+import { CompanyMark } from './CompanyMark'
 import { useState, useId } from 'react'
 import { ArrowRight, ArrowUpRight, Star, Download } from 'lucide-react'
 import { Modal, State, useData } from './common'
@@ -210,10 +211,13 @@ export function StockDialog({
     <Modal wide title={s?.name || info?.name || 'BSE ' + code} close={close}>
       <div className="stockDialog">
         <div className="row spread wrap">
-          <span className="mcode">
-            BSE {code}
-            {s ? ' · ' + s.symbol + ' · ' + s.isin : ''}
-          </span>
+          <div className="row">
+            {s && <CompanyMark symbol={s.symbol} isin={s.isin} />}
+            <span className="mcode">
+              BSE {code}
+              {s ? ' · ' + s.symbol + ' · ' + s.isin : ''}
+            </span>
+          </div>
           <div className="row wrap">
             {s && (
               <button className="button small" onClick={() => edit(!editing)}>

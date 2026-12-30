@@ -42,5 +42,7 @@ secrets/
 **/*cookies*.json
 **/local.settings.json
 *.onnx.tmp
-# Legacy downloaded issuer icons. The UI now derives letter marks from company names.
+# Optional local marks belong in the private Compose volume.
+issuer-marks.pack*
+issuer-icons.zip
 public/logos/

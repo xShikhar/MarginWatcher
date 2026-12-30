@@ -1,4 +1,4 @@
-import { createTerminal } from './terminal.mjs'
+import { createTerminal, indices } from './terminal.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { streamFeed } from './stream.mjs'
 import { brokerSecret } from './upstox-setup.mjs'
@@ -212,6 +212,7 @@ export function createDesk(
     localSecrets,
     watch = () => [],
     onTrades = () => {},
+    onTerminal = () => {},
     onBulletins = () => {},
     extra = process.env.MW_QUOTE_CODES || '',
   } = {},
@@ -253,7 +254,16 @@ export function createDesk(
     )
     const fresh = []
     for (const p of updates) {
-      if ((current.get(p.code)?.at || 0) > p.at) continue
+      const prior = current.get(p.code)
+      if (
+        prior &&
+        (prior.at > p.at ||
+          (prior.at === p.at &&
+            prior.price === p.price &&
+            prior.move === p.move &&
+            prior.source === source))
+      )
+        continue
       current.set(p.code, { ...p, source })
       fresh.push(p)
     }
@@ -266,8 +276,43 @@ export function createDesk(
       notify()
     }, 850)
   }
-  const createStream = () =>
-    streamFeed({ token, update: (points) => mergeQuotes(points, 'WebSocket') })
+  const pendingPrices = new Map(),
+    pendingBooks = new Map()
+  let flush,
+    refocus,
+    activeUntil = 0,
+    watchCodes = []
+  const focused = new Map()
+  function cancelPending() {
+    clearTimeout(flush)
+    flush = undefined
+    pendingPrices.clear()
+    pendingBooks.clear()
+  }
+  // Keep the UI responsive under bursts. The alert engine still sees every valid trade.
+  function publish(points, books = []) {
+    mergeQuotes(
+      points.filter((p) => !p.code.startsWith('@')),
+      'WebSocket',
+    )
+    if (stopped || Date.now() >= activeUntil) return
+    for (const p of points)
+      if ((pendingPrices.get(p.code)?.at ?? 0) <= p.at) pendingPrices.set(p.code, p)
+    for (const b of books)
+      if (focused.has(b.code) && (pendingBooks.get(b.code)?.at ?? 0) <= b.at)
+        pendingBooks.set(b.code, b)
+    if (!pendingPrices.size && !pendingBooks.size) return
+    flush ??= setTimeout(() => {
+      const packet = {
+        at: Date.now(),
+        points: [...pendingPrices.values()],
+        books: [...pendingBooks.values()],
+      }
+      cancelPending()
+      if (!stopped && packet.at < activeUntil) onTerminal(packet)
+    }, 150)
+  }
+  const createStream = () => streamFeed({ token, update: publish })
   let stream = createStream()
   function refreshSecret(ms) {
     if (!provision || ms < checkSecret) return
@@ -280,6 +325,8 @@ export function createDesk(
     }
     if (next === token) return
     stream.close()
+    cancelPending()
+    focused.clear()
     token = next
     broker = { enabled: !!token, points: [], at: null, error: null }
     stream = createStream()
@@ -448,21 +495,34 @@ export function createDesk(
     return true
   }
   const latestIsin = db.prepare('SELECT isin FROM prices WHERE day=? AND code=?')
-  let selected = '',
-    activeUntil = 0
+
   const terminal = createTerminal({
     credential: () => token,
     lookup: (code) => days[0] && latestIsin.get(days[0].day, code)?.isin,
-    focus: (code) => {
-      selected = code
+    focus: (code, list) => {
+      const changed =
+        !focused.has(code) || watchCodes.join() !== list.join() || Date.now() >= activeUntil
+      // Support a few concurrent chart tabs without flapping between subscriptions.
+      focused.delete(code)
+      focused.set(code, Date.now() + 18000)
+      if (focused.size > 4) focused.delete(focused.keys().next().value)
+      watchCodes = list
       activeUntil = Date.now() + 95000
+      if (changed) {
+        clearTimeout(refocus)
+        refocus = setTimeout(() => {
+          if (!stopped && session(Date.now())) subscribe(instruments())
+        }, 75)
+      }
     },
   })
   function instruments() {
+    for (const [code, until] of focused) if (until <= Date.now()) focused.delete(code)
     const codes = [
       ...new Set([
-        ...(Date.now() < activeUntil ? [selected] : []),
+        ...focused.keys(),
         ...watch(),
+        ...(Date.now() < activeUntil ? watchCodes : []),
         ...Object.values(scrips),
         ...extra
           .split(',')
@@ -481,6 +541,19 @@ export function createDesk(
         .map((p) => ['BSE_EQ|' + p.isin, p.code]),
     )
     return keys
+  }
+  function session(ms) {
+    const d = india(ms),
+      minutes = d.getUTCHours() * 60 + d.getUTCMinutes()
+    return token && days.length && weekday(d) && minutes >= 555 && minutes <= 930
+  }
+  function subscribe(keys) {
+    if (Date.now() >= activeUntil) return void stream.ensure(keys)
+    const combined = new Map(keys),
+      full = new Set()
+    for (const [key, code] of keys) if (focused.has(code)) full.add(key)
+    for (const [key, name] of indices) combined.set(key, '@' + name)
+    void stream.ensure(combined, full)
   }
   async function quotes(ms, keys) {
     if (!keys.size) return
@@ -512,19 +585,17 @@ export function createDesk(
     notify()
   }
   function tick() {
-    const ms = Date.now(),
-      d = india(ms),
-      minutes = d.getUTCHours() * 60 + d.getUTCMinutes()
+    const ms = Date.now()
     if (stopped) return
     refreshSecret(ms)
     if (!task)
       task = poll(ms)
         .catch((e) => console.error('Daily file', e.message))
         .finally(() => (task = null))
-    if (token && days.length && weekday(d) && minutes >= 555 && minutes <= 930) {
+    if (session(ms)) {
       const keys = instruments()
       const was = stream.status().connected
-      void stream.ensure(keys)
+      subscribe(keys)
       if (!quoteTask && ms >= nextQuote && (!was || ms - lastTick > 30000)) {
         nextQuote = ms + 30000
         quoteTask = quotes(ms, keys)
@@ -576,6 +647,8 @@ export function createDesk(
     async close() {
       stopped = true
       clearTimeout(publishTimer)
+      clearTimeout(refocus)
+      cancelPending()
       stream.close()
       clearInterval(timer)
       await Promise.allSettled([task, quoteTask])
