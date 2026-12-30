@@ -659,6 +659,10 @@ function Detail({ code, version, watch, watched, select, ask }: Props & { code: 
               <h2 className="riskHeadline">
                 <strong>{pct(100 * s.risk)}</strong> estimated risk of a margin drop
               </h2>
+              <p className="labHint">
+                The highest estimates have overstated observed declines. Check the source statements
+                before using this rank.
+              </p>
               <div className="riskMeter" aria-hidden="true">
                 <i style={{ width: s.risk * 100 + '%' }} />
               </div>
@@ -919,7 +923,7 @@ function Universe({ version, watched, feedVersion, section }: Props) {
     ['all', 'Companies'],
     ['review', 'Review queue'],
     ['watch', 'Following'],
-    ['monitor', 'Results monitor'],
+    ['monitor', 'Outcomes'],
     ['signals', 'Signals'],
     ['test', 'Backtest'],
     ['validation', 'Model evidence'],
@@ -1018,18 +1022,20 @@ function Universe({ version, watched, feedVersion, section }: Props) {
       </details>
       <div className="panel labBody">
         <nav className="scanTabs">
-          {controls.map(([k, label]) => (
-            <button
-              key={k}
-              aria-pressed={mode === k}
-              onClick={() => {
-                filter(k)
-                go(1)
-              }}
-            >
-              {label}
-            </button>
-          ))}
+          {controls
+            .filter(([k]) => ['all', 'watch', 'review', 'monitor', mode].includes(k))
+            .map(([k, label]) => (
+              <button
+                key={k}
+                aria-pressed={mode === k}
+                onClick={() => {
+                  filter(k)
+                  go(1)
+                }}
+              >
+                {label}
+              </button>
+            ))}
         </nav>
         {mode === 'signals' ? (
           <Signals key={section} section={section} budget={budget} watched={watched} />

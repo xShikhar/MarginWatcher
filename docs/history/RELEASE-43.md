@@ -1,6 +1,8 @@
+> Archived release notes. See the [current guide](../../README.md) for setup and [current results](../../QUALITY.md) for the latest evaluation.
+
 # MarginWatch 4.3 | Signals between earnings releases
 
-> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](README.md), [Terminal guide](TERMINAL.md) and [deployment security guide](SECURITY.md).
+> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](../../README.md), [Terminal guide](../TERMINAL.md) and [deployment security guide](../../SECURITY.md).
 
 [Open Signals](http://127.0.0.1:4173/#history/signals) · [Configure monitoring](http://127.0.0.1:4173/#alerts) · [Previous forecast cohort](http://127.0.0.1:4173/#history/monitor)
 
@@ -80,4 +82,4 @@ Extract the separate research inputs ZIP into the MarginWatch-Web folder in a cl
     npm run build
     npm test
 
-The code verifies [the test protocol](research/PROTOCOL-43.md), [source hashes](research/seal43.json), the development input and the sample manifest before scoring. The wall-clock evaluation timestamp will differ. Check both CSV digests against the released [evaluation](server/evidence43.json). The independent Python audit reconstructs the margins, checks identity separation and event timestamps, reconstructs ranks and precision, and resamples issuer histories. Quarterly sensitivity and fixed-model group removals are available in Signals under **Unseen test**.
+The code verifies [the test protocol](../../research/PROTOCOL-43.md), [source hashes](../../research/seal43.json), the development input and the sample manifest before scoring. The wall-clock evaluation timestamp will differ. Check both CSV digests against the released [evaluation](../../server/evidence43.json). The independent Python audit reconstructs the margins, checks identity separation and event timestamps, reconstructs ranks and precision, and resamples issuer histories. Quarterly sensitivity and fixed-model group removals are available in Signals under **Unseen test**.

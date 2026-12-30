@@ -65,7 +65,7 @@ function profile(first, records) {
 
 // Keep one projection of public results in the same SQLite volume as the
 // archive. Never persist watchlists, personal data or the underlying reports.
-const savedKey = 'home-briefing-v1'
+const savedKey = 'home-briefing-v2'
 const maxAge = 36 * 60 * 60 * 1000
 
 export function mountBriefing(app, panel, store, now = Date.now) {

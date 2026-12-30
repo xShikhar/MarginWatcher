@@ -1,3 +1,4 @@
+import { citationCheck, excerpt } from './citation.mjs'
 import { scrips } from './exchange.mjs'
 const fmt = (x) => x.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
 const rupees = (x) => '₹' + fmt(x) + ' crore'
@@ -36,7 +37,11 @@ export async function answer(store, brain, q, symbol) {
           (name) => name && name.length >= 4 && q.toLowerCase().includes(name.toLowerCase()),
         ),
       )
-  const r = symbol ? list.find((c) => c.symbol === symbol) : mentioned.length === 1 ? mentioned[0] : null
+  const r = symbol
+    ? list.find((c) => c.symbol === symbol)
+    : mentioned.length === 1
+      ? mentioned[0]
+      : null
   if (symbol && !r)
     return {
       text: 'This company is not in the current snapshot. Refresh and select a company.',
@@ -55,19 +60,21 @@ export async function answer(store, brain, q, symbol) {
         ? 'finance'
         : /price hike|pricing|cost shock|raise prices|pass.through|offset.*cost/.test(words)
           ? 'pricing'
-          : /grow|grew|rising/.test(words) && /lost|compress|shrink|fell|fall|down|lower/.test(words)
+          : /grow|grew|rising/.test(words) &&
+              /lost|compress|shrink|fell|fall|down|lower/.test(words)
             ? 'pressure'
             : /why|drove|explain|change in margin/.test(words)
               ? 'change'
               : /absorb|largest (cost|expense)|materials? cost/.test(words)
                 ? 'costs'
                 : best.key
-  const raw = hit.passages.filter((t) => t.score > 0.27 && !docs[t.key].body.endsWith('?')).slice(0, 2)
+  const supported = citationCheck(q, r)
+  const raw = hit.passages.filter((t) => t.score > 0.27 && supported(docs[t.key]?.body)).slice(0, 2)
   const clips = raw.map(({ key }) => {
     const { body, page, source, description } = docs[key]
     return {
       page,
-      body: body.split(/\s+/).slice(0, 36).join(' ') + (body.split(/\s+/).length > 36 ? '…' : ''),
+      body: excerpt(body),
       source: source.split('#')[0] + '#page=' + page,
       description,
     }
@@ -124,7 +131,9 @@ export async function answer(store, brain, q, symbol) {
           ' of ' +
           all +
           ' comparable watchlist companies grew revenue while losing margin year over year. The periods on each row identify the comparison.',
-        rows: rows.map((c) => row(c, 'Sales +' + pct(c.growth) + ' · margin ' + delta(c.change_pp))),
+        rows: rows.map((c) =>
+          row(c, 'Sales +' + pct(c.growth) + ' · margin ' + delta(c.change_pp)),
+        ),
       }
     if (intent === 'profit' || intent === 'revenue' || intent === 'costs') {
       const metric =
@@ -166,8 +175,8 @@ export async function answer(store, brain, q, symbol) {
     return {
       ...info,
       text: clips.length
-        ? 'Relevant passages from public documents for this issuer. Verify the speaker, reporting period and context on the linked pages.'
-        : 'No relevant readable passage has been indexed for this issuer. Open the filing to check the source.',
+        ? 'These passages mention the requested terms. Check who spoke, the period and the context on the linked pages.'
+        : 'No relevant passage could be verified for this question. Check the original filing before drawing a conclusion.',
       rows: [row(r, 'Source financial statement')],
     }
   if (intent === 'revenue')
@@ -216,7 +225,12 @@ export async function answer(store, brain, q, symbol) {
   if (intent === 'pricing') {
     const rates = [...words.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:%|percent)/g)]
     const rate = rates.length ? Number(rates[0][1]) : 5
-    if (rates.length > 1 || rate <= 0 || rate > 100 || /decrease|decline|drop|fall|lower/.test(words))
+    if (
+      rates.length > 1 ||
+      rate <= 0 ||
+      rate > 100 ||
+      /decrease|decline|drop|fall|lower/.test(words)
+    )
       return {
         ...info,
         clips: [],
@@ -253,5 +267,9 @@ export async function answer(store, brain, q, symbol) {
           ' and the remaining expenses contributed ' +
           delta(r.remaining_pp) +
           '. This split measures expense shares and cannot establish causation.'
-  return { ...info, text: prefix, rows: [row(r, text || 'No supporting fact found for this question.')] }
+  return {
+    ...info,
+    text: prefix,
+    rows: [row(r, text || 'No supporting fact found for this question.')],
+  }
 }

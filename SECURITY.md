@@ -2,6 +2,8 @@
 
 ## Boundary
 
+Version 4.11 blocks the personal broker feed on public hosts and whenever user accounts are configured. The current research package still contains material requiring permissions for commercial use. [Review the release conditions](QUALITY.md) before any external demonstration. Always create a separate empty volume for a shared environment. Existing local alert history, browser caches, downloads and old exports may contain personal quotes.
+
 The supplied Compose service publishes only on 127.0.0.1. It is a personal workspace by default. Other local processes can access it, so enable accounts on shared machines. Never publish that port directly or set MW_LOCAL_ONLY on an internet-facing deployment.
 
 The supported public configuration is a single application replica behind an HTTPS reverse proxy, with a persistent /data volume. The proxy must preserve Host, terminate TLS, redirect HTTP before it reaches the app, disable caching and buffering on /api, pass event streams, and block direct access to the application port. Set an idle timeout comfortably above the 20-second heartbeat. Apply network-level connection and login limits at the edge. The app does not treat client-supplied forwarded headers as trusted client addresses. Behind a proxy, the in-process failure limit can apply to multiple users sharing its address.
@@ -13,8 +15,8 @@ The supported public configuration is a single application replica behind an HTT
 | MW_REQUIRE_AUTH | Set to 1. Railway forces this on, disables local mode and requires /data. |
 | MW_PUBLIC_ORIGIN | Set the single external HTTPS origin, including any nonstandard port. Railway uses RAILWAY_PUBLIC_DOMAIN if no explicit origin is set. A custom domain should set this explicitly. |
 | MW_USERS_JSON or MW_USERS_JSON_FILE | Supply one secret via the platform secret store or point the file setting at a read-only mount. The value is a JSON object mapping usernames to distinct, randomly generated passwords of 16–256 characters. The local workspace name is reserved. Keep the file outside the repository. |
-| MW_UPSTOX_TOKEN or MW_UPSTOX_TOKEN_FILE | Optional broker credential. Provide only one source. Leave unset for a public demonstration. |
-| MW_QUOTE_USER | With multiple accounts, specify the user permitted to see broker data. A single account gets access by default. |
+| MW_UPSTOX_TOKEN or MW_UPSTOX_TOKEN_FILE | Optional credential for private, unauthenticated loopback use only. Never provision on a shared service. |
+| MW_QUOTE_USER | Legacy account setting. It cannot enable the broker feed in authenticated or public mode. |
 | MW_STATE | Use /data on a private, backed-up volume writable by the unprivileged node user. |
 
 The public entry point refuses missing accounts or an unpinned public origin. Public mode ignores the personal token file from the local Docker volume. Application workers start after the launcher removes the account and broker secrets from the inherited environment. Mounted files and secrets configured through the hosting platform still require strict operator access controls. Use a private secret store, rotate credentials on suspected disclosure and restart the service to invalidate all sessions. Revoke broker tokens at the provider. Never include secrets or private filings in issues or screenshots.

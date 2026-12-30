@@ -59,7 +59,7 @@ export function resultBoard(rows, originals, now = Date.now()) {
     rows.map((r) => ({
       target: r.target,
       observed: r.observed ?? null,
-      ranks: { risk: r.rankChallenge, flat: r.rankFlat, repeat: r.rankRepeat, legacy: r.rankModel },
+      ranks: { risk: r.rankModel, flat: r.rankFlat, repeat: r.rankRepeat, legacy: r.rankLegacy },
     })),
   )
   return { rows: display, targets, study, at: now }

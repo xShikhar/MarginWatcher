@@ -1,6 +1,6 @@
 # MarginWatch · Market desk
 
-[Market](http://127.0.0.1:4173/#desk) screens official closes. [Terminal](http://127.0.0.1:4173/#terminal) follows private quotes and the order book. The two views share the browser watchlist. Save monitoring separately in [Alerts](http://127.0.0.1:4173/#alerts). [Setup and feed states](TERMINAL.md) · [Account isolation](SECURITY.md)
+[Market](http://127.0.0.1:4173/#desk) screens official closes. [Terminal](http://127.0.0.1:4173/#terminal) follows private quotes and the order book. The two views share the browser watchlist. Save monitoring separately in [Alerts](http://127.0.0.1:4173/#alerts). [Setup and feed states](TERMINAL.md) · [Account isolation](../SECURITY.md)
 
 ## A three-minute analyst workflow
 
@@ -36,7 +36,7 @@ The installation also imported 589 distinct company-document links from the prev
 
 No credentials are required for the default local demo. Start it with **docker compose -p marginwatch-app up --build --detach --wait**. Open [health](http://127.0.0.1:4173/api/v1/live) to see separate source success times, errors, counts, model readiness, market-session coverage and broker availability. The desk fills progressively on a fresh volume. A fully powered-off host cannot collect notices. Use one continuously running service with a persistent /data mount for unattended monitoring. Stop the service and back up the entire volume before moving hosts.
 
-See [intraday configuration](TERMINAL.md#optional-private-feed) and [account isolation](SECURITY.md). The server uses only an authorised token and automatically drops stale trades. No broker token is packaged.
+See [intraday configuration](TERMINAL.md#optional-private-feed) and [account isolation](../SECURITY.md). The server uses only an authorised token and automatically drops stale trades. No broker token is packaged.
 
 A local application is not a public data distribution license. Review exchange, broker and research data terms before wider use. See README.md for research licenses and ARCHITECTURE.md for hosting considerations.
 

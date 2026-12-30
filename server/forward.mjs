@@ -17,7 +17,17 @@ export function forwardBook(db, records, latest, now = Date.now(), shadow = fals
     latest.length >= 40 &&
     head.cutoff <= now &&
     now < Date.parse(head.target + 'T00:00:00+05:30') + 86400000 &&
-    latest.every((r) => !r.known && r.target === head.target) &&
+    new Set(latest.map((r) => r.code)).size === latest.length &&
+    latest.every(
+      (r) =>
+        !r.known &&
+        r.target === head.target &&
+        r.cutoff === head.cutoff &&
+        Number.isFinite(r.threshold) &&
+        Number.isFinite(r.risk) &&
+        r.risk >= 0 &&
+        r.risk <= 1,
+    ) &&
     !db.prepare('SELECT 1 FROM ' + runsTable + ' WHERE target=?').get(head.target)
   ) {
     const source = new Map(records.map((r) => [r.link, r]))
@@ -28,7 +38,7 @@ export function forwardBook(db, records, latest, now = Date.now(), shadow = fals
         entity.revised ||
         entity.code !== r.code ||
         !entity.isin ||
-        Date.parse(entity.published) > r.cutoff
+        !(Date.parse(entity.published) <= r.cutoff)
       )
         throw Error('Invalid forward cohort')
       return {
@@ -97,6 +107,7 @@ export function forwardBook(db, records, latest, now = Date.now(), shadow = fals
         actual = {
           result: result.link,
           published: result.published,
+          collectedAt: new Date(now).toISOString(),
           margin: result.margin,
           observed: result.margin <= entry.threshold,
         }

@@ -1,7 +1,9 @@
-# MarginWatch 2
+# Historical research snapshot
+This folder preserves the original offline examples and the US study. See the [current project](../README.md) for startup, the [Indian study](../QUALITY.md) for results and the [aggregate tables](results/india-411/) for public checks.
+
 ## Which results deserve a closer look, and how much pricing headroom is left?
 
-Open **MarginWatch.html** locally. The standalone copy is named **MarginWatch-2.html**. Both run offline in a modern browser. Only outbound source links require internet. The Indian examples use consolidated quarterly statements. The US replay is a separate historical test. They share a decision process and use different accounting measures.
+These historical notes describe the standalone build. The current app includes the same example data and a separate Indian earnings workflow. Only outbound source links require internet. The Indian examples use consolidated quarterly statements. The US replay is a separate historical test. They share a decision process and use different accounting measures.
 
 ### Who uses this?
 
@@ -104,12 +106,3 @@ For an additional browser check, run **python browser_check.py check.html** and 
 - **bridge.sql** provides unit conversion and both margin and profit reconciliations. **results/india_bridge.csv** contains the outputs.
 - **results/dated_metrics.csv**, **by_quarter.csv**, **review_budgets.csv** and **prior_only.csv** record the main study, subgroup results, budget sensitivities and selection check.
 - **results/replay.json** stores compact display data. Index 1 means the latest prior quarter, 4 the comparable quarter a year ago, and 5 the comparable period for the latest prior quarter. Values with no suffix refer to the outcome. US sales and cost fields are in USD millions. The browser conceals outcomes until reveal, but the offline file contains all of them.
-
-## How to turn this into a stronger personal project
-
-1. Reproduce one filing and one false alert independently. Keep a dated research note explaining whether you would have spent the review time differently. Show your reasoning in the interview.
-2. Freeze both workload thresholds and the eligibility rules before the next untouched test. Save predictions with timestamps and file references. Compare against a human's normal watchlist at the same review capacity. Measure time per correct finding, misses and the cost of false alerts.
-3. For India, first build a dated history of at least 12 quarters for a deliberately chosen set of 30–50 nonfinancial companies. Separate consolidated from standalone accounts and preserve revisions. A pilot this size is suited to testing coverage and simple rules. Expand before making broad forecasting claims.
-4. A useful generative AI addition would extract unusual charges, input-cost commentary and price reset timing from filings, with a page number and quote for human review. Evaluate each field and unsupported claims on manually checked, unseen reports before automating. The working model here is logistic regression. There is no automated filing reader or live data feed.
-
-**Portfolio positioning.** Lead with MarginWatch for equity research, corporate analytics and finance data science. Lead with LiquidityLens when the interviewer cares about trading and execution. The strongest contribution here is measuring how review capacity changes the model choice and connecting an alert to inspectable costs. The project makes no claim of worldwide novelty.

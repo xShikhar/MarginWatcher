@@ -1,3 +1,4 @@
+import { checkedPanel, retrySignedFinance } from './quality.mjs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { archiveDb, discover, lastEnd, period } from './nse.mjs'
 import { evaluate, firstReports } from './indian-model.mjs'
@@ -38,7 +39,7 @@ export function readRecords(archive) {
   return records
 }
 export function readPanel(archive, now = Date.now(), cache) {
-  const records = readRecords(archive)
+  const { accepted: records, counts: held } = checkedPanel(readRecords(archive))
   const counts = archive.db
     .prepare(
       "SELECT count(*) AS [indexed],sum(status='queued') pending,sum(status='review') review FROM filings",
@@ -47,7 +48,16 @@ export function readPanel(archive, now = Date.now(), cache) {
   const checked = archive.db.prepare('SELECT max(checked) t FROM batches').get().t
   return {
     records,
-    counts: { ...counts, ...archive.stats(), checked, at: now },
+    counts: {
+      ...counts,
+      ...archive.stats(),
+      reports: records.length,
+      issuers: new Set(records.map((r) => r.code)).size,
+      review: (counts.review || 0) + held.invalidCode + held.duplicateIdentity,
+      held,
+      checked,
+      at: now,
+    },
     model: evaluate(records, now, cache),
   }
 }
@@ -117,7 +127,10 @@ export function organize({
     const previous = history.find(
       (r) => r.end === period(head.end, -4) && r.isin === head.isin && r.ticker === head.ticker,
     )
-    const score = scores.get(code) || null
+    const candidate = scores.get(code)
+    const origin = candidate && history.find((r) => r.link === candidate.source)
+    const score =
+      origin && head.ticker === origin.ticker && head.isin === origin.isin ? candidate : null
     const item = {
       code,
       ticker: head.ticker,
@@ -172,6 +185,7 @@ export function collectionBatch(pending, symbols, end, now = Date.now()) {
 }
 async function runWorker() {
   const archive = archiveDb(workerData.file)
+  if (workerData.sync) retrySignedFinance(archive.db, period(lastEnd(), -4))
   const cache = new Map()
   let externalVersion = archive.db.prepare('PRAGMA data_version').get().data_version
   let nextScan = 0,
@@ -217,12 +231,15 @@ async function runWorker() {
       }
       const end = lastEnd()
       if (nextScan < Date.now()) {
-        const periodToFetch = Array.from({ length: depth }, (_, i) => period(end, -i)).find((q, i) => {
-          const row = archive.db.prepare('SELECT checked FROM batches WHERE period=?').get(q)
-          return (
-            !row || Date.now() - row.checked > (i === 0 ? 900000 : i === 1 ? 21600000 : 30 * 86400000)
-          )
-        })
+        const periodToFetch = Array.from({ length: depth }, (_, i) => period(end, -i)).find(
+          (q, i) => {
+            const row = archive.db.prepare('SELECT checked FROM batches WHERE period=?').get(q)
+            return (
+              !row ||
+              Date.now() - row.checked > (i === 0 ? 900000 : i === 1 ? 21600000 : 30 * 86400000)
+            )
+          },
+        )
         if (periodToFetch) {
           const items = await discover(periodToFetch)
           archive.insert(periodToFetch, items)
@@ -277,7 +294,7 @@ export function mountPanel(app, file, enabled, symbols, onChange, onResult = () 
         if (old.at)
           for (const [id, doc] of data.catalog)
             if (!previous.has(id)) {
-              const entry = data.shadow.find((r) => r.result === doc.link && r.code === doc.code)
+              const entry = data.locked.find((r) => r.result === doc.link && r.code === doc.code)
               onResult(doc.report, id, doc.published, entry)
             }
         onChange(old.reports !== data.index.counts.reports)
@@ -301,7 +318,8 @@ export function mountPanel(app, file, enabled, symbols, onChange, onResult = () 
   )
   app.get('/api/v1/history/:code', async (req, reply) => {
     const item = data.folders.get(req.params.code)
-    if (!item) return reply.code(404).send({ message: 'No validated quarters for this security yet.' })
+    if (!item)
+      return reply.code(404).send({ message: 'No validated quarters for this security yet.' })
     return reply.header('cache-control', 'no-store').send(item)
   })
   const evidence = existsSync(evidencePath) ? JSON.parse(readFileSync(evidencePath, 'utf8')) : null
@@ -375,6 +393,7 @@ export function mountPanel(app, file, enabled, symbols, onChange, onResult = () 
         .sort((a, b) => b.score.risk - a.score.risk)
         .slice(0, 5),
     folder: (code) => data.folders.get(code),
+    locked: () => data.locked,
     shadow: () => data.shadow,
     records: () => data.catalog,
     status: () => ({ ...data.index.counts, health }),

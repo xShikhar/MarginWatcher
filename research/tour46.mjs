@@ -11,7 +11,7 @@ const cases = [
   [
     'Prioritise',
     'Where should I start?',
-    'An analyst has 1,201 open earnings forecasts. This screen narrows them to 440 companies with at least ₹500 crore in quarterly sales and five comparable quarters. ITC keeps its rank of 14 across the full list.',
+    'In this local replay, 387 forecasts are pending. The screen keeps 245 companies with at least ₹500 crore in quarterly sales and five comparable quarters. ITC ranks first in the full queue.',
     'home',
     'ITC at the top of the filtered list, with its last five reported margins',
   ],
@@ -25,7 +25,7 @@ const cases = [
   [
     'Check evidence',
     'Which signals can I trust?',
-    'The four sources are commodity prices, management commentary, peer costs and developments between filings. Rechecking the same 694 companies raised complete coverage from 4 to 106. Only 74 of those 106 also had a speaker match. Saved forecasts stay fixed.',
+    'A separate, earlier study tracked four sources. These were commodity prices, management commentary, peer costs and developments between filings. Rechecking the same 694 companies raised complete coverage from 4 to 106. Only 74 of those 106 also had a speaker match. Saved forecasts stay fixed.',
     'signals',
     'Original coverage compared with a later document audit',
   ],
@@ -61,7 +61,7 @@ nav{padding:21px 0;border-top:1px solid #23427327}nav span{font-size:13px;color:
 dialog{border:none;border-radius:18px;padding:10px;max-width:96vw;max-height:94vh}dialog::backdrop{background:#050f2bd4}dialog button{display:block;margin:0 0 8px auto}dialog img{max-height:80vh;object-fit:contain;width:auto;max-width:100%}
 @media(max-width:850px){section{grid-template-columns:1fr;gap:18px;min-height:0;padding:22px 0}header span{text-align:right;font-size:11px;max-width:145px}header b{font-size:17px}header b svg{width:24px}header{padding:15px 0}h1{font-size:42px;margin:10px 0}p{font-size:15px;margin:10px 0}nav{padding:15px 0}nav button{padding:12px 16px}figure img{border-radius:10px}figcaption{margin-top:7px}dialog img{max-width:none;width:1050px;max-height:none}dialog button{position:sticky;left:0;top:0}}
 @media(prefers-reduced-motion:no-preference){section:not([hidden])>*{animation:lift .42s cubic-bezier(.15,.68,.24,1) backwards}section figure{animation-delay:.065s}.track i{animation:grow .5s ease-out;transform-origin:left}@keyframes lift{from{opacity:.25;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}}
-</style></head><body><main><header><b>${mark}MarginWatch</b><span>Offline case study · 28 Dec 2026</span></header>
+</style></head><body><main><header><b>${mark}MarginWatch</b><span>Offline case study · December 2026</span></header>
 ${body}
 <nav aria-label="Walkthrough"><button id="prev" disabled>← Back</button><span aria-live="polite" id="step">1 of 4</span><button id="next">Next →</button></nav></main>
 <dialog aria-label="Enlarged screen"><button id="close">Close ×</button><img alt=""></dialog>

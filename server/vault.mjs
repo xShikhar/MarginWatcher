@@ -321,6 +321,7 @@ export async function mountVault(
     },
     watch: () => prefs.get(permitted)?.codes || [],
     allCodes: () => [...new Set([...prefs.values()].flatMap((r) => r.codes))].sort(),
+    authenticated: enabled,
     allows: (name) => name === permitted,
     version,
     signalUpdates(rows) {

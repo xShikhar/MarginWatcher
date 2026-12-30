@@ -49,4 +49,4 @@ npm test
 node tests/stream-browser.mjs
 ```
 
-The measurement reads RSS and the process high-water mark from /proc. It leaves the archive, workers and collection schedule alone. For a controlled comparison use separate copies of the same volume, identical traffic and enough time to include multiple release and collection cycles. See [deployment security](SECURITY.md) before enabling a public host.
+The measurement reads RSS and the process high-water mark from /proc. It leaves the archive, workers and collection schedule alone. For a controlled comparison use separate copies of the same volume, identical traffic and enough time to include multiple release and collection cycles. See [deployment security](../SECURITY.md) before enabling a public host.

@@ -34,7 +34,7 @@ const width = async (w) => {
 try {
   await mkdir('preview', { recursive: true })
   await p.goto(base)
-  await p.locator('.mainNav a[href="#desk"]').click()
+  await p.goto(base + '/#desk')
   await card('APOLLOTYRE').waitFor()
   await p.locator('.pressureBox').waitFor()
   await p.locator('.wireMini .wireItem').first().waitFor()

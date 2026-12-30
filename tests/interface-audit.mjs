@@ -7,7 +7,7 @@ if (new URL(url).hostname !== '127.0.0.1') throw Error('Local archive required')
 const prefix = process.env.AUDIT_LABEL || 'audit'
 if (!/^[a-zA-Z0-9_-]+$/.test(prefix)) throw Error('Use a simple label for audit files')
 const routes = {
-  home: 'a.marginExample',
+  home: '.briefRow',
   history: '.labMetrics',
   'history/review': '.labMetrics',
   'history/watch': '.labMetrics',
@@ -38,7 +38,7 @@ try {
   page.on('pageerror', (e) => issues.push(e.message))
   page.setDefaultTimeout(16000)
   await page.goto(url + '/#home')
-  await page.locator('a.marginExample').waitFor()
+  await page.locator('.briefRow').first().waitFor()
   const company = (await page.locator('a.marginExample').getAttribute('href')).slice(1)
   routes[company] = '.labChart'
   await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') })
@@ -90,9 +90,9 @@ try {
       await audit(route)
     }
     await page.goto(url + '/#home')
-    await page.locator('a.marginExample').waitFor()
+    await page.locator('.briefRow').first().waitFor()
     for (const [name, button] of Object.entries({
-      tools: 'Tools',
+      tools: 'More',
       help: 'Help',
       guide: 'How it works',
       search: 'Find company',

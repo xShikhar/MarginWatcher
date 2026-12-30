@@ -1,0 +1,126 @@
+/* Put the review table close to the first decision, including on small screens. */
+.overview .homeIntro.reviewHeading {
+  min-height: 0;
+  margin: 20px 0 16px;
+  padding: 24px clamp(20px, 3vw, 42px);
+  background: linear-gradient(110deg, #0b1937, #12295a);
+  border: 1px solid #263e6e;
+  border-radius: 20px;
+  gap: 4%;
+  grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+}
+.overview .reviewHeading .briefCopy h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(34px, 3.3vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.overview .reviewHeading .briefCopy p {
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 54ch;
+  margin: 0;
+  color: #d6e1fb;
+}
+.overview .reviewHeading .briefActions {
+  margin-top: 19px;
+}
+.overview .reviewHeading .feature {
+  background: #ffffff08;
+  box-shadow: none;
+  border-color: #ffffff26;
+  max-width: 480px;
+}
+.overview .reviewHeading .featureHead {
+  padding: 10px 17px 0;
+}
+.overview .reviewHeading .feature .marginExample {
+  padding: 2px 18px 12px;
+}
+.overview .reviewHeading .chartReading {
+  margin: 2px 0 6px;
+}
+.overview .reviewHeading .chartReading b {
+  font-size: 22px;
+}
+.overview .reviewHeading .horizon {
+  height: 68px;
+  margin-bottom: 29px;
+}
+.overview .reviewHeading .driverText {
+  padding-top: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 0;
+}
+.overview .reviewHeading .featureName strong {
+  font-size: 21px;
+}
+.overview .reviewHeading .briefPeriod i {
+  animation: none;
+}
+.overview .briefList.panel {
+  margin-top: 0;
+}
+.overview .briefList .briefTop {
+  padding-block: 17px;
+}
+.overview .briefList .briefRow > a {
+  min-height: 62px;
+  padding-block: 10px;
+}
+.overview
+  :is(.briefRow, .feature, .briefCopy, .briefList, .horizon .trace, .horizonFill, .briefActions) {
+  animation: none !important;
+}
+.overview .horizon .trace {
+  stroke-dashoffset: 0;
+}
+@media (max-width: 880px) {
+  .overview .homeIntro.reviewHeading {
+    display: block;
+    padding: 22px;
+    margin-top: 14px;
+  }
+  .overview .reviewHeading .feature,
+  .overview .reviewHeading .briefIdle {
+    display: none;
+  }
+  .overview .reviewHeading .briefCopy p {
+    max-width: 62ch;
+  }
+  .overview .reviewHeading .briefActions {
+    margin-top: 14px;
+  }
+  .overview .reviewHeading .briefCopy h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 520px) {
+  .overview .homeIntro.reviewHeading {
+    padding: 18px;
+    margin-block: 12px;
+    border-radius: 14px;
+  }
+  .overview .reviewHeading .briefCopy h1 {
+    font-size: 29px;
+  }
+  .overview .reviewHeading .briefCopy p {
+    font-size: 14px;
+  }
+  .overview .reviewHeading .briefActions {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .overview .reviewHeading .briefActions a.button {
+    font-size: 13px;
+    height: 40px;
+    padding: 0 13px;
+  }
+  .overview .reviewHeading .briefActions button {
+    font-size: 13px;
+  }
+  .top .mainNav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -82,15 +82,15 @@ try {
   assert.equal(await scrub.getAttribute('aria-valuenow'), '1')
   await scrub.press('End')
   assert.equal(await scrub.getAttribute('aria-valuenow'), await scrub.getAttribute('aria-valuemax'))
-  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
   const box = page.getByLabel('Search tools', { exact: true })
-  await box.fill('pricing')
+  await box.fill('backtest')
   assert.equal(await page.locator('.toolDirectory :is(a,button):visible').count(), 1)
   await page.getByRole('button', { name: 'Clear tool search' }).click()
   assert.equal(await box.inputValue(), '')
-  await box.fill('pricing')
+  await box.fill('backtest')
   await box.press('Enter')
-  await page.locator('.matrix').waitFor()
+  await page.locator('.labBars').waitFor()
   const routes = {
     home: 'a.marginExample',
     history: '.labMetrics',

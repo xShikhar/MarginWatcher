@@ -34,3 +34,14 @@ docs
 **/.railway/
 issuer-marks.pack*
 **/issuer-marks.pack*
+
+# Local validation packets and reviewer keys
+MW5-work/
+**/review-cases.csv
+**/key-private.csv
+**/unknowns.json
+**/requests.json
+**/reconciliation.json
+**/MarginWatch-*-Private/
+**/cases-private.csv
+**/MarginWatch-Evidence/

@@ -47,7 +47,7 @@ try {
         framesOver50ms: times.filter((ms) => ms > 50).length,
         longTasks: tasks.filter((x) => x[0] >= t).map((x) => x[1]),
         heapMB: Math.round(performance.memory.usedJSHeapSize / 1e6),
-        canvasCount: document.querySelectorAll('.ribbon canvas').length,
+        canvasCount: document.querySelectorAll('.homeIntro canvas').length,
         apiKB: Math.round(responses.reduce((s, r) => s + r.decodedBodySize, 0) / 1000),
       }
     }
@@ -80,7 +80,9 @@ try {
     assert.equal(count('live/events'), 1)
     assert.ok(count('briefing') >= 1)
     // Route changes alone cannot invalidate a snapshot. A live collection can.
-    await page.getByRole('link', { name: 'Market', exact: true }).first().click()
+    await page.evaluate(() => {
+      location.hash = 'desk'
+    })
     await page.locator('.scanRow').first().waitFor()
     await page.waitForFunction(() =>
       performance.getEntriesByType('resource').some((r) => r.name.endsWith('/api/v1/india')),

@@ -121,7 +121,7 @@ export function cohorts(originals, now = Date.now()) {
       source: c.link,
       result: hasNext ? next.link : null,
       labelAt: hasNext ? Date.parse(next.published) : Infinity,
-      y: hasNext ? next.margin - s.margin <= -2 : null,
+      y: hasNext ? next.margin <= s.margin - 2 : null,
       drop: hasNext ? s.margin - next.margin : null,
     })
   }

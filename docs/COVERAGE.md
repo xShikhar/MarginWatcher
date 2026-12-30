@@ -62,4 +62,4 @@ node tests/signals-browser.mjs
 
 The audit checks issuer alignment, unique ranks, dates, peer membership, the cost arithmetic and the evidence intersections. Its CSV provides both filing references, per-company evidence links, missing categories and a review action. Its JSON records gains and losses, overrides, gaps, collection errors and a checksum for the frozen CSV. Keep timestamped copies if you want to compare snapshots over time. The CLI writes to the specified directory. Recurring review runs inside the application.
 
-![Evidence coverage and cost comparison in Signals](docs/coverage.png)
+![Evidence coverage and cost comparison in Signals](coverage.png)

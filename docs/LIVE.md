@@ -1,6 +1,6 @@
 # MarginWatch · India results monitor
 
-This page covers the quarterly BSE importer. The [market desk](DESK.md) covers official closes, disclosures and holdings. The [Terminal guide](TERMINAL.md) explains private quotes, candles, news and the depth feed. For NSE archive and model history see the [4.1 release notes](RELEASE-4.md).
+This page covers the quarterly BSE importer. The [market desk](DESK.md) covers official closes, disclosures and holdings. The [Terminal guide](TERMINAL.md) explains private quotes, candles, news and the depth feed. For NSE archive and model history see the [4.1 release notes](history/RELEASE-4.md).
 
 ## Use it on a results day
 
@@ -58,7 +58,7 @@ Compose uses the named volume marginwatch-app_filings. Keep one live service per
 | GET /api/v1/filings/{id} | View facts, evidence tags, excerpts and provenance. |
 | POST /api/v1/analyst | JSON body with question and symbol. An empty symbol selects the watchlist. |
 
-The default deployment is for local research. See the [current deployment boundary](SECURITY.md). Before external deployment, check the data and redistribution terms for each source, put authentication, TLS, rate limits and monitoring in front of the service and arrange a continuously available host. For horizontal scaling separate ingestion from web serving, use one scheduled feed consumer, a transactional shared database, distributed notification delivery and independent inference workers. The current local process caps simultaneous event streams at 150 and the model queue at 15. These are bounds, not performance guarantees.
+The default deployment is for local research. See the [current deployment boundary](../SECURITY.md). Before external deployment, check the data and redistribution terms for each source, put authentication, TLS, rate limits and monitoring in front of the service and arrange a continuously available host. For horizontal scaling separate ingestion from web serving, use one scheduled feed consumer, a transactional shared database, distributed notification delivery and independent inference workers. The current local process caps simultaneous event streams at 150 and the model queue at 15. These are bounds, not performance guarantees.
 
 ## Verify a release
 

@@ -1,8 +1,6 @@
 import { useState, useRef } from 'react'
 import {
-  Activity,
   ChartCandlestick,
-  House,
   Search,
   X,
   ChartNoAxesCombined,
@@ -10,13 +8,9 @@ import {
   LayoutGrid,
   ChevronRight,
   LayoutDashboard,
-  SlidersHorizontal,
   History,
-  BookOpen,
   Radio,
   FileCheck2,
-  BriefcaseBusiness,
-  Sparkles,
   ListChecks,
   ScanSearch,
   Star,
@@ -25,16 +19,15 @@ import {
 import { Modal } from './common'
 
 const destinations = [
-  ['home', 'Home', House],
-  ['history', 'Earnings', ChartNoAxesCombined],
-  ['desk', 'Market', Activity],
-  ['terminal', 'Terminal', ChartCandlestick],
-  ['alerts', 'Alerts', Bell],
+  ['home', 'Review', ListChecks],
+  ['history', 'Companies', ChartNoAxesCombined],
+  ['history/monitor', 'Outcomes', FileCheck2],
 ] as const
 
 export function MainNav({ section, open }: { section: string; open: () => void }) {
   const page = section.split('/')[0].slice(1) || 'home'
-  const current = ['wire', 'results', 'book'].includes(page) ? 'desk' : page
+  const current =
+    section === '#history/monitor' ? 'history/monitor' : page === 'analysis' ? 'history' : page
   const marker = <span aria-hidden="true" className="activePage" />
   return (
     <nav className="mainNav" aria-label="Main">
@@ -52,40 +45,35 @@ export function MainNav({ section, open }: { section: string; open: () => void }
       >
         {!destinations.some(([id]) => id === current) && marker}
         <LayoutGrid />
-        Tools
+        More
       </button>
     </nav>
   )
 }
 
-const groups = [
+const navigation = [
   [
-    'Earnings research',
+    'Workspace',
     [
-      ['Review queue', 'Filter and export the priority list', 'history/review', ListChecks],
-      ['Following', 'Companies you follow', 'history/watch', Star],
-      ['Results monitor', 'Compare forecasts with results', 'history/monitor', FileCheck2],
-      ['Signals', 'Costs, peers and earnings calls', 'history/signals', Telescope],
+      ['Review budget', 'Set shortlist size and compare methods', 'history/review', ListChecks],
+      ['Following', 'Saved companies', 'history/watch', Star],
+      ['Alerts', 'Monitoring and inbox', 'alerts', Bell],
     ],
   ],
   [
-    'Market and filings',
+    'Source documents',
     [
-      ['Company analysis', 'Break down costs or add a company', 'analysis', LayoutDashboard],
-      ['Pricing simulator', 'Test changes in costs and prices', 'pricing', SlidersHorizontal],
-      ['Disclosures', 'Search company announcements', 'wire', Radio],
-      ['Results', 'Latest filings and source health', 'results', FileCheck2],
-      ['Holdings', 'Track your portfolio', 'book', BriefcaseBusiness],
-      ['Ask AI', 'Search public financial evidence', 'ask', Sparkles],
+      ['Results', 'Recent filings and source health', 'results', FileCheck2],
+      ['Disclosures', 'Company announcements', 'wire', Radio],
+      ['Signals', 'Review the supporting evidence', 'history/signals', Telescope],
     ],
   ],
   [
-    'Model and methods',
+    'Research',
     [
-      ['Backtest', 'Compare historical predictions', 'history/test', History],
-      ['Model evidence', 'Check accuracy and limitations', 'history/validation', ScanSearch],
-      ['Earnings replay', 'Practise on past US earnings', 'replay', History],
-      ['Research', 'Data and methodology', 'research', BookOpen],
+      ['Company analysis', 'Compare costs per ₹100 of sales', 'analysis', LayoutDashboard],
+      ['Backtest', 'Check both methods at the same budget', 'history/test', History],
+      ['Model evidence', 'Limitations and validation', 'history/validation', ScanSearch],
     ],
   ],
 ] as const
@@ -93,12 +81,21 @@ const groups = [
 export function Tools({
   close,
   go,
-  ask,
+  privateFeed,
 }: {
   close: () => void
   go: (index: number) => void
-  ask: () => void
+  privateFeed: boolean
 }) {
+  const groups = privateFeed
+    ? [
+        ...navigation,
+        [
+          'Personal use',
+          [['Terminal', 'Your private quote feed', 'terminal', ChartCandlestick]],
+        ] as const,
+      ]
+    : navigation
   const [query, type] = useState('')
   const tools = useRef<HTMLDivElement>(null)
   const words = query.toLowerCase().trim().split(/\s+/)
@@ -109,7 +106,7 @@ export function Tools({
     0,
   )
   return (
-    <Modal title="All tools" close={close} wide>
+    <Modal title="Research workspace" close={close} wide>
       <div className="findTool">
         <Search size={18} />
         <input
@@ -131,9 +128,7 @@ export function Tools({
           </button>
         )}
       </div>
-      {!count && (
-        <p className="toolEmpty">No tools found. Try “costs”, “portfolio” or “filings”.</p>
-      )}
+      {!count && <p className="toolEmpty">No tools found. Try “costs”, “alerts” or “filings”.</p>}
       <div ref={tools} className="toolDirectory">
         {groups.map(([title, items]) => (
           <section key={title} hidden={!items.some(([label, desc]) => matches(label, desc))}>
@@ -150,15 +145,9 @@ export function Tools({
                   <ChevronRight />
                 </>
               )
-              if (route === 'ask')
+              if (route === 'analysis')
                 return (
-                  <button key={route} onClick={ask}>
-                    {content}
-                  </button>
-                )
-              if (route === 'analysis' || route === 'pricing')
-                return (
-                  <button key={route} onClick={() => go(route === 'analysis' ? 0 : 1)}>
+                  <button key={route} onClick={() => go(0)}>
                     {content}
                   </button>
                 )

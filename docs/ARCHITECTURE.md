@@ -1,6 +1,6 @@
 # MarginWatch system design
 
-## Live system · 4.10
+## Live system · 4.11
 
 ~~~mermaid
 flowchart LR
@@ -27,15 +27,15 @@ flowchart LR
   UI --> X["Local scenarios and exports"]
 ~~~
 
-**One incoming filing.** [The collector](server/collector.mjs) checks results and announcements independently. [The parser](server/exchange.mjs) validates exchange URLs and rejects document declarations. A durable job is keyed by company and source document. A worker checks the statement and routes questionable records to review. A server-sent event prompts connected browsers to refresh changed views. A dropped connection can reconnect and read the stored state.
+**One incoming filing.** [The collector](../server/collector.mjs) checks results and announcements independently. [The parser](../server/exchange.mjs) validates exchange URLs and rejects document declarations. A durable job is keyed by company and source document. A worker checks the statement and routes questionable records to review. A server-sent event prompts connected browsers to refresh changed views. A dropped connection can reconnect and read the stored state.
 
-**One research decision.** [The archive](server/panel.mjs) selects the comparable revision for each period. [The briefing](server/briefing.mjs) projects the public fields and five reported quarters, preserving gaps, global ranks and true zeroes. The Signals ledger stores its own pre-result comparisons. Re-extracting a PDF can alter evidence coverage without rewriting a past rank.
+**One research decision.** [The archive](../server/panel.mjs) selects the comparable revision for each period. [The briefing](../server/briefing.mjs) projects the public fields and five reported quarters, preserving gaps, global ranks and true zeroes. The Signals ledger stores its own pre-result comparisons. Re-extracting a PDF can alter evidence coverage without rewriting a past rank.
 
-**One price update.** The [market desk](server/market.mjs) looks up a BSE code in the latest daily file and maps it to an ISIN. The [stream decoder](server/stream.mjs) uses one authorised WebSocket and adjusts subscriptions in place. Up to four recently focused equities receive full depth. Other subscriptions use last price, time, quantity and previous close. The regular window is 09:15–15:30 IST on weekdays. The equity list is capped at 300, with up to five index subscriptions added separately. A browser watchlist accepts up to 200 codes.
+**One price update.** The [market desk](../server/market.mjs) looks up a BSE code in the latest daily file and maps it to an ISIN. The [stream decoder](../server/stream.mjs) uses one authorised WebSocket and adjusts subscriptions in place. Up to four recently focused equities receive full depth. Other subscriptions use last price, time, quantity and previous close. The regular window is 09:15–15:30 IST on weekdays. The equity list is capped at 300, with up to five index subscriptions added separately. A browser watchlist accepts up to 200 codes.
 
-The alert engine processes eligible equity price changes before the UI batches updates. [Live delivery](server/live.mjs) sends the latest changes in 150 ms batches using a named `terminal` event on the existing server-sent event connection. Only the permitted account receives these messages. A congested stream can skip a batch. The client reconciles quotes and history through separate requests. The chart updates the active bar incrementally and corrects completed minute bars by timestamp. [Terminal behaviour](TERMINAL.md#understand-freshness)
+The alert engine processes eligible equity price changes before the UI batches updates. [Live delivery](../server/live.mjs) sends the latest changes in 150 ms batches using a named `terminal` event on the existing server-sent event connection. The personal feed is disabled in authenticated workspaces and public configurations. A congested stream can skip a batch. The client reconciles quotes and history through separate requests. The chart updates the active bar incrementally and corrects completed minute bars by timestamp. [Terminal behaviour](TERMINAL.md#understand-freshness)
 
-**One deployment boundary.** A single service owns a persistent volume and SQLite writers. A login is required for cloud mode. The local compose port binds to loopback. A production scale-out would first isolate ingestion, introduce a shared database and job leases, and distribute event notifications. Multiple copies of the current worker on the same archive would create contention. See [deployment security](SECURITY.md) and [source failure checks](RELEASE-46.md).
+**One deployment boundary.** A single service owns a persistent volume and SQLite writers. A login is required for cloud mode. The local compose port binds to loopback. A production scale-out would first isolate ingestion, introduce a shared database and job leases, and distribute event notifications. Multiple copies of the current worker on the same archive would create contention. See [deployment security](../SECURITY.md) and [source failure checks](history/RELEASE-46.md).
 
 ## Reproducible research snapshot
 
@@ -66,7 +66,7 @@ The [live pipeline](LIVE.md) runs alongside the snapshot. Two BSE feeds supply a
 
 ## Snapshot data path and release integrity
 
-1. **Prepare.** The Python tools in research/ normalize INR millions to crore, reconcile changes in profit and margin, filter historical US filings by date and train the classifier. Raw data is excluded from the deployable image. See [the study](research/README.md) for input hashes and research commands.
+1. **Prepare.** The Python tools in research/ normalize INR millions to crore, reconcile changes in profit and margin, filter historical US filings by date and train the classifier. Raw data is excluded from the deployable image. See [the study](../research/README.md) for input hashes and research commands.
 2. **Refresh.** After updating the source data, rebuild the research outputs and run **python research_export.py** from the web project root. The application currently names the reporting periods explicitly. For a new release update the dates, label copy, issuer mapping and tests together. The default web build reuses the already checked artifacts.
 3. **Validate.** The snapshot builder checks counts, margins, labels, prior filing dates, per-period rank uniqueness and benchmark totals. It verifies the SQLite artifact with a quick integrity check. A content-derived identifier covers inputs and the builder. The builder writes a temporary database and switches the current pointer after validation. The running process holds one read-only handle and changes snapshot only upon restart.
 4. **Serve.** The initial page receives 12 company summaries and the list of eligible dates and budgets. The full 8,133-case panel stays on the server. The browser loads replay and research views on demand. The classic HTML download is the exception and embeds all its results.
@@ -93,7 +93,7 @@ Before reveal, the API selects only the prior column and the rank, rejects outco
 | `/api/v1/terminal/research?code=500325&view=company` | News and company-versus-sector ratios. A failed source returns null independently. |
 | `/api/v1/mark/{isin}` | A local SVG when available, otherwise HTTP 204. Public deployments return no image. |
 
-The three [terminal routes](server/terminal.mjs) require feed access, a configured credential and a six-digit BSE code. They return private, non-cacheable responses. The server deduplicates pending requests, caches up to 48 responses in memory and resets that cache on credential changes. The application limits concurrent upstream requests to seven and new requests to 90 per minute for this client. These are local limits. The optional icon endpoint has [separate cache rules](SECURITY.md#application-safeguards).
+The three [terminal routes](../server/terminal.mjs) require feed access, a configured credential and a six-digit BSE code. They return private, non-cacheable responses. The server deduplicates pending requests, caches up to 48 responses in memory and resets that cache on credential changes. The application limits concurrent upstream requests to seven and new requests to 90 per minute for this client. These are local limits. The optional icon endpoint has [separate cache rules](../SECURITY.md#application-safeguards).
 
 ### Research snapshot
 
@@ -121,7 +121,7 @@ A sample review request is [the September 2025 shortlist](http://127.0.0.1:4173/
 
 ## Production boundaries
 
-The Dockerfile uses separate dependency and build stages, executes the web tests during the build and runs under a non-root user. Compose mounts a read-only filesystem, drops Linux capabilities and exposes the local demo on loopback. The server handles SIGTERM and closes the database. The app serves local fonts, icons and hashed bundles, with response compression, a content security policy and cache rules. Dynamic replay responses use no-store. The [account service](server/vault.mjs) keeps session records in memory. The volume stores alert rules and inbox entries by owner in `alerts.sqlite`. An entry can include the triggering trade. Holdings and cost basis stay in browser storage. The local token helper and optional mark installer also write to the volume. Protect backups accordingly.
+The Dockerfile uses separate dependency and build stages, executes the web tests during the build and runs under a non-root user. Compose mounts a read-only filesystem, drops Linux capabilities and exposes the local demo on loopback. The server handles SIGTERM and closes the database. The app serves local fonts, icons and hashed bundles, with response compression, a content security policy and cache rules. Dynamic replay responses use no-store. The [account service](../server/vault.mjs) keeps session records in memory. The volume stores alert rules and inbox entries by owner in `alerts.sqlite`. An entry can include the triggering trade. Holdings and cost basis stay in browser storage. The local token helper and optional mark installer also write to the volume. Protect backups accordingly.
 
 ### Deploy to a container host
 
@@ -133,7 +133,7 @@ The Dockerfile uses separate dependency and build stages, executes the web tests
 
 ### Scaling limits
 
-The snapshot strategy permits independent replicas without write contention. Node's built-in SQLite API is experimental in the tested Node 24.14 environment. Synchronous reads and substring searches occupy each replica's event loop. The existing filters and precomputed ranks keep work bounded for this dataset. No production traffic capacity is claimed.
+Independent replicas are possible for the immutable research snapshot alone. Use one replica for the active service with collectors and saved state. Node's built-in SQLite API is experimental in the tested Node 24.14 environment. Synchronous reads and substring searches occupy each replica's event loop. The existing filters and precomputed ranks keep work bounded for this dataset. No production traffic capacity is claimed.
 
 For a materially larger history, measure tail latency and event-loop lag with representative workloads. If these grow, move search and exports to workers or indexed PostgreSQL queries, paginate by cursor and stream rows directly. Keep model training outside the web process. If users need shared, persistent research books, use an authenticated write service and a transactional data store with per-organization access controls. Preserve the anonymous private mode.
 

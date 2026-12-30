@@ -28,9 +28,13 @@ p.setDefaultTimeout(5000)
 const btn = (name) => p.getByRole('button', { name, exact: true })
 const nav = async (i) => {
   if (!(await p.locator('.mainNav').count())) return p.locator('nav button').nth(i).click()
-  await btn('Tools').click()
-  const label = ['Company analysis', 'Pricing simulator', 'Earnings replay', 'Research'][i]
-  await p.locator('.toolDirectory :is(button, a)').filter({ hasText: new RegExp('^'+label) }).click()
+  if (i === 0) {
+    await btn('More').click()
+    await p.locator('.toolDirectory button').filter({ hasText: 'Company analysis' }).click()
+  } else
+    await p.evaluate((hash) => {
+      location.hash = hash
+    }, ['analysis', 'pricing', 'replay', 'research'][i])
 }
 const shown = async (loc, t) => {
   await loc.filter({ hasText: t }).waitFor()

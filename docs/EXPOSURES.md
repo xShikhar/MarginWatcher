@@ -6,7 +6,7 @@ Open [Earnings → Signals](http://127.0.0.1:4173/#history/signals), keep **Rech
 
 [Welspun Living](http://127.0.0.1:4173/#history/signals/514162) is an example. Its [annual report, page 239](https://nsearchives.nseindia.in/annual_reports/AR_31184_WELSPUNLIV_2025_2026_A_20203839_02092026222736.pdf#page=239) identifies cotton as a main input. The benchmark provides market context. It cannot establish the terms of procurement, local price, quantity, timing, hedge ratio or realised margin impact. A gold loan at another company and supplier names require different interpretation. Read the source before acting on a candidate.
 
-![Company source review](docs/expense-sources.png)
+![Company source review](expense-sources.png)
 
 ## Coverage and automation
 
@@ -29,7 +29,7 @@ The holdout used an independent selection of 90 symbols from the original index.
 | Top 20% | 83 / 124 (66.9%) | 86 / 124 (69.4%) | 83 / 126 (65.9%) | −2.74 to +4.73 percentage points |
 | Top 30% | 115 / 185 (62.2%) | 114 / 185 (61.6%) | 117 / 187 (62.6%) | −2.86 to +2.44 percentage points |
 
-Both ranges include zero. At 20% the candidate and baseline caught the same number and had different observed denominators. At 30% the candidate missed two more declines. The experiment failed its [predefined criteria](research/PROTOCOL-45.md). No change was applied to the saved 694-company ledger.
+Both ranges include zero. At 20% the candidate and baseline caught the same number and had different observed denominators. At 30% the candidate missed two more declines. The experiment failed its [predefined criteria](../research/PROTOCOL-45.md). No change was applied to the saved 694-company ledger.
 
 The model retrains at each historical cutoff with only previously released outcomes. It adds changes in expense shares and differences from training companies with a similar prior-year cost mix. This statistical comparison differs from the dashboard's same-industry comparison. A text feature needs 40 prior rows across 12 issuers. The original factor archive had no parsed passages for the held issuers. The language feature qualified on training data but had no text to score on the test rows. Direct input prices did not reach the training minimum in any quarter.
 
@@ -37,7 +37,7 @@ After seeing the first results, the follow-up isolated a copy of the signal data
 
 Some original filings use shared BSE placeholder identifiers. The sealed cohort builder requires a common ticker and ISIN across its input periods and matched outcome. Shared codes can still suppress otherwise usable histories before that check. The output includes two ELGIRUBCO rows with code 111111. Use ticker and original filing links to audit them. Each scored code in this study maps to one scored ticker.
 
-![Historical comparison](docs/expense-study.png)
+![Historical comparison](expense-study.png)
 
 ## Reproduce
 

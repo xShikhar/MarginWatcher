@@ -1,3 +1,4 @@
+import { checkFinance } from './quality.mjs'
 import { DOMParser } from '@xmldom/xmldom'
 import { createHash } from 'node:crypto'
 import { connect } from 'node:http2'
@@ -332,13 +333,14 @@ export function parseResult(raw, item) {
       const { sales, expenses, finance, income, otherIncome, before } = facts
       if (!(
         sales > 0 &&
-        finance >= 0 &&
+        checkFinance(facts) &&
         expenses >= finance &&
         income != null &&
         otherIncome != null &&
         before != null
       ))
         throw Error('Incomplete quarterly operating statement')
+      if (finance < 0) evidence.signedFinance = 'Reconciled to seven reported expense lines'
       const tolerance = Math.max(0.001, sales * 0.0001)
       if (
         Math.abs(income - sales - otherIncome) > tolerance ||

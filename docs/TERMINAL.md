@@ -1,6 +1,8 @@
-# MarginWatch 4.10 · Terminal guide
+# MarginWatch · Personal terminal
 
-[Open the local terminal](http://127.0.0.1:4173/#terminal) · [Market scanner](DESK.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+In 4.11, open **More → Terminal** when the personal feed is enabled. The daily history view remains at [Terminal](http://127.0.0.1:4173/#terminal). The private feed is disabled on public hosts and in authenticated workspaces. The earnings review is the primary workflow.
+
+[Open the local terminal](http://127.0.0.1:4173/#terminal) · [Market scanner](DESK.md) · [Architecture](ARCHITECTURE.md) · [Security](../SECURITY.md)
 
 Use **Market** to scan daily BSE closes. Use **Terminal** to follow one stock, inspect liquidity and put a price move alongside disclosures and earnings. **Alerts** manages persistent monitoring. Nothing on these screens places an order.
 
@@ -19,11 +21,11 @@ Open [Terminal](http://127.0.0.1:4173/#terminal). A new volume needs its first e
 
 With Node and npm available on the host, run `npm run upstox -- status` first. If a token is already authorised, skip setup. Otherwise run `npm run upstox` and paste your personal [Analytics Token](https://upstox.com/developer/api-documentation/analytics-token/) into the hidden local prompt. On Windows, `npm.cmd` works in PowerShell. Keep the token out of command arguments, screenshots, Git and chat.
 
-The helper targets the local Compose service. It stores the credential in the private volume after successful authorisation. Allow about 15 seconds for detection. A host-configured credential takes precedence. See [credential handling](SECURITY.md) for hosted environments. To remove a helper-managed credential, run `npm run upstox -- disconnect`. Revoke it in the provider account to invalidate it there.
+The helper targets the local Compose service. It stores the credential in the private volume after successful authorisation. Allow about 15 seconds for detection. A host-configured credential takes precedence. See [credential handling](../SECURITY.md) for hosted environments. To remove a helper-managed credential, run `npm run upstox -- disconnect`. Revoke it in the provider account to invalidate it there.
 
 ### Optional company marks
 
-With Python 3 available, run `npm run icons` once for the local volume. The [installer](tools/install-marks.py) verifies a pinned [issuer archive](https://github.com/shareperks/indian-listed-company-logos), checks SVG content and stores a pack indexed by ISIN. No watchlist goes to the logo source. The browser requests individual marks near the viewport. Initials remain visible where no verified match exists. A missing pack can take 30 seconds to be detected after installation. Restart the service after replacing an existing pack.
+With Python 3 available, run `npm run icons` once for the local volume. The [installer](../tools/install-marks.py) verifies a pinned [issuer archive](https://github.com/shareperks/indian-listed-company-logos), checks SVG content and stores a pack indexed by ISIN. No watchlist goes to the logo source. The browser requests individual marks near the viewport. Initials remain visible where no verified match exists. A missing pack can take 30 seconds to be detected after installation. Restart the service after replacing an existing pack.
 
 ## Follow a stock
 

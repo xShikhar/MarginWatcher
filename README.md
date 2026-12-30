@@ -1,156 +1,71 @@
-# MarginWatch · Indian earnings research
+# MarginWatch
 
-**Which earnings reports should an analyst read first?** MarginWatch ranks Indian companies by the estimated risk of an operating margin decline, shows what changed per ₹100 of sales and links the numbers to the underlying filings.
+**Which earnings reports should an analyst read first?** MarginWatch ranks upcoming Indian results by the risk of losing at least ₹2 in operating profit per ₹100 of sales year over year. Open a company to check the costs and source filing, then compare saved forecasts with actual results.
 
-[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Terminal setup and troubleshooting](TERMINAL.md) · [Backend measurements](BACKEND.md) · [Deployment security](SECURITY.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
+[Interview guide and résumé bullets](INTERVIEW.md) · [Research audit](QUALITY.md) · [System design](docs/ARCHITECTURE.md) · [Deployment boundaries](SECURITY.md)
 
-Open the downloaded HTML file in a browser to explore a dated example and try the margin threshold calculator. The full app runs locally and collects filings while the service is running. Links to 127.0.0.1 open the local app.
+![Earnings review with the ITC example and ranked Indian companies](docs/home.png)
 
-![The ranked review list and the reported margin of the first company](docs/home.png)
+## Try it in two minutes
 
-## Price terminal · 4.10
+1. [Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) and open the saved HTML in a browser. No account, database or API token is needed. The example uses dated December 2026 captures.
+2. Inspect [ITC’s reported margin](docs/company.png). A fall of 12.59 percentage points in September is a reported fact. The next test concerns December. Try a hypothetical 27.72% and 27.73% and see which one triggers the warning.
+3. In the local app, **Review** opens the queue, **Companies** shows history and sources, and **Outcomes** compares frozen ranks with subsequent filings. **More** houses supporting research, lists and alerts.
 
-Open [Terminal](http://127.0.0.1:4173/#terminal) and press **/** to find a stock. Use **↑** and **↓** to switch between saved symbols. Without a private feed the chart uses locally collected BSE daily history. For the optional feed, see [setup, feed states and verification](TERMINAL.md).
+## What the evidence supports
 
-| Analyst question | Where to look |
-| --- | --- |
-| Is the price recent? | Check the last trade timestamp, compare the watchlist and five indices, and inspect the candles, volume, EMA 20 or session VWAP. |
-| How liquid is the stock? | **Depth** shows up to five bid and ask levels, the spread and total reported quantities. **Trades** shows recent samples. |
-| What could explain a move? | Compare exchange filings, company news and issuer ratios against their sector benchmarks. News and ratios are on-demand snapshots. |
-| What size fits a hypothetical risk limit? | **Plan** plots entry, stop and target levels and caps shares by cash and risk. It cannot execute orders. |
+Three held-out company panels covered **289 tickers and 2,334 forecasts over 11 shared quarters**, March 2024 to September 2026. The model combines ridge logistic regression and shallow boosted trees using 24 financial features. Each training window uses only outcomes published by the forecast cutoff.
 
-Local Compose users can run `npm run icons` with Python 3 to install [optional issuer marks](TERMINAL.md#optional-company-marks). Unmatched stocks keep initials. The source repository and offline tour exclude private quotes, credentials and the logo pack. Keep private feeds disabled for public demos. [Security and data handling](SECURITY.md)
+- **Probability quality.** On 2,178 originally resolved forecasts, Brier loss fell from 0.177584 for a smoothed frequency estimate to 0.167245 for the ensemble, a **5.8% relative reduction**.
+- **Review capacity.** Accounting checks and source retries recovered 12 outcomes while keeping ranks fixed. There are now 2,190 resolved cases and 144 unknowns. At 20% capacity the model found 290 declines against 291 for carry-forward. At 30% both found 406. The shortlist has no demonstrated consistent advantage.
+- **Forward evaluation.** One local cohort contains 199 frozen December forecasts. Its fixed readout begins 12 March 2027 IST. Historical results do not establish prospective performance, trading returns or analyst time savings.
 
-Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) under Apache 2.0. Copyright (с) 2025 TradingView, Inc.
+Run `python -B research/verify-results.py` with Python 3.11+ to verify the arithmetic from [aggregate tables](research/results/india-411/). The [research review](QUALITY.md) distinguishes the public checks from replays requiring private filing archives.
 
-## What the analyst can do
+## Run locally
 
-| Question | Workflow |
-| --- | --- |
-| Where should I start? | Choose the review budget, rank pending results and inspect the last five comparable quarters. Home defaults to at least ₹500 crore of quarterly sales and five available quarters when eligible companies exist. **All ranks** preserves access to the full list. |
-| What changed? | Open a company, compare operating costs with a year ago and verify the source. Check whether peers experienced similar cost increases. |
-| Did management mention the input? | Inspect the exact passage and page retrieved from a report or call. Separate references to purchases from sales, hedging and financing. |
-| Was the warning useful? | Inspect the pre-result ranking and track incoming outcomes. Compare hits at the same review budget with a simple last-margin rule. |
-
-### Scale and evidence
-
-The [28 December 2026 capture](docs/signals.png) shows **19,062 validated statements across 1,715 issuers** with 1,201 open forecasts. The collector was still running. A separate saved cohort contained 694 forecasts. A later source audit raised four-source coverage from 4 to 106 companies, including 74 with a speaker match. Rechecks do not change a recorded prediction. [Coverage definitions](COVERAGE.md)
-
-The cost experiment produced 643 historical predictions on 77 held-out tickers. Of these, 609 had observed outcomes. Top-20% precision was **66.9% versus 65.9%** for the baseline. At 30% the comparison was **62.2% versus 62.6%**. Both uncertainty intervals included zero. The experiment stayed separate from the main ranking. [Test protocol](research/PROTOCOL-45.md) · [All denominators and limitations](EXPOSURES.md)
-
-<details>
-<summary>Inspect the filing, signal audit and phone layout</summary>
-
-![Company margin change, forecast threshold and cost bridge](docs/company.png)
-
-![Signal coverage at capture and after a source recheck](docs/signals.png)
-
-<img src="docs/mobile.png" width="345" alt="Company review on mobile"> <img src="docs/dark.png" width="610" alt="Home in dark mode">
-
-</details>
-
-**Built with** Python, SQL, SQLite, Node.js, Fastify, TypeScript, React, ONNX MiniLM and Docker. See [the interface audit](DESIGN.md), [prior release checks](RELEASE-46.md) and the [source audit](COVERAGE.md).
-
-## Start with one company
-
-1. Open [Home](http://127.0.0.1:4173/#home) after starting the service. Review the first company or search by name. The chart uses reported numbers and leaves gaps where quarterly data is unavailable.
-2. Compare the next warning threshold with last year's margin. Check the costs and open the source filing. A fall from 12% to 10% is two percentage points, or ₹2 less operating profit per ₹100 of sales.
-3. Star the company, then save monitoring in [Alerts](http://127.0.0.1:4173/#alerts). Use **Tools** for company analysis, pricing scenarios, portfolio holdings, AI search, replay and validation. [Market](http://127.0.0.1:4173/#desk) still opens the full stock scanner.
-
-The homepage uses the existing earnings model. The experimental Signals model has a separate saved ranking. On held-out companies the latter reached 69.57% precision versus 66.67% for the simple rule at a 20% review budget. The uncertainty interval for the difference crossed zero. Future outcomes remain a separate test. See the [case study and interview demo](CASE-STUDY.md).
-
-## Research releases
-
-The [4.6 filing review](RELEASE-46.md), [cost experiment](EXPOSURES.md) and [source coverage audit](COVERAGE.md) document separate stages of the research. The dated evaluation cohorts stay fixed as the live archive grows.
-
-**Release 4.3** adds [Earnings signals](http://127.0.0.1:4173/#history/signals). Inspect commodity prices, outlook passages, comparable sector costs, exchange notices and price moves available before each forecast. Check the fresh-company test and the new prospective cohort separately. Read the [4.3 guide](RELEASE-43.md) and [pre-scoring protocol](research/PROTOCOL-43.md) for timing, coverage and limitations.
-
-**Release 4.2** adds a [results monitor](http://127.0.0.1:4173/#history/monitor), [held-out company evaluation](http://127.0.0.1:4173/#history/validation), a seasonal ranking, a profit threshold calculator and a year-over-year cost breakdown. See the [release guide](RELEASE-42.md) and [test protocol](research/PROTOCOL-42.md). The new rank remains a trial until there is prospective evidence.
-
-**Release 4.1** adds seven years of Indian filing indexes, a model that combines regression with boosted trees, configurable review budgets, a permanent record of pre-result forecasts and a local Upstox setup tool. Open the [India earnings lab](http://127.0.0.1:4173/#history) and [alert inbox](http://127.0.0.1:4173/#alerts). Read the [original 4.1 notes](RELEASE-4.md) for the model and monitoring design. Follow [current setup](TERMINAL.md#start-locally) and [deployment security](SECURITY.md) for running it today.
-
-The original watchlist starts with consolidated statements for 12 Indian companies in ten industries. Supported BSE filings can refresh these companies and add new ones. Price coverage extends to thousands of eligible traded equities. Earnings replay stays reproducible across eight historical quarters of US filings, 8,133 test observations and 1,386 issuers. Browser-local holdings persist after reload. Private comparison figures remain in memory for one tab.
-
-## Run the website
-
-Start Docker Desktop or another Linux container engine with Docker Compose. Run the following from the project root.
+With Docker Compose and a Linux container engine, run the following in the repository root. Keep the same project name to reuse a private volume.
 
 ~~~sh
 docker compose -p marginwatch-app up --build --detach --wait
 ~~~
 
-Open [MarginWatch](http://127.0.0.1:4173). The container accepts connections through the loopback interface. Check its status with the [readiness probe](http://127.0.0.1:4173/health/ready). Stop this project's service with the following command.
-
-~~~sh
-docker compose -p marginwatch-app down
-~~~
-
-On a fresh install the historical archive starts empty. Try [Apollo Tyres](http://127.0.0.1:4173/#analysis/APOLLOTYRE), pricing scenarios or earnings replay while the collectors run. External sources can rate-limit downloads. The repository excludes live SQLite databases, private holdings, broker credentials and raw training archives. Local AI retrieval uses the [included model](model/NOTICE.md). See [Upstox and hosting](RELEASE-46.md#private-setup) for optional setup.
-
-### Run with Node instead
-
-Use Node 24.14 or later in the 24.x line and npm. Keep port 4173 free or set PORT to an available port. The build needs the bundled research outputs. The raw machine learning inputs and Python are optional for web development.
+Alternatively, use Node.js 24.14+ on the Node 24 line and npm. On Windows PowerShell, use npm.cmd if needed.
 
 ~~~sh
 npm ci
 npm run build
-npm test
 npm start
 ~~~
 
-For local frontend development, use **npm run dev** in place of the production server. Open [the Vite development page](http://127.0.0.1:5173). The dev server proxies /api to the local backend. Restart after changing the server or snapshot.
+Open [MarginWatch locally](http://127.0.0.1:4173/). A fresh live archive starts empty. Try the [Apollo Tyres example](http://127.0.0.1:4173/#analysis/APOLLOTYRE) while the collectors run. Materials rose from ₹46.38 to ₹53.23 per ₹100 of sales year over year. Compare with June to see why the date matters.
 
-## Demonstrate the project
+Use `npm run dev` for development. Stop Compose with `docker compose -p marginwatch-app down`. The named volume persists. The service checks BSE announcements and results on a default 90-second interval and rebuilds NSE history on its own schedule. Source availability and rate limits affect freshness. [Readiness](http://127.0.0.1:4173/health/ready) checks the packaged data. [Alerts](http://127.0.0.1:4173/#alerts) shows feed status.
 
-Use the [90-second walkthrough](CASE-STUDY.md) for a first visit. To inspect ingestion, open [Market → Results](http://127.0.0.1:4173/#results). Check source timestamps, then search for 544987 if that filing is available. Inspect the reported XBRL fields, export them and follow the issuer. In Ask AI, choose the original watchlist to look for rising sales and falling margins. Select Apollo Tyres to check a management discussion of raw material costs. The additional scenarios below use the original September 2026 snapshot. Set MW_LIVE=off for a frozen reproduction.
+## Verify a checkout
 
-1. **[Company analysis](http://127.0.0.1:4173/#analysis/APOLLOTYRE)** opens Apollo Tyres. Switch to Per ₹100 and toggle the prior period. Materials went from ₹46.38 to ₹53.23 per ₹100 year over year. Switch to quarterly comparison. Materials fell from ₹55.28 in June. This is why the comparison period matters. Hover or focus a flow label for the breakdown. Open the margin bridge to verify the calculation.
-2. **[Pricing simulator](http://127.0.0.1:4173/#pricing/APOLLOTYRE)** starts with a 5% materials increase, 100% exposure, one month of delay and a proposed 3% price increase. The projected profit shortfall is ₹52.71 crore. Preserving profit requires roughly 3.99% on remaining sales. Preserving the margin requires 4.25%. Select any cell in the 49-scenario table or adjust the sliders. Check the volume and timing assumptions before using a result.
-3. **[Earnings replay](http://127.0.0.1:4173/#replay)** starts with September 2025. Export the shortlist, reveal outcomes and inspect Crocs. Prior impairments illustrate why a correct warning can coexist with a bad level forecast. Try Missed drops. Switch between precision and recall and select the 5% review budget. At that smaller workload the classifier caught 323 declines in 410 reviews, versus 304 for the simple rule. The main 20% test favored the simple rule. The 5% comparison is exploratory.
-4. **[Research](http://127.0.0.1:4173/#research)** shows the coverage audit, alternative methods and missing-outcome sensitivity. Read [the research guide](research/README.md) for exact formulas, model design, sources, reproduction commands and limitations.
-
-Press Ctrl K or Command K to search by company, ticker, industry or cost. Arrow keys and Enter select matches. Escape closes a dialog. The moon button changes the theme. On small screens, use the bottom navigation. The watchlist also appears below the analysis. Help includes the classic offline HTML edition.
-
-## Privacy and limitations
-
-The private comparison and scenario inputs stay in the tab. Reloading clears the entries. The theme and followed tickers persist locally. When private quotes are enabled, the browser sends the selected BSE code and watchlist codes to the server for quotes. Saving monitoring rules also persists those codes and thresholds on the server. The planner inputs stay in the tab. Exports are saved to the user's device. Search terms for filings and replay and questions typed in Ask AI go to your server. Infrastructure logs can contain URLs. Keep confidential information out of search and questions.
-
-Operating profit in the India interface is a proxy. It calculates operating revenue minus total expenses plus finance costs. Depreciation remains, other income is excluded, and company-defined operating profit may differ. The pricing experiment fixes volume, mix and other costs. The US study uses reported operating income divided by revenue. Its ranking is computed by the included Python research pipeline. The app does not claim validated prediction for India, causation or investment returns. PDF passages supply context only.
-
-Local Compose defaults to a loopback-only workspace. Named accounts and server-side monitoring rules are supported. Public cloud startup requires a private account directory. Review the data terms, deployment access controls and capacity needs before offering a public service.
-
-## Files
-
-| Path | Purpose |
-|---|---|
-| src/ | React, TypeScript, Motion, SVG charts, Lightweight Charts and scenario calculations |
-| server/api.mjs | Fastify API, filtered CSV exports, static asset delivery and health checks |
-| server/stream.mjs, server/market.mjs, server/terminal.mjs | Private price stream, market sessions, candles and company comparisons |
-| tools/install-marks.py, server/marks.mjs | Optional local issuer marks and on-demand delivery |
-| server/snapshot.mjs | Snapshot builder, reconciliation checks and summary generation |
-| research/ | Indian statements, SQL, Python model code, evaluation artifacts and the original offline edition |
-| research_export.py | Converts the checked Indian statements and June comparatives to web inputs |
-| tests/ | Calculation tests, API tests, end-to-end Chrome tests and preview generator |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Request paths, deployment, scaling choices and trade-offs |
-| .github/workflows/verify.yml | [Build, audit and test workflow](.github/workflows/verify.yml) for pushes and pull requests |
-
-## Validate
-
-On a populated local service with the private feed configured, run `npm run test:terminal`. See [the live-session check](TERMINAL.md#verify-a-release) for its additional prerequisites. The CI workflow uses a clean service without personal quotes.
-
-Against a running local instance with a populated archive, run `node research/check-live.mjs` to compare the homepage with the filing archive, measure missing data, verify timing and report observed and pending results separately. PowerShell users can run `$env:TEST_URL='http://127.0.0.1:4173'` followed by `npm run test:home` to check the first visit against the live data. A fresh install starts collecting filings and may take time to populate. The home browser suite requires an open earnings ranking. See the [five-second pilot](CASE-STUDY.md) to test comprehension.
-
-Run **npm run build** before the web test commands. The browser suite requires installed Google Chrome. It runs a temporary server on a free port unless TEST_URL points to a running deployment. The tests use synthetic private input and the historical datasets.
+Build first. The browser checks use an installed Chrome. The Python research tests require the dependencies below. [Continuous integration](.github/workflows/verify.yml) also verifies the tour, private sessions, simulated filing updates and container startup.
 
 ~~~sh
 npm test
-npm run test:browser
 node --test research/app.test.js
+npm run test:pilot
+npm run test:browser
 python -m pip install -r research/requirements.txt
-python -m unittest discover -s research -v
+python -B -m unittest discover -s research -v
+python -B research/verify-results.py
 ~~~
 
-The API suite checks every combination of eight periods, three ranking methods and eight review budgets. It verifies that hidden answers are absent from the pre-reveal response and CSV. Browser coverage includes charts, filtering, calculations, keyboard search, exports and responsive layouts from 320 to 1920 CSS pixels. Browser automation is a functional check. It cannot establish compliance with every accessibility requirement or production capacity.
+## Explore the project
+
+| Area | Start here |
+| --- | --- |
+| Models and data | [Forecast timing](server/indian-model.mjs), [24 inputs and ensemble](server/ensemble.mjs), [evaluation](server/review-budget.mjs), [forward ledger](server/forward.mjs) |
+| Product and sources | [Interface](docs/DESIGN.md), [disclosure ingestion](docs/LIVE.md), [MiniLM attribution](model/NOTICE.md), [case study](docs/CASE-STUDY.md) |
+| Research | [Evidence coverage](docs/COVERAGE.md), [cost study](docs/EXPOSURES.md), [US replay](research/README.md), [earlier releases](docs/history/) |
+| Optional personal tools | [Market desk](docs/DESK.md), [terminal and private feed](docs/TERMINAL.md), [performance observations](docs/BACKEND.md) |
+
+This is a local research release. Live databases, raw archives, personal broker data, feedback keys, private holdings and secrets stay outside Git. Public and authenticated configurations disable personal market data. Check [source permissions and pilot conditions](QUALITY.md) before external use.
 
 ## Sources and design credits
 
@@ -158,4 +73,5 @@ The API suite checks every combination of eight periods, three ranking methods a
 - Derived coverage and exploratory diagnostics use [Fliar Research India](https://huggingface.co/datasets/HarshitKZ/india-quarterly-results-2019-2026) and [Fliar Research US](https://huggingface.co/datasets/HarshitKZ/us-quarterly-earnings-2019-2026), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This package is for noncommercial research. Check the terms before commercial use.
 - The [India source ledger](research/data/india.csv) links each selected filing. Issuers are identified by name, ticker and letter marks. No issuer endorsement is implied.
 - DM Sans, Inter and IBM Plex Mono are served locally through Fontsource. Interface icons come from Lucide. Installed packages include the applicable licenses.
-- The motion design draws on [IBM Carbon's motion guidance](https://carbondesignsystem.com/elements/motion/overview/), [Tableau visualization transitions](https://www.tableau.com/blog/bring-your-data-life-viz-animations) and [Motion shared layouts](https://motion.dev/docs/react-layout-animations). The pre-rendered illustration on Home is independent of financial data. In the cost analysis, the revenue ribbons and waterfall use actual figures. The chart responds to period changes and honors reduced-motion settings.
+- The motion design draws on [IBM Carbon's motion guidance](https://carbondesignsystem.com/elements/motion/overview/), [Tableau visualization transitions](https://www.tableau.com/blog/bring-your-data-life-viz-animations) and [Motion shared layouts](https://motion.dev/docs/react-layout-animations). In the cost analysis, the revenue ribbons and waterfall use actual figures. The chart responds to period changes and honors reduced-motion settings.
+- Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) under Apache 2.0. Copyright (с) 2025 TradingView, Inc.

@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react'
 import { Modal, State, useData } from './common'
-import { Ribbon } from './Ribbon'
 import { clock } from './live'
 import { costChange, type Driver } from './costChange'
 
@@ -264,8 +263,8 @@ function Guide({ close }: { close: () => void }) {
         <h3>3. Follow the next result</h3>
         <p>
           Star a company to find it under Following. Save monitoring in <a href="#alerts">Alerts</a>{' '}
-          for updates. Use <a href="#history/monitor">Results monitor</a> to compare the next filing
-          with the forecast.
+          for updates. Use <a href="#history/monitor">Outcomes</a> to compare the next filing with
+          the forecast.
         </p>
         <div className="row spread wrap">
           <a href="#history/test">Check past performance</a>
@@ -458,6 +457,7 @@ export default function Home({
       </span>
     )
   }
+  const spotlight = term || following ? rows[0] : first
   const count = ranked.length.toLocaleString('en-IN')
   const loaded = Boolean(data)
   useEffect(() => {
@@ -476,12 +476,11 @@ export default function Home({
   return (
     <>
       <section
-        className="homeIntro"
+        className="homeIntro reviewHeading"
         onClickCapture={(e) => {
           if ((e.target as Element).closest('a')) remember()
         }}
       >
-        <Ribbon />
         <div className="briefCopy">
           <div className="briefPeriod" role="status">
             <i />
@@ -490,24 +489,19 @@ export default function Home({
               : 'Indian equities · ' +
                 (first?.target ? when(first.target) + ' earnings' : 'Quarterly earnings')}
           </div>
-          <h1>
-            Spot margin risk{' '}
-            <em>
-              before earnings<span>.</span>
-            </em>
-          </h1>
+          <h1>Earnings review</h1>
           <p>
-            See which companies could earn less operating profit per ₹100 of sales. Check the costs
-            behind each warning.
+            Which companies could lose ₹2 or more in operating profit per ₹100 of sales compared
+            with the same quarter last year?
           </p>
           <div className="briefActions">
-            {first ? (
-              <a className="button primary" href={path(first)}>
-                Review {first.ticker} <ArrowRight />
+            {spotlight ? (
+              <a className="button primary" href={path(spotlight)}>
+                Review {spotlight.ticker} <ArrowRight />
               </a>
             ) : (
               <a className="button primary" href="#history">
-                Explore earnings <ArrowRight />
+                Browse companies <ArrowRight />
               </a>
             )}
             <button onClick={() => explain(true)}>
@@ -521,7 +515,7 @@ export default function Home({
             <div className="featureHead">
               <span className="chartKicker">
                 <ChartNoAxesColumn size={16} />
-                Company spotlight
+                Reported margins
               </span>
               {picks.length > 1 && (
                 <div className="browse">
@@ -723,8 +717,8 @@ export default function Home({
       </section>
       <div className="briefFoot">
         <span>
-          Rank is across all open forecasts. Changes are year over year in percentage points (pts)
-          for margins. Low sales can produce extreme ratios.
+          Rank covers all open forecasts. Changes are year over year. A margin change of 1 point
+          equals ₹1 per ₹100 of sales. Low sales can distort ratios.
         </span>
         <a href="#history">
           {data?.at ? 'NSE filings · ' + clock(data.at).split(',')[0] : 'NSE filings'}{' '}

@@ -44,7 +44,7 @@ type Entry = {
   ticker: string
   target: string
   rankFlat: number
-  rankChallenge: number
+  rankLegacy: number
   rankModel: number
   captured: string
   threshold: number
@@ -282,11 +282,11 @@ export function Monitor({
         </p>
       </div>
     )
-  const target = period || d.targets[0]
+  const target = d.targets.includes(period) ? period : d.targets[0]
   const rows = d.rows.filter((x) => x.target === target)
   const scores = d.study[budget].folds.find((x) => x.target === target)!.metrics
   const n = Math.ceil((rows.length * budget) / 100)
-  const difference = (r: Entry) => r.rankChallenge <= n !== r.rankFlat <= n
+  const difference = (r: Entry) => r.rankModel <= n !== r.rankFlat <= n
   const actual = (x: Entry) => x.margin ?? x.provisional?.margin
   const reported = rows.filter((x) => x.observed != null).length
   const early = rows.filter((x) => x.observed == null && x.provisional).length
@@ -299,7 +299,7 @@ export function Monitor({
           (scope === 'new' && actual(r) != null) ||
           (scope === 'open' && actual(r) == null) ||
           (scope === 'difference' && difference(r)) ||
-          (scope === 'queue' && r.rankChallenge <= n)),
+          (scope === 'queue' && r.rankModel <= n)),
     )
     .sort(
       (a, b) =>
@@ -307,7 +307,7 @@ export function Monitor({
         (b.published || b.provisional?.published || '').localeCompare(
           a.published || a.provisional?.published || '',
         ) ||
-        a.rankChallenge - b.rankChallenge,
+        a.rankModel - b.rankModel,
     )
   const current = Math.max(1, Math.min(page, Math.ceil(matches.length / 12)))
   return (
@@ -334,7 +334,7 @@ export function Monitor({
               ))}
             </select>
           </label>
-          <a className="button small" href="/api/v1/challenge.csv">
+          <a className="button small" href="/api/v1/forward.csv">
             <Download /> Frozen ranks
           </a>
         </div>
@@ -342,7 +342,8 @@ export function Monitor({
       <p>
         {rows.length} forecasts recorded {clock(rows[0].captured)}. A margin at or below the trigger
         means a drop of at least 2 pp year over year. Only matched original NSE filings count in the
-        scorecard.
+        scorecard. The Review page updates as filings arrive. Its ranks may differ from this saved
+        list.
       </p>
       <div className="mwProgress" role="img" aria-label={reported + ' confirmed of ' + rows.length}>
         <i style={{ width: (100 * reported) / rows.length + '%' }} />
@@ -356,9 +357,9 @@ export function Monitor({
       </div>
       <div className="mwPair">
         {[
-          ['risk', 'Seasonal · 4.2'],
+          ['risk', 'Earnings model'],
           ['flat', 'Last margin'],
-          ['legacy', 'Earnings · 4.1'],
+          ['legacy', 'Logistic model'],
         ].map(([k, name]) => (
           <div key={k}>
             <small>
@@ -396,7 +397,7 @@ export function Monitor({
           <option value="new">Filed results</option>
           <option value="open">Waiting</option>
           <option value="difference">Rankings disagree ({rows.filter(difference).length})</option>
-          <option value="queue">4.2 shortlist</option>
+          <option value="queue">Model shortlist</option>
           <option value="following">Following</option>
         </select>
         <button
@@ -409,9 +410,9 @@ export function Monitor({
                 'code',
                 'target',
                 'captured',
-                'rank_42',
+                'rank_model',
                 'rank_flat',
-                'rank_41',
+                'rank_logistic',
                 'trigger_pct',
                 'margin_pct',
                 'basis',
@@ -424,9 +425,9 @@ export function Monitor({
                 x.code,
                 x.target,
                 x.captured,
-                x.rankChallenge,
-                x.rankFlat,
                 x.rankModel,
+                x.rankFlat,
+                x.rankLegacy,
                 x.threshold,
                 actual(x),
                 x.result ? 'NSE' : x.provisional ? 'BSE provisional' : 'waiting',
@@ -460,9 +461,8 @@ export function Monitor({
                 </small>
               </div>
               <div>
-                <b className={r.rankChallenge <= n ? 'mwOn' : ''}>#{r.rankChallenge}</b> / #
-                {r.rankFlat}
-                <small>4.2 / last margin</small>
+                <b className={r.rankModel <= n ? 'mwOn' : ''}>#{r.rankModel}</b> / #{r.rankFlat}
+                <small>Model / last margin</small>
               </div>
               <div>
                 <b>≤ {r.threshold.toFixed(2)}%</b>

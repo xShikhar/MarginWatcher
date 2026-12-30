@@ -32,6 +32,7 @@ import './desk.css'
 import { MainNav, Tools } from './Navigation'
 import './home.css'
 import './edition.css'
+import './review.css'
 import { Access, SignOut } from './Access'
 import Analyst from './Analyst'
 import { defaults, sequential, signed, tone, type Company, type Snapshot } from './finance'
@@ -357,10 +358,10 @@ function App() {
       results: 'Results',
       alerts: 'Alerts',
       wire: 'Disclosures',
-      history: 'Earnings',
+      history: section === '#history/monitor' ? 'Outcomes' : 'Companies',
     }
     document.title =
-      'MarginWatch — ' + (view === 4 ? labels[tab] || 'Margin risk overview' : views[view].title)
+      'MarginWatch — ' + (view === 4 ? labels[tab] || 'Earnings review' : views[view].title)
   }, [view, section])
   if (!state.data)
     return (
@@ -569,61 +570,47 @@ function App() {
           />
         </Suspense>
       )}
-      {popup === 'tools' && <Tools close={close} go={go} ask={() => ask('MARKET')} />}
+      {popup === 'tools' && (
+        <Tools close={close} go={go} privateFeed={Boolean(live.status?.desk?.broker?.enabled)} />
+      )}
       {popup === 'help' && (
         <Modal title="Using MarginWatch" close={close}>
           <SignOut />
-          {data.monitoring && (
+          {data.monitoring ? (
             <>
-              <h3>Where to start</h3>
+              <h3>Review upcoming results</h3>
               <p>
-                On{' '}
+                Open{' '}
                 <a href="#home" onClick={close}>
-                  Home
-                </a>
-                , open a ranked company to see how its operating margin has changed. Follow it to
-                keep it on your list, then save monitoring in{' '}
-                <a href="#alerts" onClick={close}>
-                  Alerts
-                </a>
-                .
+                  Review
+                </a>{' '}
+                to see open forecasts. The model estimates which companies could lose at least ₹2 of
+                operating profit per ₹100 of sales compared with the same quarter last year.
               </p>
+              <h3>Verify the numbers</h3>
               <p>
-                Use Earnings for quarterly filings and forecasts, Market for prices and disclosures,
-                and{' '}
-                <button className="text" onClick={() => setPopup('tools')}>
-                  Tools
-                </button>{' '}
-                for simulations, AI and model tests.
+                Search{' '}
+                <a href="#history" onClick={close}>
+                  Companies
+                </a>{' '}
+                with <kbd>Ctrl K</kbd>. Check the consolidated quarter and the source before citing
+                a cost change. A quote match alone cannot confirm a management statement.
+              </p>
+              <h3>Check the result</h3>
+              <p>
+                <a href="#history/monitor" onClick={close}>
+                  Outcomes
+                </a>{' '}
+                compares saved forecasts with filings. Unresolved results stay open. Find monitoring
+                and model evidence under More.
               </p>
             </>
+          ) : (
+            <p>
+              Choose a company to compare reported costs. Use the separate historical replay to
+              inspect earlier outcomes.
+            </p>
           )}
-          <h3>Company analysis</h3>
-          <p>
-            Search with <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> to switch company or enter private
-            figures. Select YoY or QoQ when the matching period is available. Margin changes use
-            percentage points (pp).
-          </p>
-          <h3>Pricing simulator</h3>
-          <p>
-            Adjust costs, exposure, timing and price. Each company retains its own inputs until you
-            reload this tab. Export saves the current comparison and scenario.
-          </p>
-          {data.monitoring && (
-            <>
-              <h3>Results and AI</h3>
-              <p>
-                Results monitors BSE releases while the server is running. Follow newly analyzed
-                issuers to keep them in this browser. Ask AI searches public filings and financial
-                evidence locally. Private entries stay in your tab.
-              </p>
-            </>
-          )}
-          <h3>Earnings replay</h3>
-          <p>
-            Choose your review capacity and model, then reveal outcomes from historical filings. The
-            US study is separate from the Indian cost examples.
-          </p>
           <a className="button" href="/api/v1/offline" download>
             <Download /> Download classic offline dashboard
           </a>

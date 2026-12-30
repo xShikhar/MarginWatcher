@@ -1,0 +1,11 @@
+sample,method,low_inclusive,high_exclusive,known,unknown,events,mean_p,event_rate
+all,ensemble24,0,0.2,1106,69,142,0.0884486,0.1283906
+all,ensemble24,0.2,0.4,433,36,152,0.2859568,0.3510393
+all,ensemble24,0.4,0.6,274,16,148,0.4990906,0.540146
+all,ensemble24,0.6,0.8,255,19,164,0.6983621,0.6431373
+all,ensemble24,0.8,1,110,16,86,0.872503,0.7818182
+all,recalibrated,0,0.2,1156,75,148,0.082994,0.1280277
+all,recalibrated,0.2,0.4,400,30,154,0.2864571,0.385
+all,recalibrated,0.4,0.6,261,16,141,0.5011714,0.5402299
+all,recalibrated,0.6,0.8,241,18,155,0.7008204,0.6431535
+all,recalibrated,0.8,1,120,17,94,0.8740309,0.7833333

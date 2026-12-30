@@ -211,46 +211,6 @@ main:has(.overview) {
   padding: clamp(48px, 4.6vw, 74px) 0;
   color: #fff;
 }
-.ribbon {
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: min(100vw, 1940px);
-  transform: translateX(-50%);
-  overflow: hidden;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 49% 125% at 74% 80%, #193785 0%, #0d1d52 51%, transparent 85%),
-    linear-gradient(115deg, #08112b, #081431 70%, #0b1438);
-}
-.ribbon:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(#779fff17 1px, transparent 1px),
-    linear-gradient(90deg, #779fff17 1px, transparent 1px);
-  background-position: center;
-  background-size: 52px 52px;
-  mask-image: linear-gradient(90deg, transparent 20%, #000 65%, transparent);
-}
-.ribbon:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #060e23aa, transparent 52%);
-  pointer-events: none;
-}
-.ribbon img {
-  display: block;
-  position: absolute;
-  inset: -4% -2%;
-  width: 104%;
-  height: 108%;
-  mask-image: linear-gradient(90deg, transparent 33%, #000 55%);
-}
 .briefCopy {
   min-width: 0;
   z-index: 1;
@@ -611,18 +571,6 @@ a:focus-visible .readingNow i b {
     grid-template-columns: minmax(0, 1fr);
     gap: 27px;
     padding: 34px 0 29px;
-  }
-  .ribbon {
-    background: radial-gradient(ellipse at 80% 65%, #182d78, #091635 62%, #070f27);
-  }
-  .ribbon img {
-    width: 180%;
-    height: 72%;
-    inset: 14% -18% auto auto;
-    mask-image: linear-gradient(0deg, #000 0%, #000 60%, transparent 100%);
-  }
-  .ribbon:after {
-    background: linear-gradient(170deg, #060e23df, #08133480 45%, transparent 65%);
   }
   .briefCopy .briefActions {
     margin-top: 18px;
@@ -2287,9 +2235,6 @@ body .toolDirectory section[hidden] {
   }
 }
 @media (forced-colors: active) {
-  .ribbon {
-    display: none;
-  }
   .homeIntro .briefCopy h1,
   .homeIntro .briefCopy h1 em,
   .feature,

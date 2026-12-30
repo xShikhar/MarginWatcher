@@ -66,8 +66,9 @@ try {
   await text('h1', /Tembo/)
   await text('.watchrow', /Tembo/)
   await width(1440)
-  await btn('Tools').click()
-  await p.locator('.toolDirectory button').filter({ hasText: 'Pricing simulator' }).click()
+  await p.evaluate(() => {
+    location.hash = 'pricing/' + location.hash.split('/')[1]
+  })
   await p.locator('.matrix').waitFor()
   assert.doesNotMatch(await p.locator('body').innerText(), /undefined|NaN|Infinity/)
   await p.goto(origin + '/#results')

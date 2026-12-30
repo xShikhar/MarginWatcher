@@ -18,6 +18,8 @@ import { mountSignals } from './signal-agent.mjs'
 export function mountLive(app, overview, options = {}, vault) {
   const home = options.dir || process.env.MW_STATE || 'var/live'
   if (home !== ':memory:') mkdirSync(home, { recursive: true })
+  // A private quote feed must never be inherited by a shared deployment.
+  const privateDesk = !publicHost() && !vault.authenticated
   const brain = inference()
   mountSignals(
     app,
@@ -36,11 +38,11 @@ export function mountLive(app, overview, options = {}, vault) {
   const interval = Math.min(1800, Math.max(60, Number(process.env.MW_POLL_SECONDS) || 90))
   const desk = createDesk(home === ':memory:' ? home : path.join(home, 'desk.sqlite'), {
     notify: () => notify(),
-    token: options.token,
+    token: privateDesk ? options.token : null,
     request: options.request,
     watch: vault.watch,
     localSecrets:
-      process.env.MW_LOCAL_ONLY === '1' && !publicHost() && home === '/data' ? home : null,
+      process.env.MW_LOCAL_ONLY === '1' && privateDesk && home === '/data' ? home : null,
     onTrades: vault.trades,
     onTerminal: (packet) => {
       const event = 'event: terminal\ndata: ' + JSON.stringify(packet) + '\n\n'
@@ -109,7 +111,7 @@ export function mountLive(app, overview, options = {}, vault) {
     request: options.request,
     desk,
     onResult: (report, id, published) => {
-      const entry = panel.shadow().find((x) => x.code === report.code && x.target === report.end)
+      const entry = panel.locked().find((x) => x.code === report.code && x.target === report.end)
       vault.result(report, id, published, matchesLocked(entry, store.get(id)) ? entry : null, 'BSE')
     },
   })
@@ -151,7 +153,7 @@ export function mountLive(app, overview, options = {}, vault) {
   }
   app.get('/api/v1/live', async (req, res) => noCache(res).send(status(req.account)))
   app.get('/api/v1/results-monitor', async (_, res) =>
-    noCache(res).send(resultBoard(panel.shadow(), store.originals)),
+    noCache(res).send(resultBoard(panel.locked(), store.originals)),
   )
   app.get('/api/v1/live/events', { config: { compress: false } }, (req, res) => {
     if (listeners.size >= 150) return res.code(503).send()

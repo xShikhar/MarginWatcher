@@ -1,6 +1,8 @@
+> Archived release notes. See the [current guide](../../README.md) for setup and [current results](../../QUALITY.md) for the latest evaluation.
+
 # MarginWatch 4.2 | Indian earnings review
 
-> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](README.md), [Terminal guide](TERMINAL.md) and [deployment security guide](SECURITY.md).
+> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](../../README.md), [Terminal guide](../TERMINAL.md) and [deployment security guide](../../SECURITY.md).
 
 [Results monitor](http://127.0.0.1:4173/#history/monitor) · [Model evidence](http://127.0.0.1:4173/#history/validation) · [Expanding backtest](http://127.0.0.1:4173/#history/test) · [Alerts](http://127.0.0.1:4173/#alerts)
 
@@ -36,7 +38,7 @@ Version 4.2 estimates the predictable part of the next margin movement using rec
 
 ## Evidence and reproduction
 
-See [the protocol](research/PROTOCOL-42.md), [local model and split checksums](research/seal42.json) and [complete results](server/evidence42.json). This is a timestamped local record. There is no external preregistration. Never retune against the held-out rows and present a repeat as a new test.
+See [the protocol](../../research/PROTOCOL-42.md), [local model and split checksums](../../research/seal42.json) and [complete results](../../server/evidence42.json). This is a timestamped local record. There is no external preregistration. Never retune against the held-out rows and present a repeat as a new test.
 
 With Node 24.14 or newer, Python 3.11+ and dependencies installed, extract the separate research input archive into a **fresh copy** of this repository. Keep the var directory at its root. Run the commands below. The evaluation regenerates the test timestamp and verifies sealed sources and the development input digest. The Python audit independently recomputes margins from financial fields, checks identifiers and time cutoffs, reconstructs ranks and precision and produces the case browser data. Historical CSV digests should match the original results.
 
