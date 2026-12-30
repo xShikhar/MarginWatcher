@@ -1,8 +1,6 @@
 # MarginWatch · India results monitor
 
-The [release 4 guide](RELEASE-4.md) covers the NSE worker, margin model, optional quote feed and persistent alerts added to this BSE monitor.
-
-This page describes the quarterly importer. Release 3 also includes the [market desk](DESK.md) with daily BSE prices, optional Upstox trade quotes, full disclosure search and local portfolio tracking.
+This page covers the quarterly BSE importer. The [market desk](DESK.md) covers official closes, disclosures and holdings. The [Terminal guide](TERMINAL.md) explains private quotes, candles, news and the depth feed. For NSE archive and model history see the [4.1 release notes](RELEASE-4.md).
 
 ## Use it on a results day
 
@@ -54,13 +52,13 @@ Compose uses the named volume marginwatch-app_filings. Keep one live service per
 |---|---|
 | GET /health/ready | Checks the packaged research snapshot. This can succeed during an exchange outage. |
 | GET /api/v1/live | Check per-feed success, error, retry time, counts, AI readiness and ledger version. |
-| GET /api/v1/live/events | Server-sent events with a 20-second keepalive. Disable reverse proxy buffering. |
+| GET /api/v1/live/events | Server-sent status events and a 20-second keepalive. A separate named terminal event carries batched prices and depth to the entitled account. Disable proxy buffering. |
 | GET /api/v1/india | Active consolidated watchlist and additional supported company statements. |
 | GET /api/v1/filings?filter=results&search=544987&page=1 | Search the persistent inbox. Filters include all, results, notices, scheduled and review. |
 | GET /api/v1/filings/{id} | View facts, evidence tags, excerpts and provenance. |
 | POST /api/v1/analyst | JSON body with question and symbol. An empty symbol selects the watchlist. |
 
-The app is deployed for local, noncommercial research. Before external deployment, check the data and redistribution terms for each source, put authentication, TLS, rate limits and monitoring in front of the service and arrange a continuously available host. For horizontal scaling separate ingestion from web serving, use one scheduled feed consumer, a transactional shared database, distributed notification delivery and independent inference workers. The current local process caps simultaneous event streams at 150 and the model queue at 15. These are bounds, not performance guarantees.
+The default deployment is for local research. See the [current deployment boundary](SECURITY.md). Before external deployment, check the data and redistribution terms for each source, put authentication, TLS, rate limits and monitoring in front of the service and arrange a continuously available host. For horizontal scaling separate ingestion from web serving, use one scheduled feed consumer, a transactional shared database, distributed notification delivery and independent inference workers. The current local process caps simultaneous event streams at 150 and the model queue at 15. These are bounds, not performance guarantees.
 
 ## Verify a release
 

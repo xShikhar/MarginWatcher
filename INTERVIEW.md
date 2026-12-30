@@ -1,18 +1,19 @@
 # MarginWatch · Interview guide
 
-[Project](https://github.com/xShikhar/MarginWatcher) · [Tour](docs/tour.html) · [Study](EXPOSURES.md) · [Architecture](ARCHITECTURE.md)
+[Project](https://github.com/xShikhar/MarginWatcher) · [Tour](docs/tour.html) · [Study](EXPOSURES.md) · [Architecture](ARCHITECTURE.md) · [Terminal](TERMINAL.md)
 
 ## Resume entry
 
 **MarginWatch | Equity research and earnings analytics**  
 Python · SQL · SQLite · React · TypeScript · Fastify · ONNX · Docker
 
-Pick two bullets to match the role. The scale figures refer to the [28 December 2026 capture](docs/signals.png).
+Pick two bullets to match the role. The filing counts refer to the [28 December 2026 capture](docs/signals.png).
 
 - Built a filing pipeline and analyst dashboard covering 19,062 validated statements from 1,715 Indian issuers, ranking 1,201 open earnings forecasts and explaining changes in profit per ₹100 of sales.
 - Automated disclosure retrieval and peer comparisons, increasing four-source coverage from 4 to 106 of 694 saved forecasts during a retrospective audit while preserving original ranks.
 - Evaluated 643 predictions on 77 held-out tickers across 11 quarters. Compared precision at fixed review budgets with a last-margin baseline and retained the existing model after mixed results.
 - Implemented local MiniLM retrieval for annual reports and calls, with source pages, issuer checks and separate treatment of management statements and analyst questions.
+- Built a read-only equity terminal with a shared WebSocket, per-account event delivery and incremental candle updates. Verified streaming depth and five indices in Chrome with a 200-stock watchlist.
 
 For an analyst role, lead with the dashboard and audit. For data science, pair the filing pipeline with the held-out experiment. For a data engineering interview, explain deduplication, bounded parsing, durable jobs, retries and the change event that refreshes the screen.
 
@@ -28,6 +29,12 @@ For an analyst role, lead with the dashboard and audit. For data science, pair t
 | 105–120 s | Show [Results monitor](http://127.0.0.1:4173/#history/monitor) and [source health](http://127.0.0.1:4173/#results). | “This is where I check future outcomes and whether collection is healthy. A pending result is still unknown. The user gets a prioritised list and a way to investigate each warning.” |
 
 If the archive is still collecting or a source is unavailable, open the [offline walkthrough](docs/tour.html). Use the date on the capture. Only claim measured time savings after a user study.
+
+## Optional market-data demo
+
+For a market-data role, show the [Terminal workflow](TERMINAL.md#follow-a-stock) using data you have permission to display. With private quotes disabled, show daily history and explain the live design from the [architecture diagram](ARCHITECTURE.md). Keep personal credentials, saved holdings and live screenshots out of the presentation.
+
+Explain why the last trade time and order book time can differ. A resting order can change without a trade. The UI batches updates and samples trades, and a slow history request can show a labelled daily preview. Use [the measurement notes](BACKEND.md#terminal-delivery--410) for latency questions. Distinguish the configured watchlist size, the number of stocks that updated in the sample and the number of index subscriptions.
 
 ## Questions worth rehearsing
 

@@ -14,6 +14,10 @@ An analyst covering hundreds of companies has a limited number of reports they c
 
 On 28 December 2026, the local MosChip example showed a decline from about 8.4% to −22.8% between the September 2025 and September 2026 quarters. Staff costs increased by ₹32.49 per ₹100 of sales. That is a change in the expense share. It does not establish why staff costs changed or what management will report next. Check the [prior filing](https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1556695_24102025100315_WEB.xml) and [current filing](https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1748391_28102026112136_WEB.xml). The application calculates operating revenue less total expenses plus finance costs, retaining depreciation.
 
+## Optional next step for a market analyst
+
+After checking a filing, open the same BSE code in [Terminal](TERMINAL.md). Compare the filing time with the chart interval and last trade time, then inspect depth and sector ratios if the private feed is available. The price move is context. Establishing that a filing caused it would require a separate study. For a public demonstration, use daily mode or the [offline tour](docs/tour.html).
+
 ## What the evidence supports
 
 The working ranking on Home comes from the earnings model. Its list updates as the archive fills. The Signals experiment stores a separate cohort at a fixed time. Its features include commodity proxies, comparable companies, possible guidance, trading activity and disclosures. The live list and the saved cohort can have different counts and ranks.

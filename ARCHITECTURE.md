@@ -1,6 +1,6 @@
 # MarginWatch system design
 
-## Live system · 4.6
+## Live system · 4.10
 
 ~~~mermaid
 flowchart LR
@@ -14,7 +14,10 @@ flowchart LR
   T["Reports, calls, market context"] --> E["Evidence workers and MiniLM"]
   E --> S[("Saved forecasts and separate source reviews")]
   R --> S
-  U["Optional Upstox connection"] --> M["Market desk"]
+  U["Optional V3 stream"] --> M["Market desk and private terminal"]
+  C["Candles, quotes, news and ratios"] --> M
+  M --> L[("Saved alert rules and events")]
+  I[("Optional local icon pack")] --> API
   P --> M
   F --> API["Fastify API"]
   R --> API
@@ -28,7 +31,11 @@ flowchart LR
 
 **One research decision.** [The archive](server/panel.mjs) selects the comparable revision for each period. [The briefing](server/briefing.mjs) projects the public fields and five reported quarters, preserving gaps, global ranks and true zeroes. The Signals ledger stores its own pre-result comparisons. Re-extracting a PDF can alter evidence coverage without rewriting a past rank.
 
-**One deployment boundary.** A single service owns a persistent volume and SQLite writers. A login is required for cloud mode. The local compose port binds to loopback. A production scale-out would first isolate ingestion, introduce a shared database and job leases, and distribute event notifications. Multiple copies of the current worker on the same archive would create contention. See [operations](RELEASE-4.md) and [source failure checks](RELEASE-46.md).
+**One price update.** The [market desk](server/market.mjs) looks up a BSE code in the latest daily file and maps it to an ISIN. The [stream decoder](server/stream.mjs) uses one authorised WebSocket and adjusts subscriptions in place. Up to four recently focused equities receive full depth. Other subscriptions use last price, time, quantity and previous close. The regular window is 09:15–15:30 IST on weekdays. The equity list is capped at 300, with up to five index subscriptions added separately. A browser watchlist accepts up to 200 codes.
+
+The alert engine processes eligible equity price changes before the UI batches updates. [Live delivery](server/live.mjs) sends the latest changes in 150 ms batches using a named `terminal` event on the existing server-sent event connection. Only the permitted account receives these messages. A congested stream can skip a batch. The client reconciles quotes and history through separate requests. The chart updates the active bar incrementally and corrects completed minute bars by timestamp. [Terminal behaviour](TERMINAL.md#understand-freshness)
+
+**One deployment boundary.** A single service owns a persistent volume and SQLite writers. A login is required for cloud mode. The local compose port binds to loopback. A production scale-out would first isolate ingestion, introduce a shared database and job leases, and distribute event notifications. Multiple copies of the current worker on the same archive would create contention. See [deployment security](SECURITY.md) and [source failure checks](RELEASE-46.md).
 
 ## Reproducible research snapshot
 
@@ -75,6 +82,21 @@ Before reveal, the API selects only the prior column and the rank, rejects outco
 
 ## API
 
+### Terminal and market data
+
+| GET | Response |
+| --- | --- |
+| `/api/v1/market` | Latest eligible BSE closing rows and recent session metadata |
+| `/api/v1/live/events` | Workspace status and, for the permitted account, named terminal updates |
+| `/api/v1/terminal/board?code=500325&watch=500325,500875` | Exchange state, selected quote, watchlist and benchmark snapshots |
+| `/api/v1/terminal/chart?code=500325&interval=5m` | IST-aligned OHLCV bars and a partial-history flag. Intervals are 1m, 5m, 15m, 1h, 1D and 1W. |
+| `/api/v1/terminal/research?code=500325&view=company` | News and company-versus-sector ratios. A failed source returns null independently. |
+| `/api/v1/mark/{isin}` | A local SVG when available, otherwise HTTP 204. Public deployments return no image. |
+
+The three [terminal routes](server/terminal.mjs) require feed access, a configured credential and a six-digit BSE code. They return private, non-cacheable responses. The server deduplicates pending requests, caches up to 48 responses in memory and resets that cache on credential changes. The application limits concurrent upstream requests to seven and new requests to 90 per minute for this client. These are local limits. The optional icon endpoint has [separate cache rules](SECURITY.md#application-safeguards).
+
+### Research snapshot
+
 | GET | Response |
 |---|---|
 | /health/live | Process liveness |
@@ -99,7 +121,7 @@ A sample review request is [the September 2025 shortlist](http://127.0.0.1:4173/
 
 ## Production boundaries
 
-The Dockerfile uses separate dependency and build stages, executes the web tests during the build and runs under a non-root user. Compose mounts a read-only filesystem, drops Linux capabilities and exposes the local demo on loopback. The server handles SIGTERM and closes the database. The app serves local fonts, icons and hashed bundles, with response compression, a content security policy and cache rules. Dynamic replay responses use no-store. No user account data is stored.
+The Dockerfile uses separate dependency and build stages, executes the web tests during the build and runs under a non-root user. Compose mounts a read-only filesystem, drops Linux capabilities and exposes the local demo on loopback. The server handles SIGTERM and closes the database. The app serves local fonts, icons and hashed bundles, with response compression, a content security policy and cache rules. Dynamic replay responses use no-store. The [account service](server/vault.mjs) keeps session records in memory. The volume stores alert rules and inbox entries by owner in `alerts.sqlite`. An entry can include the triggering trade. Holdings and cost basis stay in browser storage. The local token helper and optional mark installer also write to the volume. Protect backups accordingly.
 
 ### Deploy to a container host
 
@@ -117,4 +139,4 @@ For a materially larger history, measure tail latency and event-loop lag with re
 
 ## Failure behavior
 
-Missing data fails the build or startup. A failing request shows a retry control. A new filter cancels its previous client request. The browser does not silently replace a failed result with fabricated data. Personal scenario values remain in memory until the page is reloaded. Company changes retain separate slider settings. Export before reloading if the inputs need to be preserved.
+Missing required research inputs fail the snapshot build or startup. A missing private feed leaves BSE daily mode available. A delayed chart request can show a labelled local preview after 300 ms. Missing icons fall back to initials. A failing request shows a retry control. A new filter cancels its previous client request. The browser does not silently replace a failed result with fabricated data. Personal scenario values remain in memory until the page is reloaded. Company changes retain separate slider settings. Export before reloading if the inputs need to be preserved.

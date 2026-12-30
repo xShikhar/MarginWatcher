@@ -1,6 +1,6 @@
 # MarginWatch · Market desk
 
-See the [release 4 guide](RELEASE-4.md) for Indian quarter history, forecasts, private accounts, streaming and automatic alerts.
+[Market](http://127.0.0.1:4173/#desk) screens official closes. [Terminal](http://127.0.0.1:4173/#terminal) follows private quotes and the order book. The two views share the browser watchlist. Save monitoring separately in [Alerts](http://127.0.0.1:4173/#alerts). [Setup and feed states](TERMINAL.md) · [Account isolation](SECURITY.md)
 
 ## A three-minute analyst workflow
 
@@ -13,7 +13,9 @@ Open [Market](http://127.0.0.1:4173/#desk). Check the date under the heading. Th
 5. Open [Apollo Tyres](http://127.0.0.1:4173/#desk/500877) and move its cost slider. The result shows the effect of an increase in the selected operating expense with unchanged selling prices and volumes. An operating margin scenario is not a share-price forecast. The linked company analysis provides the full breakdown and pricing simulator.
 6. **Add holding** saves an optional long position in this browser. [Holdings](http://127.0.0.1:4173/#book) calculates market value, weights, daily P&L and unrealized P&L at the official closing price. Open the ticker to edit or remove it. Quantities and costs are stored in localStorage without encryption. Avoid entering sensitive data on shared devices. Clearing site data deletes local entries. CSV exports may contain personal financial information.
 
-## What was checked on this installation
+7. From a stock, choose **Open terminal** to compare its last trade with the bid, ask and recent disclosures. Check the timestamp before drawing conclusions. The Terminal position view uses the displayed quote when available. The Holdings screen uses the official close, so the two values can differ.
+
+## Historical checks on this installation
 
 The 24 December 2026 [official BSE equity closing file](https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_20261224_F_0000.CSV) produced 4,279 eligible rows. The historical import covered 90,744 rows across 21 sessions from 26 November through 24 December. Of the latest 4,279 rows, 1,702 advanced, 2,412 declined and 165 were flat at displayed precision. At default thresholds, 191 passed the high-volume screen, including 49 with an absolute close move below 1%. A separate Python calculation on the local price records reproduced both counts.
 
@@ -30,11 +32,11 @@ The installation also imported 589 distinct company-document links from the prev
 | [BSE corporate announcements](https://www.bseindia.com/data/xml/announcements.xml) | Poll every 90 seconds by default. Capture supported BSE PDF links, names, codes, descriptions and available publication times. Deduplicate by code and document URL. Only selected earnings PDFs enter the text extraction queue. |
 | [BSE financial results](https://www.bseindia.com/Data/XML/FinancialResultsFeed.aspx) | Separate polling and validation. See LIVE.md for XBRL fields, the profit definition, review cases and revision handling. |
 | [BSE equity Bhav Copy](https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx) | Look for the official weekday final CSV after 16:00 IST. Backfill up to 21 eligible sessions from a 43-calendar-day window. Missing or malformed files are retried. A holiday, site outage or special weekend session can create a gap. Source URLs and digest prefixes appear under Data coverage. |
-| [Upstox market feed V3](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/) | Optional authenticated LTPC WebSocket with snapshot fallback. The desk displays eligible trades separately from official closes. |
+| [Upstox market feed V3](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/) | Optional private WebSocket with lightweight trade updates and full depth for recently focused Terminal stocks. Snapshot requests provide a fallback. Market keeps eligible trades separate from official closes. |
 
 No credentials are required for the default local demo. Start it with **docker compose -p marginwatch-app up --build --detach --wait**. Open [health](http://127.0.0.1:4173/api/v1/live) to see separate source success times, errors, counts, model readiness, market-session coverage and broker availability. The desk fills progressively on a fresh volume. A fully powered-off host cannot collect notices. Use one continuously running service with a persistent /data mount for unattended monitoring. Stop the service and back up the entire volume before moving hosts.
 
-See [intraday configuration and account isolation](RELEASE-4.md#local-operation). The server uses only an authorised token and automatically drops stale trades. No broker token is packaged.
+See [intraday configuration](TERMINAL.md#optional-private-feed) and [account isolation](SECURITY.md). The server uses only an authorised token and automatically drops stale trades. No broker token is packaged.
 
 A local application is not a public data distribution license. Review exchange, broker and research data terms before wider use. See README.md for research licenses and ARCHITECTURE.md for hosting considerations.
 

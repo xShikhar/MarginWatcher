@@ -2,23 +2,24 @@
 
 **Which earnings reports should an analyst read first?** MarginWatch ranks Indian companies by the estimated risk of an operating margin decline, shows what changed per ₹100 of sales and links the numbers to the underlying filings.
 
-[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Backend measurements](BACKEND.md) · [Deployment security](SECURITY.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
+[Download the offline walkthrough](https://github.com/xShikhar/MarginWatcher/raw/refs/heads/main/docs/tour.html) · [Two-minute demo](INTERVIEW.md) · [Terminal setup and troubleshooting](TERMINAL.md) · [Backend measurements](BACKEND.md) · [Deployment security](SECURITY.md) · [Interface audit](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EXPOSURES.md) · [Run locally](#run-the-website)
 
 Open the downloaded HTML file in a browser to explore a dated example and try the margin threshold calculator. The full app runs locally and collects filings while the service is running. Links to 127.0.0.1 open the local app.
 
 ![The ranked review list and the reported margin of the first company](docs/home.png)
 
-## Price terminal
+## Price terminal · 4.10
 
-Open [Terminal](http://127.0.0.1:4173/#terminal) on the local service. Pick a stock from the watchlist or search by BSE code, symbol or name. Switch between candlesticks and the area chart, hover to inspect a bar, scroll or pinch to zoom, and drag to pan. Choose the expand button for a larger chart. The star updates the browser watchlist. Save monitoring changes in Alerts.
+Open [Terminal](http://127.0.0.1:4173/#terminal) and press **/** to find a stock. Use **↑** and **↓** to switch between saved symbols. Without a private feed the chart uses locally collected BSE daily history. For the optional feed, see [setup, feed states and verification](TERMINAL.md).
 
-- **Prices and depth** use one private [V3 connection](https://upstox.com/developer/api-documentation/v3/get-market-data-feed/). The selected stock gets five levels where available. Up to four recently focused instruments can share detailed updates. Watchlist prices and five indices use lighter subscriptions. Changes are batched for the UI over 150 ms. This interval is not an end-to-end latency guarantee. The exchange must report an open session for the Live label. Check the last trade timestamp on thinly traded stocks. The Trades tab shows up to 12 observed samples. It can miss trades between updates.
-- **Charts** update the active bar from recent trades. Completed one-minute bars are reconciled by timestamp. A new bar can show unknown volume until its matching feed or history arrives. During the trading session, quotes and history are rechecked about every six and 35 seconds respectively. If the remote request takes longer than 300 ms and local prices exist, a labelled BSE daily preview appears until the requested interval is ready. A bounded, in-memory cache speeds up return visits to six recent views. The chart has no simulated ticks in normal use.
-- **Working in Terminal**. Press / to search or use ↑ and ↓ to change the selected watchlist stock. Open Plan under the chart to enter a hypothetical long or short position. The share count is the smaller of what fits your cash limit and your risk budget at your specified stop, rounded down to whole shares. The calculation assumes execution at the exact entered prices and excludes fees, leverage and slippage. Changing instruments clears the plan. Select News or Ratios below the chart to load [company news](https://upstox.com/developer/api-documentation/get-news/) and [sector comparisons](https://upstox.com/developer/api-documentation/get-key-ratios/) on demand. These are snapshots and coverage varies.
-- **Optional local icons**. With Python 3 and the local Compose service running under project name `marginwatch-app`, run `npm run icons`. The installer verifies a pinned archive from the [listed company logo directory](https://github.com/shareperks/indian-listed-company-logos), filters SVG elements and indexes by exact ISIN. It writes only to the local volume. Reload after 30 seconds if an initial request missed the pack. Restart the service after replacing an existing pack. Images load near the viewport from your local server. Missing marks use initials. Logo rights belong to their owners. Review rights before any redistribution.
-- **Reading the values**. The official daily close can differ from the last intraday candle. Watchlist trends use up to ten BSE closing prices. EMA 20 is calculated from bar closes. The session VWAP overlay estimates the volume-weighted typical price from the displayed interval's candles. The buy and sell shares use reported aggregate quantities, which can differ from the five visible depth levels. After hours the visible book may be incomplete.
-- **Private use**. Keep personal quotes, screenshots, exported CSVs and the token out of public demos. Use the daily mode without a private feed for a public demo and review all redistribution rights before publishing. See [security settings](SECURITY.md). This workspace has no order entry or execution.
-- **Verification**. Run `npm test` for offline data and entitlement checks. With a populated, connected local service and Chrome available, run `npm run test:terminal` to check chart controls, watchlist switching, CSV export, themes and mobile layouts in a temporary browser profile.
+| Analyst question | Where to look |
+| --- | --- |
+| Is the price recent? | Check the last trade timestamp, compare the watchlist and five indices, and inspect the candles, volume, EMA 20 or session VWAP. |
+| How liquid is the stock? | **Depth** shows up to five bid and ask levels, the spread and total reported quantities. **Trades** shows recent samples. |
+| What could explain a move? | Compare exchange filings, company news and issuer ratios against their sector benchmarks. News and ratios are on-demand snapshots. |
+| What size fits a hypothetical risk limit? | **Plan** plots entry, stop and target levels and caps shares by cash and risk. It cannot execute orders. |
+
+Local Compose users can run `npm run icons` with Python 3 to install [optional issuer marks](TERMINAL.md#optional-company-marks). Unmatched stocks keep initials. The source repository and offline tour exclude private quotes, credentials and the logo pack. Keep private feeds disabled for public demos. [Security and data handling](SECURITY.md)
 
 Charts use [TradingView Lightweight Charts™](https://www.tradingview.com/) under Apache 2.0. Copyright (с) 2025 TradingView, Inc.
 
@@ -60,11 +61,13 @@ The homepage uses the existing earnings model. The experimental Signals model ha
 
 ## Research releases
 
+The [4.6 filing review](RELEASE-46.md), [cost experiment](EXPOSURES.md) and [source coverage audit](COVERAGE.md) document separate stages of the research. The dated evaluation cohorts stay fixed as the live archive grows.
+
 **Release 4.3** adds [Earnings signals](http://127.0.0.1:4173/#history/signals). Inspect commodity prices, outlook passages, comparable sector costs, exchange notices and price moves available before each forecast. Check the fresh-company test and the new prospective cohort separately. Read the [4.3 guide](RELEASE-43.md) and [pre-scoring protocol](research/PROTOCOL-43.md) for timing, coverage and limitations.
 
 **Release 4.2** adds a [results monitor](http://127.0.0.1:4173/#history/monitor), [held-out company evaluation](http://127.0.0.1:4173/#history/validation), a seasonal ranking, a profit threshold calculator and a year-over-year cost breakdown. See the [release guide](RELEASE-42.md) and [test protocol](research/PROTOCOL-42.md). The new rank remains a trial until there is prospective evidence.
 
-**Release 4.1** adds seven years of Indian filing indexes, a model that combines regression with boosted trees, configurable review budgets, a permanent record of pre-result forecasts and a local Upstox setup tool. Open the [India earnings lab](http://127.0.0.1:4173/#history) and [alert inbox](http://127.0.0.1:4173/#alerts). Read the [operating guide](RELEASE-4.md) for credential handling, deployment, model testing and limitations.
+**Release 4.1** adds seven years of Indian filing indexes, a model that combines regression with boosted trees, configurable review budgets, a permanent record of pre-result forecasts and a local Upstox setup tool. Open the [India earnings lab](http://127.0.0.1:4173/#history) and [alert inbox](http://127.0.0.1:4173/#alerts). Read the [original 4.1 notes](RELEASE-4.md) for the model and monitoring design. Follow [current setup](TERMINAL.md#start-locally) and [deployment security](SECURITY.md) for running it today.
 
 The original watchlist starts with consolidated statements for 12 Indian companies in ten industries. Supported BSE filings can refresh these companies and add new ones. Price coverage extends to thousands of eligible traded equities. Earnings replay stays reproducible across eight historical quarters of US filings, 8,133 test observations and 1,386 issuers. Browser-local holdings persist after reload. Private comparison figures remain in memory for one tab.
 
@@ -110,7 +113,7 @@ Press Ctrl K or Command K to search by company, ticker, industry or cost. Arrow 
 
 ## Privacy and limitations
 
-The private comparison and scenario inputs stay in the tab. Reloading clears the entries. The theme and followed tickers persist locally. Exports are saved to the user's device. Search terms for filings and replay and questions typed in Ask AI go to your server. Infrastructure logs can contain URLs. Keep confidential information out of search and questions.
+The private comparison and scenario inputs stay in the tab. Reloading clears the entries. The theme and followed tickers persist locally. When private quotes are enabled, the browser sends the selected BSE code and watchlist codes to the server for quotes. Saving monitoring rules also persists those codes and thresholds on the server. The planner inputs stay in the tab. Exports are saved to the user's device. Search terms for filings and replay and questions typed in Ask AI go to your server. Infrastructure logs can contain URLs. Keep confidential information out of search and questions.
 
 Operating profit in the India interface is a proxy. It calculates operating revenue minus total expenses plus finance costs. Depreciation remains, other income is excluded, and company-defined operating profit may differ. The pricing experiment fixes volume, mix and other costs. The US study uses reported operating income divided by revenue. Its ranking is computed by the included Python research pipeline. The app does not claim validated prediction for India, causation or investment returns. PDF passages supply context only.
 
@@ -120,16 +123,20 @@ Local Compose defaults to a loopback-only workspace. Named accounts and server-s
 
 | Path | Purpose |
 |---|---|
-| src/ | React, TypeScript, Motion, original SVG charts, UI and scenario calculations |
+| src/ | React, TypeScript, Motion, SVG charts, Lightweight Charts and scenario calculations |
 | server/api.mjs | Fastify API, filtered CSV exports, static asset delivery and health checks |
+| server/stream.mjs, server/market.mjs, server/terminal.mjs | Private price stream, market sessions, candles and company comparisons |
+| tools/install-marks.py, server/marks.mjs | Optional local issuer marks and on-demand delivery |
 | server/snapshot.mjs | Snapshot builder, reconciliation checks and summary generation |
 | research/ | Indian statements, SQL, Python model code, evaluation artifacts and the original offline edition |
 | research_export.py | Converts the checked Indian statements and June comparatives to web inputs |
 | tests/ | Calculation tests, API tests, end-to-end Chrome tests and preview generator |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Request paths, deployment, scaling choices and trade-offs |
-| .github/workflows/verify.yml | Build and test workflow for a future GitHub repository |
+| .github/workflows/verify.yml | [Build, audit and test workflow](.github/workflows/verify.yml) for pushes and pull requests |
 
 ## Validate
+
+On a populated local service with the private feed configured, run `npm run test:terminal`. See [the live-session check](TERMINAL.md#verify-a-release) for its additional prerequisites. The CI workflow uses a clean service without personal quotes.
 
 Against a running local instance with a populated archive, run `node research/check-live.mjs` to compare the homepage with the filing archive, measure missing data, verify timing and report observed and pending results separately. PowerShell users can run `$env:TEST_URL='http://127.0.0.1:4173'` followed by `npm run test:home` to check the first visit against the live data. A fresh install starts collecting filings and may take time to populate. The home browser suite requires an open earnings ranking. See the [five-second pilot](CASE-STUDY.md) to test comprehension.
 

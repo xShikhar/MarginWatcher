@@ -1,5 +1,7 @@
 # MarginWatch 4.6 · From a warning to a filing
 
+> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](README.md), [Terminal guide](TERMINAL.md) and [deployment security guide](SECURITY.md).
+
 [Run the app](README.md#run-the-website) · [Demo and interview notes](INTERVIEW.md) · [Evaluation](EXPOSURES.md)
 
 ## First review
@@ -30,9 +32,9 @@ npm run upstox
 npm run upstox -- status
 ~~~
 
-Open Market during an active session and check the timestamp of a supported quote. Use `npm run upstox -- disconnect` to remove the local token. Provider authentication, instrument availability and incoming ticks must be checked separately. The local credential lives in the private Docker volume.
+Open [Terminal](http://127.0.0.1:4173/#terminal) during an active session and check both the trade timestamp and the depth status. Use `npm run upstox -- disconnect` to remove the local token. Provider authentication, instrument availability and incoming ticks must be checked separately. The local credential lives in the private Docker volume.
 
-**Hosting is a separate decision.** The public repository contains the offline walkthrough and source. The connected application currently runs locally. To deploy later, choose a Railway project, spending limit and region. Connect the GitHub repository, create persistent storage mounted at `/data`, keep one replica and set `MW_USERS_JSON` as a service secret for named accounts. Use separate demo credentials. Keep the personal broker feed disabled. Follow the [operations guide](RELEASE-4.md) for account and storage settings. The checked-in [Railway configuration](railway.json) runs the cloud wrapper, which requires the mount and account secret.
+**Hosting is a separate decision.** The public repository contains the offline walkthrough and source. The connected application currently runs locally. To deploy later, choose a Railway project, spending limit and region. Connect the GitHub repository, create persistent storage mounted at `/data`, keep one replica and set `MW_USERS_JSON` as a service secret for named accounts. Use separate demo credentials. Keep the personal broker feed disabled. Follow [current deployment security](SECURITY.md) for account, origin and storage settings. The checked-in [Railway configuration](railway.json) runs the cloud wrapper, which requires the mount and account secret.
 
 Before sharing a deployment, verify HTTPS, sign-in and sign-out, anonymous API denial, account isolation, storage after restart, backups, collector health and delivery of a real filing to an open browser. Check source and market-data permissions for the intended audience. Some research inputs have noncommercial terms. No commercial clearance or public service is implied by this release.
 

@@ -1,4 +1,14 @@
-# MarginWatch 4.7.1 · Interface audit
+# MarginWatch · Interface audit
+
+## Terminal review · 4.10
+
+**Market** screens daily closes. **Terminal** gives the selected stock the centre of the page. On desktop a watchlist sits beside the chart, with depth and session statistics on the other side. On phones the chart comes first and the benchmark strip scrolls horizontally. Stock marks fall back to initials. Price timestamps, source status and the label on a temporary daily preview help distinguish an intraday bar from a closing price.
+
+The [browser workflow](tests/terminal-browser.mjs) exercises chart controls, search, the planner, trade samples, company context, device sizes and dark mode. A separate local check covered 12 widths from 320 to 1,460 pixels. Personal quote screenshots stay out of the repository. See [the Terminal guide](TERMINAL.md) and [performance observations](BACKEND.md#terminal-delivery--410).
+
+## Earnings interface audit · 4.7.1
+
+The screenshots and measurements below document the earlier earnings workflow. The offline tour is a dated example.
 
 The main task is deciding which report to open. The [home screen](docs/home.png) gives an analyst a company, a five-quarter chart and a direct route to the source of a warning. The [offline tour](docs/tour.html) follows ITC from the review list to an expense breakdown and a check of the evidence.
 

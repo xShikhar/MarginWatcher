@@ -1,5 +1,7 @@
 # MarginWatch 4.3 | Signals between earnings releases
 
+> Historical release notes. The figures and interface descriptions belong to this release. For the current app, use the [README](README.md), [Terminal guide](TERMINAL.md) and [deployment security guide](SECURITY.md).
+
 [Open Signals](http://127.0.0.1:4173/#history/signals) · [Configure monitoring](http://127.0.0.1:4173/#alerts) · [Previous forecast cohort](http://127.0.0.1:4173/#history/monitor)
 
 ## An analyst's workflow
